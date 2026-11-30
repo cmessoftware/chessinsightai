@@ -138,9 +138,16 @@ export default function CoachStudyWorkspace({
     rootPositionLabel = 'Posición inicial',
     sourcePgn = null,
     onGameMetaChange = null,
+    pgmPlayShell = false,
+    lockBoardOrientation = false,
+    pgmBoardViewOnly = true,
+    onPgmBoardMove = null,
 }) {
+    const orientationLocked = pgmPlayShell || lockBoardOrientation
     const [boardOrientationOverride, setBoardOrientationOverride] = useState(null)
-    const orientation = boardOrientationOverride ?? boardOrientation ?? playerColor
+    const orientation = orientationLocked
+        ? boardOrientation ?? playerColor
+        : boardOrientationOverride ?? boardOrientation ?? playerColor
     const [tab, setTab] = useState(0)
     const [lightClassificationOn, setLightClassificationOn] = useState(false)
     const boardColumnRef = useRef(null)
@@ -378,11 +385,12 @@ export default function CoachStudyWorkspace({
     }, [gameId])
 
     const flipBoard = useCallback(() => {
+        if (orientationLocked) return
         setBoardOrientationOverride((prev) => {
             const current = prev ?? boardOrientation ?? playerColor
             return current === 'white' ? 'black' : 'white'
         })
-    }, [boardOrientation, playerColor])
+    }, [boardOrientation, orientationLocked, playerColor])
 
     useEffect(() => {
         const el = boardColumnRef.current
@@ -493,6 +501,10 @@ export default function CoachStudyWorkspace({
         [treeRoot, cursorPath, exitCritical, setTreeRoot, setCursorPath],
     )
 
+    const pgmInteractive = pgmPlayShell && typeof onPgmBoardMove === 'function'
+    const boardViewOnly =
+        criticalMode || (pgmPlayShell ? (pgmInteractive ? pgmBoardViewOnly : true) : false)
+
     const handleBoardMove = useCallback(
         ({ from, to }) => {
             if (criticalMode) return false
@@ -503,20 +515,35 @@ export default function CoachStudyWorkspace({
                 setPendingPromotion(pending)
                 return false
             }
+            if (pgmInteractive) {
+                if (pgmBoardViewOnly) return false
+                return onPgmBoardMove({ from, to }) === true
+            }
             return applyBoardMove(from, to)
         },
-        [boardFen, criticalMode, applyBoardMove],
+        [
+            boardFen,
+            criticalMode,
+            applyBoardMove,
+            pgmInteractive,
+            pgmBoardViewOnly,
+            onPgmBoardMove,
+        ],
     )
 
     const handlePromotionSelect = useCallback(
         (piece) => {
             const pending = pendingPromotionRef.current
             if (!pending) return
-            applyBoardMove(pending.from, pending.to, piece)
+            if (pgmInteractive && !pgmBoardViewOnly) {
+                onPgmBoardMove({ from: pending.from, to: pending.to, promotion: piece })
+            } else {
+                applyBoardMove(pending.from, pending.to, piece)
+            }
             pendingPromotionRef.current = null
             setPendingPromotion(null)
         },
-        [applyBoardMove],
+        [applyBoardMove, onPgmBoardMove, pgmBoardViewOnly, pgmInteractive],
     )
 
     const cancelPendingPromotion = useCallback(() => {
@@ -844,7 +871,7 @@ export default function CoachStudyWorkspace({
                     fen={boardFen}
                     orientation={orientation}
                     lastMove={lastMove}
-                    viewOnly={criticalMode}
+                    viewOnly={boardViewOnly}
                     onMove={handleBoardMove}
                     boardWidth={width}
                     boardId="chessinsight-board-fullscreen"
@@ -887,14 +914,16 @@ export default function CoachStudyWorkspace({
                             {backLabel}
                         </Button>
                     )}
-                    <Button
-                        variant="contained"
-                        size="small"
-                        disabled={creatingBlank}
-                        onClick={startBlankGame}
-                    >
-                        {creatingBlank ? 'Creando…' : 'Nueva partida'}
-                    </Button>
+                    {!pgmPlayShell && (
+                        <Button
+                            variant="contained"
+                            size="small"
+                            disabled={creatingBlank}
+                            onClick={startBlankGame}
+                        >
+                            {creatingBlank ? 'Creando…' : 'Nueva partida'}
+                        </Button>
+                    )}
                 </Box>
             )}
             {blankGameError && (
@@ -919,8 +948,8 @@ export default function CoachStudyWorkspace({
                 <Grid
                     item
                     xs={12}
-                    sm={7}
-                    md={7}
+                    sm={pgmPlayShell ? 12 : 7}
+                    md={pgmPlayShell ? 12 : 7}
                     order={{ xs: 1, sm: 1 }}
                     sx={{ minWidth: 0, flex: { sm: '1 1 0' } }}
                 >
@@ -969,7 +998,7 @@ export default function CoachStudyWorkspace({
                                     fen={boardFen}
                                     orientation={orientation}
                                     lastMove={lastMove}
-                                    viewOnly={criticalMode}
+                                    viewOnly={boardViewOnly}
                                     onMove={handleBoardMove}
                                     boardWidth={boardWidth}
                                     enableSquareCircles={!criticalMode}
@@ -1002,9 +1031,9 @@ export default function CoachStudyWorkspace({
                                 mt: 0.5,
                             }}
                         >
-                            {renderManualAnalysisCheckbox()}
+                            {!pgmPlayShell && renderManualAnalysisCheckbox()}
                             <Box sx={{ display: 'flex', marginLeft: 'auto' }}>
-                            {deepAnalysis && (
+                            {deepAnalysis && !pgmPlayShell && (
                                 <Tooltip title="Ejecutar análisis profundo">
                                     <span>
                                         <IconButton
@@ -1024,7 +1053,7 @@ export default function CoachStudyWorkspace({
                                     </span>
                                 </Tooltip>
                             )}
-                            {!criticalMode && (
+                            {!criticalMode && !pgmPlayShell && (
                                 <Tooltip title="Pantalla completa (tablero y PGN)">
                                     <IconButton
                                         size="small"
@@ -1035,14 +1064,16 @@ export default function CoachStudyWorkspace({
                                     </IconButton>
                                 </Tooltip>
                             )}
-                            <IconButton
-                                size="small"
-                                onClick={flipBoard}
-                                aria-label="Girar tablero"
-                                title="Girar tablero"
-                            >
-                                <FlipCameraAndroid fontSize="small" />
-                            </IconButton>
+                            {!orientationLocked && (
+                                <IconButton
+                                    size="small"
+                                    onClick={flipBoard}
+                                    aria-label="Girar tablero"
+                                    title="Girar tablero"
+                                >
+                                    <FlipCameraAndroid fontSize="small" />
+                                </IconButton>
+                            )}
                             </Box>
                         </Box>
                         <CoachCurrentFenBar
@@ -1050,7 +1081,7 @@ export default function CoachStudyWorkspace({
                             maxWidth={boardWidth}
                             returnTo={returnTo}
                         />
-                        {!criticalMode && (
+                        {!criticalMode && !pgmPlayShell && (
                             <Typography
                                 variant="caption"
                                 color="text.secondary"
@@ -1061,7 +1092,18 @@ export default function CoachStudyWorkspace({
                                     : 'Arrastrá piezas para probar variantes (solo esta sesión). Al coronar, elegí pieza en el tablero.'}
                             </Typography>
                         )}
-                        {!criticalMode && (
+                        {pgmPlayShell && (
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ mt: 1, textAlign: 'center' }}
+                            >
+                                {pgmInteractive
+                                    ? 'Modo PGM: movés solo por el gran maestro; el rival avanza solo según la partida.'
+                                    : 'Modo PGM: orientación fija al color del gran maestro (no se puede girar el tablero).'}
+                            </Typography>
+                        )}
+                        {!criticalMode && !pgmPlayShell && (
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 2 }}>
                                 <IconButton size="small" onClick={stepFirst} aria-label="Primera posición">
                                     <FirstPage />
@@ -1103,7 +1145,7 @@ export default function CoachStudyWorkspace({
                                 </IconButton>
                             </Box>
                         )}
-                        {!criticalMode && !boardFullscreen && (
+                        {!criticalMode && !boardFullscreen && !pgmPlayShell && (
                             <CoachPlyAnnotationPanel
                                 width={boardWidth}
                                 cursorPath={cursorPath}
@@ -1123,6 +1165,7 @@ export default function CoachStudyWorkspace({
                     </Paper>
                 </Grid>
 
+                {!pgmPlayShell && (
                 <Grid
                     item
                     xs={12}
@@ -1255,6 +1298,7 @@ export default function CoachStudyWorkspace({
 
                     {decisionsPanel}
                 </Grid>
+                )}
             </Grid>
 
             <Dialog
@@ -1300,7 +1344,7 @@ export default function CoachStudyWorkspace({
                 onClose={() => setBoardFullscreen(false)}
                 pgnVisible={fullscreenPgnVisible}
                 onTogglePgn={() => setFullscreenPgnVisible((v) => !v)}
-                onFlipBoard={flipBoard}
+                onFlipBoard={orientationLocked ? undefined : flipBoard}
                 moveLabel={moveLabel}
                 stepFirst={stepFirst}
                 stepBack={stepBack}

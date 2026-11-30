@@ -25,6 +25,8 @@ import CoachJobsPage from './pages/CoachJobsPage.jsx'
 import CoachHomePage from './pages/CoachHomePage.jsx'
 import CoachImportarPage from './pages/CoachImportarPage.jsx'
 import CoachPartidasPage from './pages/CoachPartidasPage.jsx'
+import CoachPgmPage from './pages/CoachPgmPage.jsx'
+import CoachPgmPlayPage from './pages/CoachPgmPlayPage.jsx'
 import CoachConfiguracionPage from './pages/CoachConfiguracionPage.jsx'
 import CoachReviewPage from './pages/CoachReviewPage.jsx'
 import CoachGameAnalysisPage from './pages/CoachGameAnalysisPage.jsx'
@@ -166,6 +168,22 @@ function App() {
                   element={
                     <ProtectedRoute>
                       <CoachPartidasPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/coach/pgm"
+                  element={
+                    <ProtectedRoute>
+                      <CoachPgmPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/coach/pgm/play/:gameId"
+                  element={
+                    <ProtectedRoute>
+                      <CoachPgmPlayPage />
                     </ProtectedRoute>
                   }
                 />

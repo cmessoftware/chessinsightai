@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Módulo PGM (jugar como GM), avance conjunto **PGM-FEAT-00…05**: catálogo `/coach/pgm`, partida en `/coach/pgm/play/:gameId`, validación contra el PGN, pistas, comentarios del ply y puntaje 0–100. Queda en un solo PR hasta que el módulo esté listo para integrarse junto (siguen PGM-FEAT-06…09).
 - Comentarios: **Historial de reportes** con hilo y comentarios sincronizados con GitHub (**FEAT-123**); cualquier usuario autenticado puede leer y responder en reportes ajenos; API `GET/POST /api/feedback/issues`.
 - Script de importación PGN Mentor curado (`import_pgm_mentor_curated.py`): enum de 26 GM, prioridad por comentarios en el PGN y lotes configurables hacia `coach_games` (base PGM-FEAT-10).
 

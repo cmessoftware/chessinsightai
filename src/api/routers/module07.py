@@ -78,6 +78,7 @@ from modules.game_import.coach_catalog import (
 from modules.game_import.master_games import master_game_id_from_pgn
 from modules.game_import.metadata import resolve_corpus_type
 from modules.module07.coach_game_list_filters import CoachGameListFilters
+from modules.pgm.catalog import get_shared_mentor_game
 
 router = APIRouter(prefix="/api/v1/module07", tags=["module07"])
 
@@ -595,7 +596,7 @@ def get_game_by_id(
     game_id: str, request: Request, db: Session = Depends(get_db)
 ):
     owner = _owner_id(request)
-    row = get_game(db, game_id, owner)
+    row = get_shared_mentor_game(db, game_id, owner)
     if row is None:
         raise HTTPException(status_code=404, detail="Game not found")
     return _game_json(row, include_pgn=True)
@@ -607,7 +608,7 @@ def get_game_chess_statistics(
 ):
     """Statistics for the open game. When plies are stored, both colors are compared."""
     owner = _owner_id(request)
-    row = get_game(db, game_id, owner)
+    row = get_shared_mentor_game(db, game_id, owner)
     if row is None:
         raise HTTPException(status_code=404, detail="Game not found")
     return lookup_chess_statistics(db, row)
@@ -639,7 +640,7 @@ def get_game_decisions(
     game_id: str, request: Request, db: Session = Depends(get_db)
 ):
     owner = _owner_id(request)
-    if get_game(db, game_id, owner) is None:
+    if get_shared_mentor_game(db, game_id, owner) is None:
         raise HTTPException(status_code=404, detail="Game not found")
     rows = list_decisions_for_game(db, game_id, owner)
     return {"decisions": [_decision_json(r) for r in rows]}

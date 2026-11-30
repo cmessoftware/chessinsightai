@@ -22,6 +22,7 @@ Reproducir decisiones de grandes maestros sobre partidas ya cargadas en el siste
 
 | Id | Requisito |
 |----|-----------|
+| PGM-FEAT-00 | Carga inicial: hasta 100 partidas × 26 GM (roster PGN Mentor → biblioteca compartida) |
 | PGM-FEAT-01 | Lista de GM y partidas desde catálogo Elite |
 | PGM-FEAT-02 | Tablero orientado al color del GM |
 | PGM-FEAT-03 | Marcar jugada correcta / incorrecta vs PGN |
@@ -40,6 +41,7 @@ Reproducir decisiones de grandes maestros sobre partidas ya cargadas en el siste
 - **Lista GM:** conjunto dinámico de nombres normalizados (`White` / `Black` en PGN) que aparecen en ≥1 partida Elite; ordenar por recuento de partidas o alfabético; mostrar miniatura (foto opcional futura).
 - **Al elegir GM:** partidas donde **ese jugador es el bando a imitar** (no confundir con «partida entre dos GMs» sin elegir bando).
 - **Filtros sugeridos:** apertura (ECO), resultado, fecha, solo partidas con comentarios en PGN.
+- **Paginación (PGM-FEAT-01):** lista de partidas del GM elegido a **25 por página** (`PGM_MENTOR_GAMES_PAGE_SIZE` / `limit`+`offset` en API).
 
 ### Tablero y turnos (PGM-FEAT-02, base de PGM-FEAT-03)
 
