@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-11-30 (UTC) · **Ítems:** 110
+**Actualizado:** 2026-12-01 (UTC) · **Ítems:** 109
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -58,7 +58,6 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **MENT-FEAT-17** — **API, permisos e historial.**
 - **MENT-FEAT-18** — **Bandeja y resolución del feedback.**
 - **MENT-FEAT-19** — **Validación funcional HITL.**
-- **PGM-FEAT-06** — Al terminar el recorrido PGN del bando GM, mostrar el resultado de la partida (tag Result / abandono).
 - **PGM-FEAT-07** — Permitir repetir la misma partida varias veces y acumular historial de puntajes (mejor intento y/o suma — fijar en impl.).
 - **PGM-FEAT-08** — Gráfico de evolución del puntaje (o cp_loss medio) entre intentos de la misma partida.
 - **PGM-FEAT-09** — Carcasa del módulo: ruta `/coach/pgm`, entrada en subnav Coach, contrato API y esquema de intentos.

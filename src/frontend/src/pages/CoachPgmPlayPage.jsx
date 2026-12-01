@@ -6,6 +6,7 @@ import {
     Button,
     CircularProgress,
     Dialog,
+    DialogActions,
     DialogContent,
     DialogTitle,
     IconButton,
@@ -38,6 +39,7 @@ import {
     scoreFromAttempt,
 } from '../utils/pgmScoring.js'
 import { engineCpLossForWrongMove } from '../utils/pgmEngineCpLoss.js'
+import { describePgmFinish } from '../utils/pgmFinishSummary.js'
 
 const PGM_RETURN = '/coach/pgm'
 
@@ -146,6 +148,11 @@ export default function CoachPgmPlayPage() {
 
     const attemptStats = useMemo(() => scoreFromAttempt(plyScores), [plyScores])
 
+    const finishSummary = useMemo(
+        () => describePgmFinish({ result: gameMeta?.result, gmColor }),
+        [gameMeta?.result, gmColor],
+    )
+
     const hintText = useMemo(() => {
         if (!gmTurn || pendingReveal || hintLevel < 1) return ''
         const expected = gmExpectedMove(treeRoot, cursorPath)
@@ -184,6 +191,7 @@ export default function CoachPgmPlayPage() {
         bootstrappedRef.current = false
         setPlyScores([])
         setPendingWrong(null)
+        setSummaryOpen(true)
     }, [gameId])
 
     const recordGmPly = useCallback((row) => {
@@ -389,6 +397,11 @@ export default function CoachPgmPlayPage() {
                     <Button size="small" variant="text" onClick={() => setHelpOpen(true)}>
                         Ayuda
                     </Button>
+                    {gameComplete && !summaryOpen ? (
+                        <Button size="small" variant="text" onClick={() => setSummaryOpen(true)}>
+                            Ver resumen
+                        </Button>
+                    ) : null}
                     {gmTurn && !pendingReveal && hintLevel < PGM_HINT_MAX_LEVEL ? (
                         <Button size="small" variant="outlined" onClick={requestHint}>
                             {hintLevel < 1 ? 'Pedir pista' : `Pista ${hintLevel + 1}/${PGM_HINT_MAX_LEVEL}`}
@@ -426,18 +439,47 @@ export default function CoachPgmPlayPage() {
                             </Typography>
                         </DialogContent>
                     </Dialog>
+                    <Dialog
+                        open={gameComplete && summaryOpen}
+                        onClose={() => setSummaryOpen(false)}
+                        maxWidth="xs"
+                        fullWidth
+                    >
+                        <DialogTitle>Recorrido completo</DialogTitle>
+                        <DialogContent>
+                            <Typography variant="body1" sx={{ mb: 1 }}>
+                                Usted jugó como <strong>{displayName}</strong> (
+                                {pgmColorLabel(gmColor)}).
+                            </Typography>
+                            <Typography variant="h6" sx={{ mb: 0.5 }}>
+                                {finishSummary.headline}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                                {finishSummary.detail}
+                            </Typography>
+                            <Typography variant="body2">
+                                Puntaje del intento: <strong>{attemptStats.score}</strong>/100
+                                {attemptStats.plies > 0
+                                    ? ` (Δcp medio ${attemptStats.averageCpLoss})`
+                                    : ''}
+                                .
+                            </Typography>
+                        </DialogContent>
+                        <DialogActions>
+                            <Button onClick={() => setSummaryOpen(false)}>Cerrar</Button>
+                            <Button
+                                component={RouterLink}
+                                to={`/coach/games/${gameId}/analysis`}
+                                variant="contained"
+                            >
+                                Abrir análisis
+                            </Button>
+                        </DialogActions>
+                    </Dialog>
                 </Box>
             }
             boardOverlay={
                 <>
-                    {gameComplete && summaryOpen ? (
-                        <BoardBadge tone="success" onClose={() => setSummaryOpen(false)}>
-                            <Typography variant="body2" sx={{ pr: 2 }}>
-                                Partida completa. Resultado {gameMeta?.result || '—'}. Puntaje{' '}
-                                <strong>{attemptStats.score}</strong>/100.
-                            </Typography>
-                        </BoardBadge>
-                    ) : null}
                     {!gameComplete && pendingReveal ? (
                         <BoardBadge tone="error">
                             <Typography variant="caption" color="text.secondary">
