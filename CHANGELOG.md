@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- PGM: los avisos de la partida van en un cartel sobre el tablero (jugada del GM, pista, comentario). La ayuda queda bajo demanda y ya no desplaza el tablero.
 - Comentarios (`/feedback`): tras enviar, se muestra el número de reporte (`#N`) como texto, sin enlace a GitHub (**FEAT-129**, extiende FEAT-121).
 
 ### Added

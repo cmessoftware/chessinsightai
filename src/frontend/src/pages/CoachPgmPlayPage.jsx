@@ -1,5 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Alert, Button, CircularProgress, Typography } from '@mui/material'
+import Close from '@mui/icons-material/Close'
+import {
+    Alert,
+    Box,
+    Button,
+    CircularProgress,
+    Dialog,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    Paper,
+    Typography,
+} from '@mui/material'
 import { Link as RouterLink, useLocation, useParams } from 'react-router-dom'
 import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
 import { formatCoachGameDescription } from '../utils/coachGameDisplay.js'
@@ -35,6 +47,42 @@ function pgmColorLabel(gmColor) {
     return '—'
 }
 
+function BoardBadge({ tone = 'info', onClose, children }) {
+    const border =
+        tone === 'error' ? 'error.main' : tone === 'success' ? 'success.main' : 'info.main'
+    return (
+        <Paper
+            elevation={6}
+            role="status"
+            sx={{
+                position: 'absolute',
+                left: '50%',
+                bottom: '12%',
+                transform: 'translateX(-50%)',
+                zIndex: 4,
+                width: 'min(280px, 86%)',
+                px: 1.5,
+                py: 1,
+                pointerEvents: 'auto',
+                borderTop: 3,
+                borderColor: border,
+            }}
+        >
+            {onClose ? (
+                <IconButton
+                    size="small"
+                    aria-label="Cerrar aviso"
+                    onClick={onClose}
+                    sx={{ position: 'absolute', top: 2, right: 2 }}
+                >
+                    <Close sx={{ fontSize: 16 }} />
+                </IconButton>
+            ) : null}
+            {children}
+        </Paper>
+    )
+}
+
 /** PGM-FEAT-02/03: play shell + validación vs PGN y rival automático. */
 export default function CoachPgmPlayPage() {
     const { gameId } = useParams()
@@ -53,6 +101,9 @@ export default function CoachPgmPlayPage() {
     const [plyScores, setPlyScores] = useState([])
     const [pendingWrong, setPendingWrong] = useState(null)
     const [scoringBusy, setScoringBusy] = useState(false)
+    const [helpOpen, setHelpOpen] = useState(false)
+    const [hintHidden, setHintHidden] = useState(false)
+    const [summaryOpen, setSummaryOpen] = useState(true)
     const bootstrappedRef = useRef(false)
 
     const gmColor = useMemo(() => {
@@ -103,7 +154,14 @@ export default function CoachPgmPlayPage() {
 
     useEffect(() => {
         setHintLevel(0)
+        setHintHidden(false)
     }, [cursorPath])
+
+    useEffect(() => {
+        if (feedback?.severity !== 'success') return undefined
+        const timer = setTimeout(() => setFeedback(null), 2200)
+        return () => clearTimeout(timer)
+    }, [feedback])
 
     const prevGmTurnRef = useRef(false)
     useEffect(() => {
@@ -299,6 +357,7 @@ export default function CoachPgmPlayPage() {
     ])
 
     const requestHint = useCallback(() => {
+        setHintHidden(false)
         setHintLevel((lvl) => Math.min(PGM_HINT_MAX_LEVEL, lvl + 1))
     }, [])
 
@@ -320,98 +379,111 @@ export default function CoachPgmPlayPage() {
         <CoachStudyWorkspace
             title="PGM — Jugar como gran maestro"
             subtitle={
-                <>
-                    <Alert severity="info" sx={{ mb: 1 }}>
-                        Jugás como <strong>{displayName}</strong> ({pgmColorLabel(gmColor)}). El
-                        tablero queda fijo a ese punto de vista.
-                        {totalGmPlies > 0 ? (
-                            <>
-                                {' '}
-                                Puntaje parcial: <strong>{attemptStats.score}</strong>/100 (
-                                {attemptStats.plies}/{totalGmPlies} jugadas GM
-                                {attemptStats.plies > 0
-                                    ? `, Δcp medio ${attemptStats.averageCpLoss}`
-                                    : ''}
-                                ).
-                            </>
-                        ) : null}
-                    </Alert>
-                    {scoringBusy ? (
-                        <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>
-                            Calculando pérdida en centipeones (Stockfish WASM)…
-                        </Typography>
-                    ) : null}
-                    {gmTurn && !pendingReveal ? (
-                        hintLevel < PGM_HINT_MAX_LEVEL ? (
-                            <Button
-                                variant="outlined"
-                                size="small"
-                                sx={{ mb: 1, mr: 1 }}
-                                onClick={requestHint}
-                            >
-                                {hintLevel < 1
-                                    ? 'Pedir pista'
-                                    : `Siguiente pista (${hintLevel}/${PGM_HINT_MAX_LEVEL})`}
-                            </Button>
-                        ) : (
-                            <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>
-                                Sin más pistas en esta jugada (máx. {PGM_HINT_MAX_LEVEL}).
-                            </Typography>
-                        )
-                    ) : null}
-                    {pendingReveal ? (
-                        <Alert severity="info" sx={{ mb: 1 }}>
-                            Tras un error no hay más pistas en este ply. Usá «Continuar con la jugada
-                            del GM»; en la <strong>siguiente</strong> jugada del GM volvé a pedir
-                            pista.
-                        </Alert>
-                    ) : null}
-                    {hintText ? (
-                        <Alert severity="warning" sx={{ mb: 1 }}>
-                            {hintText}
-                        </Alert>
-                    ) : null}
-                    {shownComment ? (
-                        <Alert severity="info" sx={{ mb: 1 }}>
-                            <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                                Comentario del PGN (esta jugada)
-                            </Typography>
-                            {shownComment}
-                        </Alert>
-                    ) : null}
-                    {feedback ? (
-                        <Alert severity={feedback.severity} sx={{ mb: 1 }}>
-                            {feedback.message}
-                        </Alert>
-                    ) : null}
-                    {pendingReveal ? (
-                        <Button variant="contained" size="small" sx={{ mb: 1 }} onClick={revealGmMove}>
-                            Continuar con la jugada del GM
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 1 }}>
+                    <Typography variant="body2" color="text.secondary">
+                        {displayName} ({pgmColorLabel(gmColor)})
+                        {totalGmPlies > 0
+                            ? ` · ${attemptStats.score}/100 (${attemptStats.plies}/${totalGmPlies})`
+                            : ''}
+                    </Typography>
+                    <Button size="small" variant="text" onClick={() => setHelpOpen(true)}>
+                        Ayuda
+                    </Button>
+                    {gmTurn && !pendingReveal && hintLevel < PGM_HINT_MAX_LEVEL ? (
+                        <Button size="small" variant="outlined" onClick={requestHint}>
+                            {hintLevel < 1 ? 'Pedir pista' : `Pista ${hintLevel + 1}/${PGM_HINT_MAX_LEVEL}`}
                         </Button>
                     ) : null}
-                    {gameComplete ? (
-                        <Alert severity="success" sx={{ mb: 1 }}>
-                            Recorrido de la partida completo. Resultado histórico:{' '}
-                            {gameMeta?.result || '—'}. Puntaje del intento:{' '}
-                            <strong>{attemptStats.score}</strong>/100 (promedio{' '}
-                            {attemptStats.averageCpLoss} cp de pérdida por jugada GM).
-                        </Alert>
-                    ) : null}
-                    {!gameComplete && !gmTurn && !pendingReveal ? (
-                        <Alert severity="info" sx={{ mb: 1 }}>
-                            Jugada del rival…
-                        </Alert>
-                    ) : null}
                     {gameMeta ? (
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                        <Typography variant="body2" color="text.secondary">
                             {formatCoachGameDescription(gameMeta)}
                         </Typography>
                     ) : null}
-                    <Typography variant="body2" sx={{ mb: 1 }}>
-                        <RouterLink to={`/coach/games/${gameId}/analysis`}>
-                            Abrir análisis Coach (PGN completo)
-                        </RouterLink>
+                    <Typography variant="body2">
+                        <RouterLink to={`/coach/games/${gameId}/analysis`}>Análisis</RouterLink>
                     </Typography>
+                    <Dialog open={helpOpen} onClose={() => setHelpOpen(false)} maxWidth="xs" fullWidth>
+                        <DialogTitle sx={{ pr: 6, position: 'relative' }}>
+                            Cómo jugar
+                            <IconButton
+                                aria-label="Cerrar ayuda"
+                                onClick={() => setHelpOpen(false)}
+                                sx={{ position: 'absolute', right: 8, top: 8 }}
+                            >
+                                <Close />
+                            </IconButton>
+                        </DialogTitle>
+                        <DialogContent>
+                            <Typography variant="body2" sx={{ mb: 1 }}>
+                                Jugás como <strong>{displayName}</strong> ({pgmColorLabel(gmColor)}).
+                                El tablero queda fijo. Movés solo por el gran maestro; el rival avanza
+                                solo según la partida.
+                            </Typography>
+                            <Typography variant="body2">
+                                Si la jugada no es la de la partida, el cartel sobre el tablero muestra
+                                la del GM y la jugás desde ahí. En ese ply no hay más pistas; en la
+                                siguiente jugada del GM podés pedirlas de nuevo.
+                            </Typography>
+                        </DialogContent>
+                    </Dialog>
+                </Box>
+            }
+            boardOverlay={
+                <>
+                    {gameComplete && summaryOpen ? (
+                        <BoardBadge tone="success" onClose={() => setSummaryOpen(false)}>
+                            <Typography variant="body2" sx={{ pr: 2 }}>
+                                Partida completa. Resultado {gameMeta?.result || '—'}. Puntaje{' '}
+                                <strong>{attemptStats.score}</strong>/100.
+                            </Typography>
+                        </BoardBadge>
+                    ) : null}
+                    {!gameComplete && pendingReveal ? (
+                        <BoardBadge tone="error">
+                            <Typography variant="caption" color="text.secondary">
+                                {displayName}
+                            </Typography>
+                            <Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.2, pr: 2 }}>
+                                {revealExpected?.expectedSan || '—'}
+                            </Typography>
+                            <Typography variant="body2" sx={{ mt: 0.5, mb: 1 }}>
+                                Esa es la jugada de la partida.
+                                {scoringBusy ? ' Calculando…' : ''}
+                            </Typography>
+                            <Button
+                                variant="contained"
+                                size="small"
+                                onClick={revealGmMove}
+                                disabled={scoringBusy}
+                            >
+                                Jugar {revealExpected?.expectedSan || 'la jugada del GM'}
+                            </Button>
+                        </BoardBadge>
+                    ) : null}
+                    {!gameComplete && !pendingReveal && hintText && !hintHidden ? (
+                        <BoardBadge tone="info" onClose={() => setHintHidden(true)}>
+                            <Typography variant="body2" sx={{ pr: 2 }}>
+                                {hintText}
+                            </Typography>
+                        </BoardBadge>
+                    ) : null}
+                    {!gameComplete && !pendingReveal && shownComment ? (
+                        <BoardBadge tone="info" onClose={() => setShownComment('')}>
+                            <Typography variant="caption" color="text.secondary">
+                                Comentario de esta jugada
+                            </Typography>
+                            <Typography variant="body2" sx={{ pr: 2, maxHeight: 120, overflow: 'auto' }}>
+                                {shownComment}
+                            </Typography>
+                        </BoardBadge>
+                    ) : null}
+                    {!gameComplete && !pendingReveal && !shownComment && feedback?.severity === 'success' ? (
+                        <BoardBadge tone="success" onClose={() => setFeedback(null)}>
+                            <Typography variant="body2" sx={{ pr: 2 }}>
+                                {feedback.message}
+                            </Typography>
+                        </BoardBadge>
+                    ) : null}
                 </>
             }
             treeRoot={treeRoot}

@@ -142,6 +142,7 @@ export default function CoachStudyWorkspace({
     lockBoardOrientation = false,
     pgmBoardViewOnly = true,
     onPgmBoardMove = null,
+    boardOverlay = null,
 }) {
     const orientationLocked = pgmPlayShell || lockBoardOrientation
     const [boardOrientationOverride, setBoardOrientationOverride] = useState(null)
@@ -1006,6 +1007,7 @@ export default function CoachStudyWorkspace({
                                     onSquareCirclesChange={handleSquareCirclesChange}
                                 />
                                 {renderMoveGlyph(boardWidth)}
+                                {boardOverlay}
                                 {pendingPromotion && !criticalMode && (
                                     <CoachPromotionPicker
                                         pending={pendingPromotion}
@@ -1090,17 +1092,6 @@ export default function CoachStudyWorkspace({
                                 {gameId
                                     ? 'Arrastrá piezas para probar variantes; se guardan solas en ~1 s (o «Guardar estudio» en el panel PGN).'
                                     : 'Arrastrá piezas para probar variantes (solo esta sesión). Al coronar, elegí pieza en el tablero.'}
-                            </Typography>
-                        )}
-                        {pgmPlayShell && (
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                                sx={{ mt: 1, textAlign: 'center' }}
-                            >
-                                {pgmInteractive
-                                    ? 'Modo PGM: movés solo por el gran maestro; el rival avanza solo según la partida.'
-                                    : 'Modo PGM: orientación fija al color del gran maestro (no se puede girar el tablero).'}
                             </Typography>
                         )}
                         {!criticalMode && !pgmPlayShell && (
