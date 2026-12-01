@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { logger } from '../utils/helpers.js'
 import { API_ENDPOINTS } from '../config/api.js'
+import { messageForLoginFailure } from '../utils/loginErrorMessage.js'
 
 // Base roles mapping (mantener para referencia)
 const BASE_ROLES = {
@@ -125,7 +126,7 @@ export const useAuth = () => {
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || 'Credenciales inválidas');
+                throw new Error(messageForLoginFailure(response.status, errorData));
             }
 
             const data = await response.json();
@@ -160,7 +161,10 @@ export const useAuth = () => {
             setIsAuthenticated(false);
             setLoading(false); // Asegurar que loading se establezca a false en error también
             console.log('❌ Login failed, loading set to false');
-            return { success: false, error: error.message };
+            return {
+                success: false,
+                error: messageForLoginFailure(undefined, {}, error?.message),
+            };
         }
     }
 
