@@ -36,6 +36,7 @@ from routers import (
     analysis,
     module07,
     feedback,
+    pgm,
 )
 
 from middleware.cors_helpers import allowed_origins, cors_headers_for_request
@@ -111,6 +112,7 @@ app.include_router(notifications.router, tags=["notifications"])
 app.include_router(analysis.router, tags=["analysis", "ml", "shap"])
 app.include_router(module07.router)
 app.include_router(feedback.router)
+app.include_router(pgm.router)
 
 
 @app.get("/")
