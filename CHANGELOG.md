@@ -18,11 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - PGM: los avisos de la partida van en un cartel sobre el tablero (jugada del GM, pista, comentario). La ayuda queda bajo demanda y ya no desplaza el tablero.
 - PGM-FEAT-06: al terminar el recorrido, un resumen muestra el resultado histórico (incluida partida inconclusa), el puntaje del intento y el enlace al análisis.
+- PGM-FEAT-07: se puede jugar de nuevo la misma partida. Cada intento queda guardado; el historial muestra el mejor puntaje.
+- PGM-FEAT-08: al terminar, con dos o más intentos, el resumen muestra la evolución del puntaje (0–100) y el Δcp medio de cada intento.
+- PGM-FEAT-09: el módulo queda en `/coach/pgm` (subnav «Jugar como GM»), con API `/api/v1/pgm` e intentos en `pgm_attempts`. La biblioteca usa `PGM_LIBRARY_OWNER_USER_ID`.
 - Comentarios (`/feedback`): tras enviar, se muestra el número de reporte (`#N`) como texto, sin enlace a GitHub (**FEAT-129**, extiende FEAT-121).
 
 ### Added
 
-- Módulo PGM (jugar como GM), avance conjunto **PGM-FEAT-00…05**: catálogo `/coach/pgm`, partida en `/coach/pgm/play/:gameId`, validación contra el PGN, pistas, comentarios del ply y puntaje 0–100. Queda en un solo PR hasta que el módulo esté listo para integrarse junto (siguen PGM-FEAT-06…09).
+- Módulo PGM (jugar como GM), avance conjunto **PGM-FEAT-00…05**: catálogo `/coach/pgm`, partida en `/coach/pgm/play/:gameId`, validación contra el PGN, pistas, comentarios del ply y puntaje 0–100. Queda en un solo PR hasta que el módulo esté listo para integrarse junto (PGM-FEAT-00…09).
 - Comentarios: **Historial de reportes** con hilo y comentarios sincronizados con GitHub (**FEAT-123**); cualquier usuario autenticado puede leer y responder en reportes ajenos; API `GET/POST /api/feedback/issues`.
 - Script de importación PGN Mentor curado (`import_pgm_mentor_curated.py`): enum de 26 GM, prioridad por comentarios en el PGN y lotes configurables hacia `coach_games` (base PGM-FEAT-10).
 
@@ -107,6 +110,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-02 | [#301](https://github.com/cmessoftware/chessinsightai/pull/301) | En revisión | PGM-FEAT-07…09: reintentos con mejor puntaje, gráfico de evolución y carcasa del módulo. Sigue en el mismo PR hasta integrar el módulo junto. |
 | 2026-11-30 | [#301](https://github.com/cmessoftware/chessinsightai/pull/301) | En revisión | Módulo PGM (FEAT-00…05): catálogo, partida, pistas y puntaje. Integrar junto cuando el módulo esté listo; siguen FEAT-06…09. |
 | 2026-11-26 | [#292](https://github.com/cmessoftware/chessinsightai/pull/292) | Cambio integrado | FEAT-123: Mis reportes, hilo y comentarios en Comentarios (proxy GitHub). |
 | 2026-11-26 | [#288](https://github.com/cmessoftware/chessinsightai/pull/288) | Cambio integrado | Comentarios: `#N` de reporte sin enlace a GitHub (**FEAT-129**, deriva FEAT-121). |

@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-01 (UTC) · **Ítems:** 109
+**Actualizado:** 2026-12-02 (UTC) · **Ítems:** 106
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -58,9 +58,6 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **MENT-FEAT-17** — **API, permisos e historial.**
 - **MENT-FEAT-18** — **Bandeja y resolución del feedback.**
 - **MENT-FEAT-19** — **Validación funcional HITL.**
-- **PGM-FEAT-07** — Permitir repetir la misma partida varias veces y acumular historial de puntajes (mejor intento y/o suma — fijar en impl.).
-- **PGM-FEAT-08** — Gráfico de evolución del puntaje (o cp_loss medio) entre intentos de la misma partida.
-- **PGM-FEAT-09** — Carcasa del módulo: ruta `/coach/pgm`, entrada en subnav Coach, contrato API y esquema de intentos.
 - **RPT-FEAT-06** — Aperturas y defensas utilizadas. 1. Ordenadas de la más usada a la menos usada, por línea principal (PV) y por variantes. 2. Resultado de cada caso.
 - **RPT-FEAT-07** — Listado de partidas con rachas. 1. Ganadas, según la combinación: > 0 blunders propios y sin blunder del rival; > 0 blunders propios y > 0 blunders del rival;…
 - **RPT-FEAT-08** — Análisis de survivorship bias: diseñar qué presentar y cómo

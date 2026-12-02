@@ -26,6 +26,29 @@ export async function fetchPgmGame(gameId) {
     }
 }
 
+export async function fetchPgmAttempts(gameId, gmColor) {
+    try {
+        const { data } = await api.get(`/api/v1/pgm/games/${encodeURIComponent(gameId)}/attempts`, {
+            params: { gm_color: gmColor },
+        })
+        return data
+    } catch (err) {
+        throw new Error(parseApiDetail(err))
+    }
+}
+
+export async function savePgmAttempt(gameId, body) {
+    try {
+        const { data } = await api.post(
+            `/api/v1/pgm/games/${encodeURIComponent(gameId)}/attempts`,
+            body,
+        )
+        return data
+    } catch (err) {
+        throw new Error(parseApiDetail(err))
+    }
+}
+
 export async function fetchPgmMentorGames(slug, query = {}) {
     try {
         const { data } = await api.get(`/api/v1/pgm/mentors/${encodeURIComponent(slug)}/games`, {

@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-01 (UTC) · **Ítems:** 109
+**Actualizado:** 2026-12-02 (UTC) · **Ítems:** 106
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -53,14 +53,11 @@ Tracker: [`issues-coach-move-classification-pedagogy-mini-plan.md`](./designs/is
 - [ ] **MENT-FEAT-17** — **API, permisos e historial.** _(deps: MENT-FEAT-15/16)_ — _Crear, consultar, responder y editar comentarios con historial de revisiones, sin sobrescribir el juicio ciego ni la instantánea evaluada. Controlar acceso por propietario o participación autorizada en la sesión; rol instructor no concede acceso global a partidas privadas. Conservar autores distintos y desacuerdos entre revisores. Definir política de eliminación y validar aislamiento entre usuarios, referencia a corrida/posición y reintentos idempotentes. Reabrir sesión tras recargar recupera comentarios y estados._
 - [ ] **MENT-FEAT-18** — **Bandeja y resolución del feedback.** _(deps: MENT-FEAT-13/14/17)_ — _Listar por sesión, partida y posición; filtrar por autor, componente del modelo, motivo, prioridad y estado: abierto/en revisión/acordado/descartado/resuelto. Cada transición guarda responsable, fecha y motivo; “resuelto” requiere evidencia o nueva corrida. Vincular o proponer MENT-BUG/MENT-FEAT reutilizando issues existentes, con esperado/obtenido y criterio de aceptación; no crear tickets externos automáticamente. Navegar de comentario a propuesta original y comparar con la versión corregida. Exportar resumen de sesión con comentarios, decisiones y referencias; excluir material privado de cualquier salida pública._
 - [ ] **MENT-FEAT-19** — **Validación funcional HITL.** _(deps: MENT-FEAT-15…18 / M-11)_ — _Verificar recorrido completo: abrir sesión → revelar assessment → comentar trigger, candidata y explicación → recargar → recuperar → resolver o vincular issue → repetir con reglas nuevas conservando originales. Cubrir negras, variantes, FEN repetida en distintas partidas, cambio rápido de posición, motor ausente, error de guardado y usuario sin acceso. Confirmar ausencia de filtración al recorrido ciego y que comentarios/resoluciones no marcan automáticamente M-11 como aprobado. Documentar evidencia de aceptación antes de marcar Done._
-- [ ] **PGM-FEAT-07** — Permitir repetir la misma partida varias veces y acumular historial de puntajes (mejor intento y/o suma — fijar en impl.). _(deps: PGM-FEAT-05 / PGM-FEAT-09)_ — _Persistir por usuario + gameId + color GM. Reintentar no borra intentos previos._
-- [ ] **PGM-FEAT-09** — Carcasa del módulo: ruta `/coach/pgm`, entrada en subnav Coach, contrato API y esquema de intentos. _(deps: FEAT-030 / PGM-FEAT-01)_ — _Implementar antes o junto con PGM-FEAT-01. No mezclar con Sparring. Documentación solamente hasta merge._
 
 ### Prioridad P2
 
 - [ ] **BUG-118** — El listado muestra «Puntaje 0.0» cuando falta el puntaje. _(deps: FEAT-115)_ — _Reproducción aislada: `criticalitySummary({ criticality: null })` devuelve «Puntaje 0.0». Aceptación: mostrar «Sin puntaje» si no hay dato, conservar un cero explícito y cubrir tanto filas antiguas como resultados nuevos. [Código revisado](https://github.com/cmessoftware/chessinsightai/blob/488a72f6ea246d3110c1c8672b33488860763a82/src/frontend/src/utils/coachCriticalityReason.js#L98-L105)._
 - [ ] **LOG-BUG-12** — El filtro por fecha del registro de actividad no coincide con la fecha que muestra la tabla. _(deps: LOG-FEAT-09)_ — _La API interpreta los límites en UTC y la UI muestra hora local. En Argentina, un evento del 12/11 a las 22:30 se muestra como 12/11, pero queda fuera del filtro de ese día. Aceptación: aplicar los límites en la misma zona horaria que usa la tabla y probar ambos límites del día. [Código revisado](https://github.com/cmessoftware/chessinsightai/blob/488a72f6ea246d3110c1c8672b33488860763a82/src/api/services/activity_log_service.py#L75-L83)._
-- [ ] **PGM-FEAT-08** — Gráfico de evolución del puntaje (o cp_loss medio) entre intentos de la misma partida. _(deps: PGM-FEAT-07)_ — _Mínimo 2 intentos. Inspiración curvas de Reportes; eje intento o fecha._
 
 ### Resto
 

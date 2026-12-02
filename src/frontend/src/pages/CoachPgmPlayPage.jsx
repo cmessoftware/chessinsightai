@@ -15,9 +15,10 @@ import {
 } from '@mui/material'
 import { Link as RouterLink, useLocation, useParams } from 'react-router-dom'
 import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
+import PgmAttemptChart from '../components/coach/PgmAttemptChart.jsx'
 import { formatCoachGameDescription } from '../utils/coachGameDisplay.js'
 import { getGame } from '../services/module07Service.js'
-import { fetchPgmGame } from '../services/pgmService.js'
+import { fetchPgmAttempts, fetchPgmGame, savePgmAttempt } from '../services/pgmService.js'
 import { buildPgmPlayTree } from '../utils/pgmPlayTree.js'
 import {
     autoAdvanceRivalMoves,
@@ -106,7 +107,14 @@ export default function CoachPgmPlayPage() {
     const [helpOpen, setHelpOpen] = useState(false)
     const [hintHidden, setHintHidden] = useState(false)
     const [summaryOpen, setSummaryOpen] = useState(true)
+    const [attemptHistory, setAttemptHistory] = useState({
+        attempt_count: 0,
+        best_score: null,
+    })
+    const [saveError, setSaveError] = useState('')
     const bootstrappedRef = useRef(false)
+    const playSerialRef = useRef(1)
+    const savedPlayRef = useRef(0)
 
     const gmColor = useMemo(() => {
         const fromNav = location.state?.gmColor
@@ -192,6 +200,9 @@ export default function CoachPgmPlayPage() {
         setPlyScores([])
         setPendingWrong(null)
         setSummaryOpen(true)
+        setSaveError('')
+        playSerialRef.current = 1
+        savedPlayRef.current = 0
     }, [gameId])
 
     const recordGmPly = useCallback((row) => {
@@ -364,6 +375,62 @@ export default function CoachPgmPlayPage() {
         treeRoot,
     ])
 
+    useEffect(() => {
+        if (!gameId || (gmColor !== 'white' && gmColor !== 'black')) return undefined
+        let cancelled = false
+        fetchPgmAttempts(gameId, gmColor)
+            .then((data) => {
+                if (!cancelled && data) setAttemptHistory(data)
+            })
+            .catch(() => {
+                if (!cancelled) setSaveError('No se pudo leer el historial de intentos.')
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [gameId, gmColor])
+
+    useEffect(() => {
+        if (!gameComplete || !gameId || attemptStats.plies < 1) return
+        if (savedPlayRef.current === playSerialRef.current) return
+        const serial = playSerialRef.current
+        savedPlayRef.current = serial
+        savePgmAttempt(gameId, {
+            gm_color: gmColor,
+            score: attemptStats.score,
+            average_cp_loss: attemptStats.averageCpLoss,
+            plies: attemptStats.plies,
+            ply_scores: plyScores,
+        })
+            .then((data) => {
+                if (savedPlayRef.current !== serial) return
+                setAttemptHistory(data)
+                setSaveError('')
+            })
+            .catch(() => {
+                if (savedPlayRef.current === serial) {
+                    setSaveError('No se pudo guardar este intento. El puntaje de esta vez sigue en pantalla.')
+                }
+            })
+    }, [attemptStats, gameComplete, gameId, gmColor, plyScores])
+
+    const retryAttempt = useCallback(() => {
+        playSerialRef.current += 1
+        savedPlayRef.current = 0
+        setSummaryOpen(false)
+        setPlyScores([])
+        setPendingWrong(null)
+        setPendingReveal(false)
+        setRevealExpected(null)
+        setHintLevel(0)
+        setHintHidden(false)
+        setShownComment('')
+        setFeedback(null)
+        setSaveError('')
+        bootstrappedRef.current = true
+        setCursorPath(autoAdvanceRivalMoves(treeRoot, [], gmColor))
+    }, [gmColor, treeRoot])
+
     const requestHint = useCallback(() => {
         setHintHidden(false)
         setHintLevel((lvl) => Math.min(PGM_HINT_MAX_LEVEL, lvl + 1))
@@ -392,6 +459,9 @@ export default function CoachPgmPlayPage() {
                         {displayName} ({pgmColorLabel(gmColor)})
                         {totalGmPlies > 0
                             ? ` · ${attemptStats.score}/100 (${attemptStats.plies}/${totalGmPlies})`
+                            : ''}
+                        {attemptHistory.attempt_count > 0
+                            ? ` · Mejor ${attemptHistory.best_score}/100 · ${attemptHistory.attempt_count} intento${attemptHistory.attempt_count === 1 ? '' : 's'}`
                             : ''}
                     </Typography>
                     <Button size="small" variant="text" onClick={() => setHelpOpen(true)}>
@@ -442,7 +512,7 @@ export default function CoachPgmPlayPage() {
                     <Dialog
                         open={gameComplete && summaryOpen}
                         onClose={() => setSummaryOpen(false)}
-                        maxWidth="xs"
+                        maxWidth="sm"
                         fullWidth
                     >
                         <DialogTitle>Recorrido completo</DialogTitle>
@@ -458,14 +528,29 @@ export default function CoachPgmPlayPage() {
                                 {finishSummary.detail}
                             </Typography>
                             <Typography variant="body2">
-                                Puntaje del intento: <strong>{attemptStats.score}</strong>/100
+                                Puntaje de este intento: <strong>{attemptStats.score}</strong>/100
                                 {attemptStats.plies > 0
                                     ? ` (Δcp medio ${attemptStats.averageCpLoss})`
                                     : ''}
                                 .
                             </Typography>
+                            {attemptHistory.attempt_count > 0 ? (
+                                <Typography variant="body2" sx={{ mt: 1 }}>
+                                    Mejor puntaje: <strong>{attemptHistory.best_score}</strong>/100 en{' '}
+                                    {attemptHistory.attempt_count} intento
+                                    {attemptHistory.attempt_count === 1 ? '' : 's'}. Los anteriores se
+                                    conservan.
+                                </Typography>
+                            ) : null}
+                            {saveError ? (
+                                <Typography variant="body2" color="error" sx={{ mt: 1 }}>
+                                    {saveError}
+                                </Typography>
+                            ) : null}
+                            <PgmAttemptChart items={attemptHistory.items} />
                         </DialogContent>
                         <DialogActions>
+                            <Button onClick={retryAttempt}>Jugar de nuevo</Button>
                             <Button onClick={() => setSummaryOpen(false)}>Cerrar</Button>
                             <Button
                                 component={RouterLink}

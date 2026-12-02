@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from database import get_db
 from modules.module07.repository import display_title_from_game
+from modules.pgm.attempts import attempt_history, record_attempt
 from modules.pgm.catalog import (
     PGM_MENTOR_GAMES_PAGE_SIZE,
     get_shared_mentor_game,
@@ -21,6 +23,14 @@ from modules.pgm.catalog import (
 from modules.pgm.mentor_roster import roster_players
 
 router = APIRouter(prefix="/api/v1/pgm", tags=["pgm"])
+
+
+class PgmAttemptIn(BaseModel):
+    gm_color: Literal["white", "black"]
+    score: int = Field(ge=0, le=100)
+    average_cp_loss: float | None = None
+    plies: int = Field(ge=1, le=400)
+    ply_scores: list[dict[str, Any]] = Field(default_factory=list)
 
 
 def _require_user_id(request: Request) -> int:
@@ -103,3 +113,40 @@ def get_pgm_game(game_id: str, request: Request, db: Session = Depends(get_db)):
         "corpus_type": row.corpus_type,
         "shared_library": row.owner_user_id != viewer,
     }
+
+
+@router.get("/games/{game_id}/attempts")
+def get_pgm_attempts(
+    game_id: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    gm_color: str = Query(..., pattern="^(white|black)$"),
+):
+    """PGM-FEAT-07: previous attempts for this user, game and color."""
+    viewer = _require_user_id(request)
+    if get_shared_mentor_game(db, game_id, viewer) is None:
+        raise HTTPException(status_code=404, detail="Partida no encontrada.")
+    return attempt_history(db, user_id=viewer, game_id=game_id, gm_color=gm_color)
+
+
+@router.post("/games/{game_id}/attempts")
+def post_pgm_attempt(
+    game_id: str,
+    body: PgmAttemptIn,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """PGM-FEAT-07: append one finished attempt. Does not delete earlier ones."""
+    viewer = _require_user_id(request)
+    if get_shared_mentor_game(db, game_id, viewer) is None:
+        raise HTTPException(status_code=404, detail="Partida no encontrada.")
+    return record_attempt(
+        db,
+        user_id=viewer,
+        game_id=game_id,
+        gm_color=body.gm_color,
+        score=body.score,
+        average_cp_loss=body.average_cp_loss,
+        plies=body.plies,
+        ply_scores=body.ply_scores,
+    )

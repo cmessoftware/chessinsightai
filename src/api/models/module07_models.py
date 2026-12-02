@@ -307,3 +307,29 @@ class Module07PlyAnnotation(Base):
     updated_at = Column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
     game = relationship("CoachGame", back_populates="ply_annotations")
+
+
+class PgmAttempt(Base):
+    """PGM-FEAT-07: one finished playthrough. Retries append; they do not replace."""
+
+    __tablename__ = "pgm_attempts"
+    __table_args__ = (
+        CheckConstraint("gm_color IN ('white', 'black')", name="ck_pgm_attempts_gm_color"),
+        CheckConstraint("score >= 0 AND score <= 100", name="ck_pgm_attempts_score"),
+        CheckConstraint("plies >= 1", name="ck_pgm_attempts_plies"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    game_id = Column(
+        String(36),
+        ForeignKey("coach_games.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    gm_color = Column(String(8), nullable=False)
+    score = Column(Integer, nullable=False)
+    average_cp_loss = Column(Float, nullable=True)
+    plies = Column(Integer, nullable=False)
+    ply_scores = Column(JSON, nullable=False)
+    created_at = Column(DateTime, nullable=False, server_default=func.now())

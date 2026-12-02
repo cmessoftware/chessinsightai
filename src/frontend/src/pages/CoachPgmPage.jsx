@@ -117,8 +117,8 @@ export default function CoachPgmPage() {
                 Jugar como gran maestro
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Biblioteca compartida PGN Mentor. Elegí un gran maestro y abrí una partida en el
-                análisis Coach (modo «jugar como el GM» en ítems siguientes del roadmap).
+                Biblioteca compartida PGN Mentor. Elegí un gran maestro y jugá sus partidas: movés
+                solo por su bando.
             </Typography>
 
             {error ? (
