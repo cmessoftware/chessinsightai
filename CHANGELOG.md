@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Login: si el servicio no responde, el aviso es de conexión y no «Credenciales inválidas». No se muestra el error interno.
 - Panel PGN del estudio: en variantes, la numeración sigue el par de jugadas (`12. Nb3 Bb6`) en lugar de subir el número en cada ply (`13...` tras un `12.`).
 - Git LFS ya no aplica a PGN de `docs/` ni a fixtures de curso: evita timeouts del batch LFS en el clone de Render sobre archivos pequeños (p. ej. `coach-mental-review-2026-11-09.pgn`).
 
@@ -22,11 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PGM-FEAT-08: al terminar, con dos o más intentos, el resumen muestra la evolución del puntaje (0–100) y el Δcp medio de cada intento.
 - PGM-FEAT-09: el módulo queda en `/coach/pgm` (subnav «Jugar como GM»), con API `/api/v1/pgm` e intentos en `pgm_attempts`. La biblioteca usa `PGM_LIBRARY_OWNER_USER_ID`.
 - Comentarios (`/feedback`): tras enviar, se muestra el número de reporte (`#N`) como texto, sin enlace a GitHub (**FEAT-129**, extiende FEAT-121).
+- Comentarios: confirmación cerrar/reabrir con `CoachConfirmBadge` y avisos del hilo con `CoachStatusBadge` (mismo patrón que Partidas).
 
 ### Added
 
 - Módulo PGM (jugar como GM), avance conjunto **PGM-FEAT-00…05**: catálogo `/coach/pgm`, partida en `/coach/pgm/play/:gameId`, validación contra el PGN, pistas, comentarios del ply y puntaje 0–100. Queda en un solo PR hasta que el módulo esté listo para integrarse junto (PGM-FEAT-00…09).
 - Comentarios: **Historial de reportes** con hilo y comentarios sincronizados con GitHub (**FEAT-123**); cualquier usuario autenticado puede leer y responder en reportes ajenos; API `GET/POST /api/feedback/issues`.
+- Comentarios: administradores (cuenta o grupo con rol admin) pueden **cerrar/reabrir** reportes desde el hilo (**FEAT-124**); `PATCH /api/feedback/issues/{n}` y eventos en log de actividad.
+- Comentarios: estados de flujo en español (Backlog, Por hacer, En curso, En revisión, Finalizado, No planeado, Duplicado) sincronizados con etiquetas `estado:*` en GitHub; selector solo para **admin de plataforma** (**FEAT-130**).
 - Script de importación PGN Mentor curado (`import_pgm_mentor_curated.py`): enum de 26 GM, prioridad por comentarios en el PGN y lotes configurables hacia `coach_games` (base PGM-FEAT-10).
 
 ### Historial recuperado de Coach / ChessDash — hasta 2026-11-09
@@ -112,6 +116,9 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 | --- | --- | --- | --- |
 | 2026-12-02 | [#301](https://github.com/cmessoftware/chessinsightai/pull/301) | En revisión | PGM-FEAT-07…09: reintentos con mejor puntaje, gráfico de evolución y carcasa del módulo. Sigue en el mismo PR hasta integrar el módulo junto. |
 | 2026-11-30 | [#301](https://github.com/cmessoftware/chessinsightai/pull/301) | En revisión | Módulo PGM (FEAT-00…05): catálogo, partida, pistas y puntaje. Integrar junto cuando el módulo esté listo; siguen FEAT-06…09. |
+| 2026-11-30 | [#302](https://github.com/cmessoftware/chessinsightai/pull/302) | En revisión | Login: aviso de conexión si el servicio no responde, sin mostrar el error interno. |
+| 2026-11-26 | [#298](https://github.com/cmessoftware/chessinsightai/pull/298) | En revisión | FEAT-130: estados de flujo en Comentarios (admin plataforma); badges en hilo. Apilado FEAT-124 si falta en `main`. |
+| 2026-11-26 | [#294](https://github.com/cmessoftware/chessinsightai/pull/294) | Cambio integrado | FEAT-124: cerrar/reabrir reportes (admin o grupo admin). |
 | 2026-11-26 | [#292](https://github.com/cmessoftware/chessinsightai/pull/292) | Cambio integrado | FEAT-123: Mis reportes, hilo y comentarios en Comentarios (proxy GitHub). |
 | 2026-11-26 | [#288](https://github.com/cmessoftware/chessinsightai/pull/288) | Cambio integrado | Comentarios: `#N` de reporte sin enlace a GitHub (**FEAT-129**, deriva FEAT-121). |
 | 2026-11-26 | [#286](https://github.com/cmessoftware/chessinsightai/pull/286) | Corrección integrada | PGN de `docs/` fuera de Git LFS para evitar timeout en clone/deploy de Render. |

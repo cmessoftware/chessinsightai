@@ -31,7 +31,7 @@ from models.schemas import (
     InvitationResponse,
 )
 from models.coach_user_roles import normalize_coach_account_roles
-from services.auth_service import AuthService
+from services.auth_service import AuthService, AuthUnavailableError, LOGIN_CONNECTION_ERROR
 from services.activity_log_service import ACTIVITY_EVENTS, list_activity, record_activity
 from services.invitation_service import (
     InvitationError,
@@ -98,9 +98,12 @@ async def login(credentials: UserLogin, db: Session = Depends(get_db)):
     """
 
     # Authenticate user (database first, then legacy)
-    user_data = await auth_service.authenticate_user(
-        credentials.username, credentials.password, db
-    )
+    try:
+        user_data = await auth_service.authenticate_user(
+            credentials.username, credentials.password, db
+        )
+    except AuthUnavailableError:
+        raise HTTPException(status_code=503, detail=LOGIN_CONNECTION_ERROR)
 
     if not user_data:
         raise HTTPException(status_code=401, detail="Credenciales inválidas")

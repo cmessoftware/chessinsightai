@@ -1,8 +1,10 @@
+import logging
 import os
 from typing import Optional, List, Set
 from datetime import datetime, timedelta
 from jose import JWTError, jwt
 import bcrypt  # Use bcrypt directly instead of passlib
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from fastapi import Depends
@@ -12,6 +14,16 @@ from models.database_models import User, UserSession
 from models.schemas import BaseRole, ROLE_PERMISSIONS, UserCreate
 from models.coach_user_roles import coerce_base_role, role_values_for_db, user_has_admin_role
 from database import get_db
+
+logger = logging.getLogger(__name__)
+
+LOGIN_CONNECTION_ERROR = (
+    "No pudimos conectar con el servicio. Intentá de nuevo en unos minutos."
+)
+
+
+class AuthUnavailableError(Exception):
+    """The auth store could not be reached. Do not expose the cause to clients."""
 
 
 class AuthService:
@@ -88,11 +100,15 @@ class AuthService:
         self, db: Session, username: str, password: str
     ) -> Optional[User]:
         """Autentica usuario contra base de datos"""
-        user = (
-            db.query(User)
-            .filter(User.username == username, User.is_active == True)
-            .first()
-        )
+        try:
+            user = (
+                db.query(User)
+                .filter(User.username == username, User.is_active == True)
+                .first()
+            )
+        except SQLAlchemyError as exc:
+            self._discard_session(db)
+            raise AuthUnavailableError from exc
 
         # Check if user exists first, then verify password
         if not user:
@@ -102,10 +118,21 @@ class AuthService:
             return None
 
         # Update last login
-        user.last_login = datetime.utcnow()
-        db.commit()
+        try:
+            user.last_login = datetime.utcnow()
+            db.commit()
+        except SQLAlchemyError as exc:
+            self._discard_session(db)
+            raise AuthUnavailableError from exc
 
         return user
+
+    @staticmethod
+    def _discard_session(db: Session) -> None:
+        try:
+            db.rollback()
+        except SQLAlchemyError:
+            logger.exception("Could not roll back the auth session")
 
     async def authenticate_user_legacy(
         self, username: str, password: str
@@ -130,27 +157,30 @@ class AuthService:
         if db:
             try:
                 user = await self.authenticate_user_db(db, username, password)
-                if user:
-                    # Convert role strings from DB to BaseRole enums
-                    role_enums = []
-                    for role_str in user.roles:
-                        try:
-                            role_enums.append(BaseRole(role_str))
-                        except ValueError:
-                            print(
-                                f"Warning: Unknown role '{role_str}' for user {user.username}"
-                            )
-                            continue
+            except AuthUnavailableError:
+                logger.exception("Database authentication unavailable")
+                raise
+            except Exception as exc:
+                logger.exception("Database authentication unavailable")
+                raise AuthUnavailableError from exc
+            if user:
+                # Convert role strings from DB to BaseRole enums
+                role_enums = []
+                for role_str in user.roles:
+                    try:
+                        role_enums.append(BaseRole(role_str))
+                    except ValueError:
+                        print(
+                            f"Warning: Unknown role '{role_str}' for user {user.username}"
+                        )
+                        continue
 
-                    return {
-                        "user_id": user.id,
-                        "username": user.username,
-                        "roles": role_enums,
-                        "email": user.email,
-                    }
-            except Exception as e:
-                print(f"Database authentication error: {e}")
-                # Continue to legacy if database auth fails
+                return {
+                    "user_id": user.id,
+                    "username": user.username,
+                    "roles": role_enums,
+                    "email": user.email,
+                }
 
         # Fallback to legacy authentication
         legacy_result = await self.authenticate_user_legacy(username, password)
