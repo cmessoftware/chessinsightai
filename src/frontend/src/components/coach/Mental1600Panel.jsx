@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, Chip, List, ListItem, ListItemText, Stack, Typography } from '@mui/material'
+import { Alert, Box, Chip, List, ListItem, ListItemText, Stack, Typography } from '@mui/material'
 import { pgnMoveTextSx } from '../../utils/coachPgnDisplay.js'
 import { ANTI_BLUNDER_LABELS } from '../../utils/coachMental1600.js'
 
@@ -8,22 +8,71 @@ const MODE_LABEL = {
     critical: 'Crítico (pausa y cálculo)',
 }
 
+function discrepancyText(codes) {
+    const lines = []
+    if (codes.includes('board') || codes.includes('side')) {
+        lines.push('El tablero no muestra la posición ni el turno de esta decisión.')
+    }
+    if (codes.includes('cursor')) {
+        lines.push('El cursor del PGN no está en la posición de esta decisión.')
+    }
+    return lines.join(' ')
+}
+
+function DecisionContext({ context }) {
+    if (!context) return null
+    const move = context.targetMoveSan || context.targetMoveUci || '—'
+    const uci =
+        context.targetMoveUci && context.targetMoveSan ? ` (${context.targetMoveUci})` : ''
+    return (
+        <Box sx={{ mb: 1.5 }}>
+            <Typography variant="body2">
+                Decisión: {context.sideLabel} · {move}
+                {uci} · {context.sourceLabel}
+            </Typography>
+            <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: 'block', wordBreak: 'break-all' }}
+            >
+                FEN: {context.fen}
+            </Typography>
+            {context.discrepancies?.length > 0 ? (
+                <Alert severity="warning" sx={{ mt: 1 }}>
+                    {discrepancyText(context.discrepancies)}
+                </Alert>
+            ) : null}
+        </Box>
+    )
+}
+
 /**
- * @param {{ assessment?: object | null, emptyMessage?: string | null, source?: 'client' | 'server' }} props
+ * @param {{
+ *   assessment?: object | null,
+ *   emptyMessage?: string | null,
+ *   source?: 'client' | 'server',
+ *   context?: object | null,
+ * }} props
  */
-export default function Mental1600Panel({ assessment, emptyMessage, source = 'client' }) {
+export default function Mental1600Panel({ assessment, emptyMessage, source = 'client', context = null }) {
     if (emptyMessage) {
         return (
-            <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
-                {emptyMessage}
-            </Typography>
+            <Box sx={{ py: 1 }}>
+                <DecisionContext context={context} />
+                <Typography variant="body2" color="text.secondary">
+                    {emptyMessage}
+                </Typography>
+            </Box>
         )
     }
     if (!assessment) {
         return (
-            <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
-                Seleccioná una jugada en el PGN para ver el plan mental.
-            </Typography>
+            <Box sx={{ py: 1 }}>
+                <DecisionContext context={context} />
+                <Typography variant="body2" color="text.secondary">
+                    Seleccioná una jugada en el PGN para ver el plan mental.
+                </Typography>
+            </Box>
         )
     }
 
@@ -31,6 +80,7 @@ export default function Mental1600Panel({ assessment, emptyMessage, source = 'cl
 
     return (
         <Box>
+            <DecisionContext context={context} />
             <Typography variant="subtitle2" gutterBottom>
                 Modo: {modeLabel} — pausa sugerida: {assessment.pause_seconds}s
                 {source === 'client' ? (

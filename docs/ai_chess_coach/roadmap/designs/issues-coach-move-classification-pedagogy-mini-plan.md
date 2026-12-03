@@ -331,7 +331,7 @@ Estado global **WIP**: M-1…M-10 implementados no implica validación pedagógi
 <tr><td>MENT-BUG-04</td><td>P1</td><td>FEAT-07 / M-5</td><td>Taxonomía de candidatas incompleta y amenaza D2 calculada con el turno equivocado.</td><td>⬜ Todo</td><td>Código. D4 no tiene retorno; D2 inspecciona trial.moves del rival y exige objetivo del mismo color rival. Separar amenaza propia, defensa/profilaxis y plan posicional con evidencia; admitir etiqueta no determinada. Captura o jaque no implica candidata buena ni prioridad final.</td></tr>
 <tr><td>MENT-BUG-05</td><td>P1</td><td>FEAT-07 / M-3 / M-5</td><td>E10 afirma evaluaciones cercanas solo por contar tres candidatas.</td><td>⬜ Todo</td><td>Código. El hook pasa cantidad de UCI; no se comprueba cercanía de scores. Transportar scores, POV, mate y profundidad; computar diferencia comparable. Sin scores: no afirmar cercanía. MultiPV=3 por configuración no demuestra dificultad.</td></tr>
 <tr><td>MENT-BUG-06</td><td>&nbsp;</td><td>FEAT-07 / M-3 / BUG-12</td><td>El modo crítico puede depender del error ya cometido.</td><td>✅ Done</td><td>La diferencia bestScore/playedScore queda en <code>meta.post_move_review</code> (E11). No cambia el modo ni los triggers previos si solo cambia la jugada jugada. <code>feature/11_ment_bug_06_prior_criticality</code></td></tr>
-<tr><td>MENT-BUG-07</td><td>P1</td><td>FEAT-07 / M-9</td><td>FEN y bando del tablero pueden no coincidir con la decisión explicada.</td><td>⬜ Todo</td><td>Verificar UI. El hook analiza parent.fen al seleccionar la jugada ya realizada; en un punto crítico de job el cursor puede estar antes de la decisión. Mostrar explícitamente FEN, turno, movimiento objetivo y fuente cliente/job. Probar selección PGN, crítica, variante, negras y girar tablero. Registrar discrepancia antes de cambiar contrato.</td></tr>
+<tr><td>MENT-BUG-07</td><td>P1</td><td>FEAT-07 / M-9</td><td>FEN y bando del tablero pueden no coincidir con la decisión explicada.</td><td>✅ Done</td><td>El panel muestra FEN, turno, jugada objetivo y fuente cliente/job. Si el tablero o el cursor no coinciden con esa decisión, queda un aviso. Girar el tablero no cuenta como discrepancia. El contrato del análisis no cambia. <code>feature/11_ment_bug_07_decision_context</code></td></tr>
 </tbody>
 </table>
 
@@ -401,7 +401,7 @@ Estado global **WIP**: M-1…M-10 implementados no implica validación pedagógi
 1. BUG-099 + FEAT-100: aislar alcance de edición; no corregir corpus histórico sin revisar IDs afectados.
 2. MENT-BUG-01/02/03/06: eliminar errores semánticos y fuga retrospectiva antes de evaluar fiabilidad.
 3. Sesión MENT-FEAT-01: registrar feedback incluso si esos arreglos aún no están desplegados, etiquetando versión y limitaciones.
-4. MENT-BUG-04/05/07 y MENT-FEAT-02…19 según decisiones del instructor.
+4. MENT-BUG-04/05 y MENT-FEAT-02…19 según decisiones del instructor. MENT-BUG-07 ya registra el desajuste de FEN sin cambiar el contrato.
 5. EST-BUG-02 con verificación en Render. EST-BUG-01 cerrado (HITL prod). BUG-098: rewrites SPA en panel o Blueprint. Reportes continúa en backlog.
 
 El cierre pedagógico exige casos tranquilos y críticos, ambos colores, causas documentadas de desacuerdo, cero P0 semánticos pendientes y pruebas de regresión de los bugs corregidos. El 80% de acuerdo de M-11 es un criterio exploratorio, no una medida de precisión general del producto. Ver [guía de sesión](../deep_analysis/coach-mental-review-2026-11-09.md).
@@ -413,9 +413,9 @@ El cierre pedagógico exige casos tranquilos y críticos, ambos colores, causas 
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>✅ Done</td><td>FEAT-01…06, BUG-02/04/07/10/013/015/016/044/049/060/067/074/077/081/084/090, FEAT-08…11, FEAT-014/017…033, FEAT-032/035/036/040…042/046/047/048/050/051/052/053/054/055/056/057/058/059, FEAT-043/045/061/066/068/070/071/072/073/075/076/078/079/080/082/083/085/086/087/089/091/092/094/095/096/097, FEAT-039, FEAT-103, FEAT-120, FEAT-121, FEAT-122, FEAT-127, BUG-125, LOG-FEAT-04, LOG-FEAT-05, LOG-FEAT-06, LOG-FEAT-09, LOG-FEAT-10, LOG-FEAT-13, RPT-FEAT-01, RPT-FEAT-02, RPT-FEAT-03, RPT-FEAT-04, RPT-FEAT-05, BUG-037, BUG-098, BUG-099, BUG-114, FEAT-111, FEAT-112, FEAT-113, FEAT-115, MENT-BUG-01, MENT-BUG-02, MENT-BUG-03, MENT-BUG-06, DB-FEAT-01, FEAT-093, EST-FEAT-01…06, EST-BUG-01, PGM-FEAT-00…09</td></tr>
+<tr><td>✅ Done</td><td>FEAT-01…06, BUG-02/04/07/10/013/015/016/044/049/060/067/074/077/081/084/090, FEAT-08…11, FEAT-014/017…033, FEAT-032/035/036/040…042/046/047/048/050/051/052/053/054/055/056/057/058/059, FEAT-043/045/061/066/068/070/071/072/073/075/076/078/079/080/082/083/085/086/087/089/091/092/094/095/096/097, FEAT-039, FEAT-103, FEAT-120, FEAT-121, FEAT-122, FEAT-127, BUG-125, LOG-FEAT-04, LOG-FEAT-05, LOG-FEAT-06, LOG-FEAT-09, LOG-FEAT-10, LOG-FEAT-13, RPT-FEAT-01, RPT-FEAT-02, RPT-FEAT-03, RPT-FEAT-04, RPT-FEAT-05, BUG-037, BUG-098, BUG-099, BUG-114, FEAT-111, FEAT-112, FEAT-113, FEAT-115, MENT-BUG-01, MENT-BUG-02, MENT-BUG-03, MENT-BUG-06, MENT-BUG-07, DB-FEAT-01, FEAT-093, EST-FEAT-01…06, EST-BUG-01, PGM-FEAT-00…09</td></tr>
 <tr><td>🔄 WIP</td><td>BUG-12, FEAT-07 (M-11 pendiente; nuevos hallazgos abiertos), FEAT-069, RPT-FEAT-10</td></tr>
-<tr><td>⬜ Todo</td><td>FEAT-038, FEAT-088, FEAT-104…110, FEAT-116, FEAT-119, FEAT-128, BUG-128, LOG-FEAT-01…03, LOG-FEAT-07…08, DB-FEAT-02…04, RPT-FEAT-06…08, PGM-FEAT-01…10, FEAT-101, FEAT-102 (candidata), EST-BUG-02, EST-FEAT-07, MENT-BUG-04/05/07, MENT-FEAT-01…19, BUG-117/118</td></tr>
+<tr><td>⬜ Todo</td><td>FEAT-038, FEAT-088, FEAT-104…110, FEAT-116, FEAT-119, FEAT-128, BUG-128, LOG-FEAT-01…03, LOG-FEAT-07…08, DB-FEAT-02…04, RPT-FEAT-06…08, PGM-FEAT-01…10, FEAT-101, FEAT-102 (candidata), EST-BUG-02, EST-FEAT-07, MENT-BUG-04/05, MENT-FEAT-01…19, BUG-117/118</td></tr>
 <tr><td>🚫 Cancelado</td><td>RPT-FEAT-09, FEAT-126</td></tr>
 <tr><td>🔁 Duplicado</td><td>FEAT-034, PGM-FEAT-10</td></tr>
 </tbody>
