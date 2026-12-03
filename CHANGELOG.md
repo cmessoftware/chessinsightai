@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- MENT-BUG-04: las candidatas D1–D5 describen el tipo de jugada, conservan el orden del motor y pueden quedar sin determinar.
+- MENT-BUG-05: E10 solo dice que las candidatas están cerca cuando hay scores comparables, con POV y profundidad.
+- MENT-FEAT-01: en Mental 1600 se puede anotar el juicio humano (tranquila, pausa o forzada), el motivo, las candidatas y el desacuerdo con el modelo. Cada nota queda con la FEN y la versión de reglas; una nota nueva no borra la anterior ni corrige el modelo.
+- MENT-FEAT-02: Mental 1600 separa el ejercicio (amenaza, candidatas y elección) de la revisión posterior (jugada de la partida, eval y motor). Esa revisión no cambia el diagnóstico previo.
+- MENT-FEAT-20…26: el roadmap deja prevista la revisión guiada de posiciones críticas, todavía sin implementar.
 - Módulo PGM (jugar como GM), avance conjunto **PGM-FEAT-00…05**: catálogo `/coach/pgm`, partida en `/coach/pgm/play/:gameId`, validación contra el PGN, pistas, comentarios del ply y puntaje 0–100. Queda en un solo PR hasta que el módulo esté listo para integrarse junto (PGM-FEAT-00…09).
 - Comentarios: **Historial de reportes** con hilo y comentarios sincronizados con GitHub (**FEAT-123**); cualquier usuario autenticado puede leer y responder en reportes ajenos; API `GET/POST /api/feedback/issues`.
 - Comentarios: administradores (cuenta o grupo con rol admin) pueden **cerrar/reabrir** reportes desde el hilo (**FEAT-124**); `PATCH /api/feedback/issues/{n}` y eventos en log de actividad.
@@ -115,6 +120,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-03 | [#308](https://github.com/cmessoftware/chessinsightai/pull/308) | En revisión | MENT-BUG-04/05 y MENT-FEAT-01/02 en un solo PR: taxonomía de candidatas, cercanía real de evals, notas humanas y ejercicio separado de la revisión. MENT-FEAT-20…26 quedan en el roadmap. |
 | 2026-12-03 | [#307](https://github.com/cmessoftware/chessinsightai/pull/307) | En revisión | MENT-BUG-07: el panel mental muestra FEN, turno, jugada y fuente, y avisa si el tablero o el cursor no coinciden. |
 | 2026-12-02 | [#301](https://github.com/cmessoftware/chessinsightai/pull/301) | En revisión | PGM-FEAT-07…09: reintentos con mejor puntaje, gráfico de evolución y carcasa del módulo. Sigue en el mismo PR hasta integrar el módulo junto. |
 | 2026-11-30 | [#301](https://github.com/cmessoftware/chessinsightai/pull/301) | En revisión | Módulo PGM (FEAT-00…05): catálogo, partida, pistas y puntaje. Integrar junto cuando el módulo esté listo; siguen FEAT-06…09. |

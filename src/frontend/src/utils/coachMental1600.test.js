@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
 import {
     assessDecisionPoint,
+    closeCandidateSpread,
     detectNotableCritical,
+    classifyCandidateMove,
     orderTopMovesByCategory,
     runAntiBlunderChecks,
     suggestPauseSeconds,
@@ -34,6 +36,23 @@ describe('coachMental1600', () => {
         expect(blunder.triggers.some((t) => t.code === 'E11')).toBe(false)
         expect(blunder.meta.post_move_review).toMatchObject({ code: 'E11', eval_shift_cp: 130 })
         expect(quiet.meta.post_move_review).toBeUndefined()
+    })
+
+    it('keeps the exercise free of the played move, the later eval, and the result', () => {
+        const fen = new Chess().fen()
+        const before = assessDecisionPoint({ fen })
+        const after = assessDecisionPoint({
+            fen,
+            playedMoveUci: 'e2e4',
+            scoreDiffBefore: 10,
+            scoreDiffAfter: 400,
+            result: '0-1',
+        })
+        expect(after.exercise).toEqual(before.exercise)
+        expect(JSON.stringify(after.exercise)).not.toMatch(/e2e4|0-1/)
+        expect(after.review.played_move_uci).toBe('e2e4')
+        expect(after.review.post_move_review).toMatchObject({ code: 'E11', eval_shift_cp: 390 })
+        expect(after.mode).toBe(before.mode)
     })
 
     it('quiet sicilian line after d6 is not critical from captures alone', () => {
@@ -85,14 +104,74 @@ describe('coachMental1600', () => {
         expect(suggestPauseSeconds('rapid', 1900)).toBe(15)
     })
 
-    it('orders multipv by D1–D5 priority', () => {
-        const chess = new Chess()
-        chess.move('e4')
-        chess.move('e5')
-        const fen = chess.fen()
-        const ordered = orderTopMovesByCategory(new Chess(fen), ['d2d4', 'g1f3', 'f1c4'])
-        expect(ordered.length).toBeGreaterThan(0)
-        expect(ordered[0].category).toBeDefined()
+    it('keeps engine order and does not promote a check because it is D1', () => {
+        const chess = new Chess('4k3/8/8/8/8/8/8/3QK3 w - - 0 1')
+        const ordered = orderTopMovesByCategory(chess, ['e1e2', 'd1d8'])
+        expect(ordered.map((row) => row.uci)).toEqual(['e1e2', 'd1d8'])
+        expect(ordered[0].category).not.toBe('D1')
+        expect(ordered[1].category).toBe('D1')
+        expect(ordered[1].evidence).toContain('Jaque')
+    })
+
+    it('labels a new attack by the mover as D2, not a move by the opponent', () => {
+        const chess = new Chess('8/8/8/8/p7/8/8/1N2K2k w - - 0 1')
+        const nc3 = chess.moves({ verbose: true }).find((m) => m.san === 'Nc3')
+        const classified = classifyCandidateMove(chess, nc3)
+        expect(classified.category).toBe('D2')
+        expect(classified.evidence).toContain('a4')
+    })
+
+    it('labels a move that defends a hanging piece as D4', () => {
+        const chess = new Chess('b6k/8/8/8/8/5N2/8/K4B2 w - - 0 1')
+        const bg2 = chess.moves({ verbose: true }).find((m) => m.from === 'f1' && m.to === 'g2')
+        expect(bg2).toBeTruthy()
+        const classified = classifyCandidateMove(chess, bg2)
+        expect(classified.category).toBe('D4')
+        expect(classified.evidence).toContain('f3')
+    })
+
+    it('leaves a king step without a plan undetermined', () => {
+        const chess = new Chess('4k3/8/8/8/8/8/8/4K3 w - - 0 1')
+        const ke2 = chess.moves({ verbose: true }).find((m) => m.san === 'Ke2')
+        expect(classifyCandidateMove(chess, ke2).category).toBe('undetermined')
+    })
+
+    function cpLine(uci, cp, depth = 12) {
+        return { uci, depth, score: { playerColor: 'white', kind: 'cp', cp, mate: null } }
+    }
+
+    it('does not call three moves close when there are no scores', () => {
+        const fen = new Chess().fen()
+        const result = assessDecisionPoint({ fen, candidateCount: 3, topMovesUci: ['e2e4', 'd2d4', 'g1f3'] })
+        expect(result.triggers.some((t) => t.code === 'E10')).toBe(false)
+        expect(closeCandidateSpread([{ uci: 'e2e4' }, { uci: 'd2d4' }, { uci: 'g1f3' }])).toBeNull()
+    })
+
+    it('fires E10 only when the top scores are within 50 cp', () => {
+        const fen = new Chess().fen()
+        const close = assessDecisionPoint({
+            fen,
+            candidateLines: [cpLine('e2e4', 30), cpLine('d2d4', 20), cpLine('g1f3', 10)],
+        })
+        const e10 = close.triggers.find((t) => t.code === 'E10')
+        expect(e10).toBeTruthy()
+        expect(e10.evidence[0]).toContain('POV white')
+        expect(e10.evidence[0]).toContain('profundidad 12')
+
+        const far = assessDecisionPoint({
+            fen,
+            candidateLines: [cpLine('e2e4', 300), cpLine('d2d4', 20), cpLine('g1f3', 10)],
+        })
+        expect(far.triggers.some((t) => t.code === 'E10')).toBe(false)
+    })
+
+    it('does not treat a mate and a quiet centipawn eval as close', () => {
+        const spread = closeCandidateSpread([
+            { uci: 'a2a3', depth: 14, score: { playerColor: 'white', kind: 'mate', cp: null, mate: 1 } },
+            cpLine('e2e4', 30, 14),
+            cpLine('d2d4', 20, 14),
+        ])
+        expect(spread.close).toBe(false)
     })
 
     it('sees attacks and defenders of the side that is not to move', () => {

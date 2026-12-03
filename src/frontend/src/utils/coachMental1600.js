@@ -4,6 +4,7 @@
  */
 
 import { Chess } from 'chess.js'
+import { playerScoreToChartCp } from './engineEval.js'
 
 export const MENTAL_MODEL_RULES_VERSION = 'v1'
 
@@ -15,6 +16,8 @@ const PAUSE_BY_TIME_CONTROL = {
 }
 
 const EVAL_SHIFT_CP = 80
+/** Best-to-worst gap, in comparable cp, for E10. MultiPV count alone is not enough. */
+export const CLOSE_CANDIDATE_SPREAD_CP = 50
 
 const TRIGGER_LABELS = {
     E1: 'Material aparentemente gratis o pieza en prise',
@@ -74,8 +77,6 @@ export const ANTI_BLUNDER_LABELS = {
     S4: 'Perdés defensor clave',
 }
 
-const CANDIDATE_PRIORITY = { D1: 0, D2: 1, D3: 2, D4: 3, D5: 4 }
-
 const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
 const CENTER_FILES = new Set(['c', 'd', 'e', 'f'])
 const CENTER_RANKS = new Set(['3', '4', '5', '6'])
@@ -130,7 +131,27 @@ function pieceNameEs(type) {
     return map[type] || type
 }
 
-function detectTriggers(chess, { candidateCount, lastMove = null }) {
+/**
+ * MENT-BUG-05. Comparable gap across the first lines that actually have a score.
+ * Mate and cp share the chart scale. Missing scores do not count as "close".
+ * @returns {{ spread: number, close: boolean, depth: number | null, pov: string | null, count: number } | null}
+ */
+export function closeCandidateSpread(lines) {
+    const top = (lines || []).filter((line) => line?.score).slice(0, 3)
+    if (top.length < 3) return null
+    const values = top.map((line) => playerScoreToChartCp(line.score))
+    if (values.some((value) => value == null || !Number.isFinite(value))) return null
+    const depths = top.map((line) => Number(line.depth)).filter((depth) => Number.isFinite(depth))
+    return {
+        spread: Math.round(Math.max(...values) - Math.min(...values)),
+        close: Math.max(...values) - Math.min(...values) <= CLOSE_CANDIDATE_SPREAD_CP,
+        depth: depths.length ? Math.min(...depths) : null,
+        pov: top[0].score.playerColor || null,
+        count: top.length,
+    }
+}
+
+function detectTriggers(chess, { candidateLines = null, lastMove = null }) {
     /** @type {{ code: string, label_es: string, confidence: number, evidence: string[] }[]} */
     const triggers = []
     const player = chess.turn()
@@ -229,12 +250,17 @@ function detectTriggers(chess, { candidateCount, lastMove = null }) {
         })
     }
 
-    if (candidateCount != null && candidateCount >= 3) {
+    const closeCandidates = closeCandidateSpread(candidateLines)
+    if (closeCandidates?.close) {
+        const depthText = closeCandidates.depth == null ? 'sin profundidad' : `profundidad ${closeCandidates.depth}`
+        const povText = closeCandidates.pov ? `POV ${closeCandidates.pov}` : 'POV no indicado'
         triggers.push({
             code: 'E10',
             label_es: TRIGGER_LABELS.E10,
             confidence: 0.7,
-            evidence: [`${candidateCount} candidatas con evaluaciones cercanas`],
+            evidence: [
+                `${closeCandidates.count} candidatas a ${closeCandidates.spread} cp (${povText}, ${depthText})`,
+            ],
         })
     }
 
@@ -274,19 +300,98 @@ export function suggestPauseSeconds(timeControl = 'rapid', playerElo = 1600) {
     return base
 }
 
-export function classifyCandidateMove(chess, moveVerbose) {
-    if (moveVerbose.captured || moveVerbose.san?.includes('+')) return 'D1'
-    const trial = new Chess(chess.fen())
-    trial.move({ from: moveVerbose.from, to: moveVerbose.to, promotion: moveVerbose.promotion })
-    const opponent = chess.turn() === 'w' ? 'b' : 'w'
-    const createsThreat = trial.moves({ verbose: true }).some((m) => {
-        const target = trial.get(m.to)
-        return target && target.color === opponent && target.type !== 'k'
+function boardSquares(chess, predicate) {
+    const squares = []
+    const board = chess.board()
+    for (let r = 0; r < 8; r += 1) {
+        for (let f = 0; f < 8; f += 1) {
+            const cell = board[r][f]
+            if (!predicate(cell)) continue
+            squares.push(`${String.fromCharCode(97 + f)}${8 - r}`)
+        }
+    }
+    return squares
+}
+
+/** Opponent pieces, other than the king, that the mover attacks only after the candidate. */
+function newlyAttackedSquares(before, after, mover, opponent) {
+    return boardSquares(
+        after,
+        (cell) => cell && cell.color === opponent && cell.type !== 'k',
+    ).filter((sq) => isAttackedBy(after, sq, mover) && !isAttackedBy(before, sq, mover))
+}
+
+/**
+ * Own pieces that were hanging to the opponent and, after the move, are defended or no longer attacked.
+ * The piece has to still stand on the same square.
+ */
+function rescuedSquares(before, after, mover, opponent) {
+    return boardSquares(
+        before,
+        (cell) => cell && cell.color === mover && cell.type !== 'k',
+    ).filter((sq) => {
+        if (!isAttackedBy(before, sq, opponent) || isAttackedBy(before, sq, mover)) return false
+        const still = after.get(sq)
+        if (!still || still.color !== mover) return false
+        const stillAttacked = isAttackedBy(after, sq, opponent)
+        return !stillAttacked || isAttackedBy(after, sq, mover)
     })
-    if (createsThreat) return 'D2'
-    if (moveVerbose.piece === 'p') return 'D3'
-    if (['n', 'b', 'r'].includes(moveVerbose.piece)) return 'D3'
-    return 'D5'
+}
+
+/**
+ * MENT-BUG-04. D1–D5 are types, not a quality ranking.
+ * A capture or a check is D1 and does not outrank the other candidates.
+ * D2 is a new attack by the side that moved. D4 is a defense with evidence.
+ * Without evidence the label is `undetermined`.
+ */
+export function classifyCandidateMove(chess, moveVerbose) {
+    const trial = new Chess(chess.fen())
+    const played = trial.move({
+        from: moveVerbose.from,
+        to: moveVerbose.to,
+        promotion: moveVerbose.promotion,
+    })
+    if (!played) return { category: 'undetermined', evidence: 'Jugada ilegal' }
+
+    const mover = chess.turn()
+    const opponent = mover === 'w' ? 'b' : 'w'
+    const forcing = Boolean(played.captured) || played.san.includes('+') || played.san.includes('#')
+    if (forcing) {
+        const kind = played.san.includes('#') ? 'Mate' : played.san.includes('+') ? 'Jaque' : 'Captura'
+        return {
+            category: 'D1',
+            evidence: `${kind}: tipo forzante. No es un ranking ni una jugada buena por sí sola.`,
+        }
+    }
+
+    const threats = newlyAttackedSquares(chess, trial, mover, opponent)
+    if (threats.length) {
+        return { category: 'D2', evidence: `Amenaza nueva sobre ${threats.join(', ')}` }
+    }
+
+    const rescued = rescuedSquares(chess, trial, mover, opponent)
+    const steppedOff = isAttackedBy(chess, moveVerbose.from, opponent)
+    if (rescued.length || steppedOff) {
+        const parts = []
+        if (rescued.length) parts.push(`defiende ${rescued.join(', ')}`)
+        if (steppedOff) parts.push(`sale de la amenaza en ${moveVerbose.from}`)
+        return { category: 'D4', evidence: parts.join('; ') }
+    }
+
+    const fromFile = moveVerbose.from?.[0]
+    if (moveVerbose.piece === 'p' && CENTER_FILES.has(fromFile)) {
+        return { category: 'D3', evidence: `Ruptura o avance de peón desde ${moveVerbose.from}` }
+    }
+    if (['n', 'b', 'r'].includes(moveVerbose.piece)) {
+        return { category: 'D3', evidence: `Activa ${pieceNameEs(moveVerbose.piece)} desde ${moveVerbose.from}` }
+    }
+    if (moveVerbose.piece === 'p') {
+        return { category: 'D5', evidence: `Avance de peón sin ruptura central (${played.san})` }
+    }
+    if (moveVerbose.piece === 'q') {
+        return { category: 'D5', evidence: `Reubica la dama sin amenaza nueva (${played.san})` }
+    }
+    return { category: 'undetermined', evidence: 'Sin evidencia de amenaza, defensa o plan' }
 }
 
 function mapTriggersTo07(codes) {
@@ -432,12 +537,13 @@ export function orderTopMovesByCategory(chess, topMovesUci) {
             (m) => `${m.from}${m.to}${m.promotion || ''}`.toLowerCase() === uci.toLowerCase(),
         )
         if (!match) continue
-        const category = classifyCandidateMove(chess, match)
-        tagged.push({ uci: uci.toLowerCase(), category })
+        const classified = classifyCandidateMove(chess, match)
+        tagged.push({
+            uci: uci.toLowerCase(),
+            category: classified.category,
+            evidence: classified.evidence,
+        })
     }
-    tagged.sort(
-        (a, b) => (CANDIDATE_PRIORITY[a.category] ?? 9) - (CANDIDATE_PRIORITY[b.category] ?? 9),
-    )
     return tagged
 }
 
@@ -448,11 +554,12 @@ export function orderTopMovesByCategory(chess, topMovesUci) {
  *   playerElo?: number | null,
  *   scoreDiffBefore?: number | null,
  *   scoreDiffAfter?: number | null,
- *   candidateCount?: number | null,
+ *   candidateLines?: { uci?: string, depth?: number | null, score?: object }[] | null,
  *   topMovesUci?: string[] | null,
  *   playedMoveUci?: string | null,
  *   lastOpponentMoveUci?: string | null,
  *   grandparentFen?: string | null,
+ *   result?: string | null,
  * }} input
  */
 export function assessDecisionPoint({
@@ -461,12 +568,14 @@ export function assessDecisionPoint({
     playerElo = 1600,
     scoreDiffBefore = null,
     scoreDiffAfter = null,
-    candidateCount = null,
+    candidateLines = null,
     topMovesUci = null,
     playedMoveUci = null,
     lastOpponentMoveUci = null,
     grandparentFen = null,
+    result: _result = null,
 }) {
+    void _result
     const chess = new Chess(fen)
     let lastOpponentVerbose = null
     if (lastOpponentMoveUci && grandparentFen) {
@@ -474,7 +583,7 @@ export function assessDecisionPoint({
         lastOpponentVerbose = findVerboseMove(prior, lastOpponentMoveUci)
     }
     const triggers = detectTriggers(chess, {
-        candidateCount,
+        candidateLines,
         lastMove: lastOpponentVerbose,
     })
     const notable = detectNotableCritical(chess, lastOpponentVerbose)
@@ -521,17 +630,62 @@ export function assessDecisionPoint({
     }
 
     const anti_blunder_checks = ['S1', 'S2', 'S3', 'S4']
+    const mode = critical ? 'critical' : 'fast'
+    const pause_seconds = suggestPauseSeconds(timeControl, elo)
+    const thinking_plan = critical ? [...THINKING_PLAN_CRITICAL] : [...THINKING_PLAN_FAST]
+    const exercise = {
+        mode,
+        pause_seconds,
+        triggers,
+        notable_reasons: notable,
+        thinking_plan,
+        threat: triggers.flatMap((trigger) => trigger.evidence || []).slice(0, 4),
+    }
+    const review = {
+        played_move_uci: meta.move_uci || null,
+        anti_blunder_failed: antiBlunderFailed,
+        move_safe: meta.move_safe === true,
+        post_move_review: meta.post_move_review || null,
+        ordered_candidates: ordered,
+    }
 
     return {
-        mode: critical ? 'critical' : 'fast',
-        pause_seconds: suggestPauseSeconds(timeControl, elo),
+        mode,
+        pause_seconds,
         triggers,
-        thinking_plan: critical ? [...THINKING_PLAN_CRITICAL] : [...THINKING_PLAN_FAST],
+        thinking_plan,
         mapped_07_reasons: mapTriggersTo07(triggers.map((t) => t.code)),
         anti_blunder_checks,
         anti_blunder_failed: antiBlunderFailed,
         notable_reasons: notable,
         meta,
+        exercise,
+        review,
+    }
+}
+
+/** Prior diagnosis stays free of the played move, the later eval, and the result. */
+export function mentalPhases(assessment) {
+    if (!assessment) return { exercise: null, review: null }
+    if (assessment.exercise) {
+        return { exercise: assessment.exercise, review: assessment.review || null }
+    }
+    return {
+        exercise: {
+            mode: assessment.mode,
+            pause_seconds: assessment.pause_seconds,
+            triggers: assessment.triggers || [],
+            notable_reasons: assessment.notable_reasons || [],
+            thinking_plan: assessment.thinking_plan || [],
+            threat: (assessment.triggers || []).flatMap((trigger) => trigger.evidence || []).slice(0, 4),
+        },
+        review: {
+            played_move_uci: assessment.meta?.move_uci || null,
+            anti_blunder_failed: assessment.anti_blunder_failed || [],
+            move_safe: assessment.meta?.move_safe === true,
+            post_move_review: assessment.meta?.post_move_review || null,
+            ordered_candidates: assessment.meta?.ordered_candidates || [],
+        },
     }
 }
 

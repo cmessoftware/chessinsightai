@@ -13,6 +13,9 @@ export function parseApiDetail(err) {
         ) {
             return 'Falta la migración de Lichess en Postgres. En la raíz del repo ejecutá: alembic upgrade head (revisión 20261015_000001).'
         }
+        if (detail.includes('module07_mental_reviews') && detail.includes('does not exist')) {
+            return 'Falta la migración de revisiones mentales. En la raíz del repo ejecutá: alembic upgrade head (revisión 20261203_000001).'
+        }
         if (detail.length > 320) {
             const oneLine = detail.split('\n').find((line) => /Error|UndefinedTable|ProgrammingError|HTTPException/i.test(line))
             if (oneLine) return oneLine.trim().slice(0, 280)
@@ -242,6 +245,16 @@ export async function getGameAnnotations(gameId) {
 
 export async function putGameAnnotations(gameId, body) {
     const { data } = await api.put(`/api/v1/module07/games/${gameId}/annotations`, body)
+    return data
+}
+
+export async function listMentalReviews(gameId) {
+    const { data } = await api.get(`/api/v1/module07/games/${gameId}/mental-reviews`)
+    return data.reviews || []
+}
+
+export async function saveMentalReview(gameId, body) {
+    const { data } = await api.post(`/api/v1/module07/games/${gameId}/mental-reviews`, body)
     return data
 }
 
