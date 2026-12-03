@@ -333,3 +333,48 @@ class PgmAttempt(Base):
     plies = Column(Integer, nullable=False)
     ply_scores = Column(JSON, nullable=False)
     created_at = Column(DateTime, nullable=False, server_default=func.now())
+
+
+class Module07MentalReview(Base):
+    """MENT-FEAT-01: one human note about a decision. A later note does not delete the first."""
+
+    __tablename__ = "module07_mental_reviews"
+    __table_args__ = (
+        CheckConstraint(
+            "side_to_move IN ('white', 'black')",
+            name="ck_module07_mental_reviews_side",
+        ),
+        CheckConstraint(
+            "blind_judgment IN ('quiet', 'pause', 'forced')",
+            name="ck_module07_mental_reviews_judgment",
+        ),
+        CheckConstraint(
+            "phase IN ('blind', 'model')",
+            name="ck_module07_mental_reviews_phase",
+        ),
+    )
+
+    id = Column(String(36), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    game_id = Column(
+        String(36),
+        ForeignKey("coach_games.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    path_key = Column(String(64), nullable=False)
+    ply = Column(Integer, nullable=False)
+    fen_before = Column(String(120), nullable=False)
+    side_to_move = Column(String(8), nullable=False)
+    target_move = Column(String(32), nullable=False, default="")
+    rules_version = Column(String(16), nullable=False)
+    app_version = Column(String(64), nullable=False, default="")
+    blind_judgment = Column(String(16), nullable=False)
+    blind_note = Column(Text, nullable=False)
+    human_candidates = Column(Text, nullable=False, default="")
+    criticality_agreement = Column(String(16), nullable=False, default="")
+    candidate_agreement = Column(String(16), nullable=False, default="")
+    discrepancy_cause = Column(String(32), nullable=False, default="")
+    discrepancy_note = Column(Text, nullable=False, default="")
+    phase = Column(String(16), nullable=False)
+    created_at = Column(DateTime, nullable=False, server_default=func.now())

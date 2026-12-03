@@ -20,6 +20,7 @@ from models.module07_models import (
     DEFAULT_STOCKFISH_MULTIPV,
     Module07AnalysisJob,
     Module07DecisionPoint,
+    Module07MentalReview,
     Module07PlyAnnotation,
 )
 
@@ -30,6 +31,10 @@ def test_module07_tables_registered_on_metadata():
     assert "module07_analysis_jobs" in names
     assert "module07_decision_points" in names
     assert "module07_ply_annotations" in names
+    assert "module07_mental_reviews" in names
+    assert "ck_module07_mental_reviews_judgment" in {
+        c.name for c in Module07MentalReview.__table__.constraints
+    }
 
 
 def test_stockfish_job_defaults():

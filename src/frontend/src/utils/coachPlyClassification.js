@@ -190,10 +190,16 @@ export async function classifyPlyWithEngine(
     }
 
     const bestPvSan = uciPvToSan(job.fenBefore, raw[0].pvUci || [])
-    const multipvMovesUci = raw
-        .map((line) => line.pvUci?.[0])
-        .filter(Boolean)
-        .slice(0, multipv)
+    const multipvLines = raw.slice(0, multipv).flatMap((line) => {
+        const uci = line.pvUci?.[0]
+        if (!uci) return []
+        return [{
+            uci,
+            depth: line.depth ?? null,
+            score: rawLineToPlayerScore(line, job.fenBefore, pov),
+        }]
+    })
+    const multipvMovesUci = multipvLines.map((line) => line.uci)
     const result = classifyMoveFromEvals({ bestScore, playedScore })
     const engineDepthReached = raw.reduce(
         (max, line) => Math.max(max, line.depth || 0),
@@ -209,6 +215,7 @@ export async function classifyPlyWithEngine(
         playedScore,
         bestMoveUci: raw[0].pvUci?.[0] || null,
         multipvMovesUci,
+        multipvLines,
         bestPvSan,
         playedInMultipv: Boolean(matched),
         engineDepthReached: engineDepthReached || null,

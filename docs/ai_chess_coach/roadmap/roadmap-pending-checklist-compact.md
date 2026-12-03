@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-03 (UTC) · **Ítems:** 104
+**Actualizado:** 2026-12-03 (UTC) · **Ítems:** 107
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -35,10 +35,6 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **LOG-FEAT-03** — Soporte para login con usuario de Lichess
 - **LOG-FEAT-07** — Rol de Instructor
 - **LOG-FEAT-08** — Rol de Instructor
-- **MENT-BUG-04** — Taxonomía de candidatas incompleta y amenaza D2 calculada con el turno equivocado.
-- **MENT-BUG-05** — E10 afirma evaluaciones cercanas solo por contar tres candidatas.
-- **MENT-FEAT-01** — Validación humana ciega de criticidad y candidatas.
-- **MENT-FEAT-02** — Separar modo ejercicio previo y revisión posterior.
 - **MENT-FEAT-03** — Candidatas legibles y contrastables.
 - **MENT-FEAT-04** — Criticidad explicada con evidencia de la posición.
 - **MENT-FEAT-05** — Corpus equilibrado para evaluar el modelo.
@@ -56,6 +52,13 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **MENT-FEAT-17** — **API, permisos e historial.**
 - **MENT-FEAT-18** — **Bandeja y resolución del feedback.**
 - **MENT-FEAT-19** — **Validación funcional HITL.**
+- **MENT-FEAT-20** — **Entrada «Revisión guiada».**
+- **MENT-FEAT-21** — **Intento del alumno.**
+- **MENT-FEAT-22** — **API de la sesión.**
+- **MENT-FEAT-23** — **Consigna según la evidencia.**
+- **MENT-FEAT-24** — **Proveedor, cuota y fallback.**
+- **MENT-FEAT-25** — **Panel en el análisis.**
+- **MENT-FEAT-26** — **Piloto y puerta de ampliación.**
 - **RPT-FEAT-06** — Aperturas y defensas utilizadas. 1. Ordenadas de la más usada a la menos usada, por línea principal (PV) y por variantes. 2. Resultado de cada caso.
 - **RPT-FEAT-07** — Listado de partidas con rachas. 1. Ganadas, según la combinación: > 0 blunders propios y sin blunder del rival; > 0 blunders propios y > 0 blunders del rival;…
 - **RPT-FEAT-08** — Análisis de survivorship bias: diseñar qué presentar y cómo

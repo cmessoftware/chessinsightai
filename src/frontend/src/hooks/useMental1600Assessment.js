@@ -72,7 +72,7 @@ export function useMental1600Assessment({
                 : classif?.bestMoveUci
                   ? [classif.bestMoveUci]
                   : null
-        const candidateCount = topMovesUci?.length >= 3 ? topMovesUci.length : null
+        const candidateLines = classif?.multipvLines?.length ? classif.multipvLines : null
         const timeControl =
             gameMeta?.time_control ?? gameMeta?.timeControl ?? gameMeta?.time_control_category ?? 'rapid'
 
@@ -83,7 +83,7 @@ export function useMental1600Assessment({
                 playerElo: cursorMoverElo,
                 scoreDiffBefore: scoreBefore ?? null,
                 scoreDiffAfter: scoreAfter ?? null,
-                candidateCount,
+                candidateLines,
                 topMovesUci,
                 playedMoveUci: cursorNode.uci,
                 lastOpponentMoveUci: lastOpponentMoveUci || null,

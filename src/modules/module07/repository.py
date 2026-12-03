@@ -28,6 +28,7 @@ from models.module07_models import (
     DEFAULT_STOCKFISH_MULTIPV,
     Module07AnalysisJob,
     Module07DecisionPoint,
+    Module07MentalReview,
     Module07PlyAnnotation,
 )
 from modules.game_import.master_games import master_game_id_from_pgn
@@ -614,3 +615,43 @@ def replace_ply_annotations_for_game(
         db.refresh(row)
     db.refresh(game)
     return rows
+
+
+def list_mental_reviews_for_game(
+    db: Session, game_id: str, owner_user_id: int
+) -> list[Module07MentalReview]:
+    if get_game(db, game_id, owner_user_id) is None:
+        return []
+    return (
+        db.query(Module07MentalReview)
+        .filter(
+            Module07MentalReview.game_id == game_id,
+            Module07MentalReview.user_id == owner_user_id,
+        )
+        .order_by(Module07MentalReview.created_at.desc(), Module07MentalReview.id.desc())
+        .all()
+    )
+
+
+def add_mental_review(
+    db: Session,
+    *,
+    game_id: str,
+    owner_user_id: int,
+    payload: dict[str, Any],
+) -> Module07MentalReview:
+    from modules.module07.mental_review import normalize_mental_review
+
+    if get_game(db, game_id, owner_user_id) is None:
+        raise LookupError("game_not_found")
+    data = normalize_mental_review(payload)
+    row = Module07MentalReview(
+        id=_new_id(),
+        user_id=owner_user_id,
+        game_id=game_id,
+        **data,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row

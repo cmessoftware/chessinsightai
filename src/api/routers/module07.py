@@ -54,6 +54,8 @@ from modules.module07.repository import (
     list_coach_corpus_types,
     list_games,
     list_jobs,
+    add_mental_review,
+    list_mental_reviews_for_game,
     list_ply_annotations_for_game,
     replace_ply_annotations_for_game,
     delete_coach_game,
@@ -276,6 +278,46 @@ def _annotation_json(row: Any) -> dict[str, Any]:
         "played_uci": row.played_uci,
         "payload": row.payload,
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+    }
+
+
+class MentalReviewIn(BaseModel):
+    path_key: str = Field(..., min_length=1, max_length=64)
+    ply: int = Field(..., ge=0)
+    fen_before: str = Field(..., min_length=1, max_length=120)
+    side_to_move: str = Field(..., min_length=5, max_length=8)
+    target_move: str = Field(default="", max_length=32)
+    rules_version: str = Field(default="v1", max_length=16)
+    app_version: str = Field(default="", max_length=64)
+    blind_judgment: str = Field(..., min_length=1, max_length=16)
+    blind_note: str = Field(..., min_length=1, max_length=4000)
+    human_candidates: str = Field(default="", max_length=4000)
+    criticality_agreement: str = Field(default="", max_length=16)
+    candidate_agreement: str = Field(default="", max_length=16)
+    discrepancy_cause: str = Field(default="", max_length=32)
+    discrepancy_note: str = Field(default="", max_length=4000)
+
+
+def _mental_review_json(row: Any) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "game_id": row.game_id,
+        "path_key": row.path_key,
+        "ply": row.ply,
+        "fen_before": row.fen_before,
+        "side_to_move": row.side_to_move,
+        "target_move": row.target_move,
+        "rules_version": row.rules_version,
+        "app_version": row.app_version,
+        "blind_judgment": row.blind_judgment,
+        "blind_note": row.blind_note,
+        "human_candidates": row.human_candidates,
+        "criticality_agreement": row.criticality_agreement,
+        "candidate_agreement": row.candidate_agreement,
+        "discrepancy_cause": row.discrepancy_cause,
+        "discrepancy_note": row.discrepancy_note,
+        "phase": row.phase,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
     }
 
 
@@ -685,6 +727,39 @@ def put_game_annotations(
     except LookupError:
         raise HTTPException(status_code=404, detail="Game not found") from None
     return _annotations_response(rows)
+
+
+@router.get("/games/{game_id}/mental-reviews")
+def get_mental_reviews(
+    game_id: str, request: Request, db: Session = Depends(get_db)
+):
+    owner = _owner_id(request)
+    if get_game(db, game_id, owner) is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+    rows = list_mental_reviews_for_game(db, game_id, owner)
+    return {"reviews": [_mental_review_json(row) for row in rows]}
+
+
+@router.post("/games/{game_id}/mental-reviews", status_code=201)
+def post_mental_review(
+    game_id: str,
+    body: MentalReviewIn,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner = _owner_id(request)
+    try:
+        row = add_mental_review(
+            db,
+            game_id=game_id,
+            owner_user_id=owner,
+            payload=body.model_dump(),
+        )
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Game not found") from None
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+    return _mental_review_json(row)
 
 
 @router.get("/decisions/{decision_id}")

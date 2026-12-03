@@ -36,6 +36,7 @@ import CoachChessStatisticsPanel from './CoachChessStatisticsPanel.jsx'
 import CoachPgnMoveList from './CoachPgnMoveList.jsx'
 import { CoachConfirmBadge } from './coachPanelStatus.jsx'
 import Mental1600Panel from './Mental1600Panel.jsx'
+import MentalHumanReviewForm from './MentalHumanReviewForm.jsx'
 import EngineMultipvPanel from './EngineMultipvPanel.jsx'
 import AdvancedMoveAnalysisPanel from './AdvancedMoveAnalysisPanel.jsx'
 import LiveEnginePanel from './LiveEnginePanel.jsx'
@@ -56,6 +57,10 @@ import {
 } from '../../hooks/useSyncPlyClassificationPersistence.js'
 import { useMental1600Assessment } from '../../hooks/useMental1600Assessment.js'
 import { describeMentalDecisionContext } from '../../utils/mentalDecisionContext.js'
+import { pathKeyFromPath } from '../../utils/coachPlyClassification.js'
+import { MENTAL_MODEL_RULES_VERSION } from '../../utils/coachMental1600.js'
+import { sideToMoveFromFen } from '../../utils/mentalHumanReview.js'
+import { BETA_LABEL } from '../../utils/productBrand.js'
 import { usePgnKeyboardNav } from '../../hooks/usePgnKeyboardNav.js'
 import {
     loadSquareCirclesForScope,
@@ -798,6 +803,23 @@ export default function CoachStudyWorkspace({
         criticalMode,
         serverMentalModel: reviewCritical?.detail?.mental_model ?? null,
     })
+    const [concealMentalModel, setConcealMentalModel] = useState(false)
+    const mentalReviewPosition = useMemo(() => {
+        if (!cursorPath?.length || !cursorNode?.uci) return null
+        const parent = getNodeAtPath(treeRoot, cursorPath.slice(0, -1))
+        const fen = parent?.fen
+        const side = sideToMoveFromFen(fen)
+        if (!fen || !side) return null
+        return {
+            pathKey: pathKeyFromPath(cursorPath),
+            ply: cursorPath.length,
+            fen,
+            side,
+            targetMove: cursorSan || cursorNode.uci,
+            rulesVersion: MENTAL_MODEL_RULES_VERSION,
+            appVersion: BETA_LABEL,
+        }
+    }, [cursorNode, cursorPath, cursorSan, treeRoot])
 
     const mentalDecisionContext = useMemo(() => {
         const parentPath = cursorPath?.length ? cursorPath.slice(0, -1) : []
@@ -1294,6 +1316,13 @@ export default function CoachStudyWorkspace({
                                     emptyMessage={mental1600View.emptyMessage}
                                     source={mental1600View.source}
                                     context={mentalDecisionContext}
+                                    concealAssessment={concealMentalModel}
+                                />
+                                <MentalHumanReviewForm
+                                    gameId={gameId}
+                                    position={mentalReviewPosition}
+                                    concealModel={concealMentalModel}
+                                    onConcealModel={setConcealMentalModel}
                                 />
                             </Paper>
                         )}
