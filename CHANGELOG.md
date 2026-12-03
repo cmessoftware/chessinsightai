@@ -120,6 +120,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-03 | [#308](https://github.com/cmessoftware/chessinsightai/pull/308) | En revisión | MENT-BUG-04/05 y MENT-FEAT-01/02 en un solo PR: taxonomía de candidatas, cercanía real de evals, notas humanas y ejercicio separado de la revisión. MENT-FEAT-20…26 quedan en el roadmap. |
 | 2026-12-03 | [#307](https://github.com/cmessoftware/chessinsightai/pull/307) | En revisión | MENT-BUG-07: el panel mental muestra FEN, turno, jugada y fuente, y avisa si el tablero o el cursor no coinciden. |
 | 2026-12-02 | [#301](https://github.com/cmessoftware/chessinsightai/pull/301) | En revisión | PGM-FEAT-07…09: reintentos con mejor puntaje, gráfico de evolución y carcasa del módulo. Sigue en el mismo PR hasta integrar el módulo junto. |
 | 2026-11-30 | [#301](https://github.com/cmessoftware/chessinsightai/pull/301) | En revisión | Módulo PGM (FEAT-00…05): catálogo, partida, pistas y puntaje. Integrar junto cuando el módulo esté listo; siguen FEAT-06…09. |
