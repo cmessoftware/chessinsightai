@@ -55,6 +55,7 @@ import {
     usePlyAnnotationsPersist,
 } from '../../hooks/useSyncPlyClassificationPersistence.js'
 import { useMental1600Assessment } from '../../hooks/useMental1600Assessment.js'
+import { describeMentalDecisionContext } from '../../utils/mentalDecisionContext.js'
 import { usePgnKeyboardNav } from '../../hooks/usePgnKeyboardNav.js'
 import {
     loadSquareCirclesForScope,
@@ -798,6 +799,30 @@ export default function CoachStudyWorkspace({
         serverMentalModel: reviewCritical?.detail?.mental_model ?? null,
     })
 
+    const mentalDecisionContext = useMemo(() => {
+        const parentPath = cursorPath?.length ? cursorPath.slice(0, -1) : []
+        const parent = getNodeAtPath(treeRoot, parentPath)
+        const jobFen = criticalMode ? reviewCritical?.detail?.fen_before : null
+        return describeMentalDecisionContext({
+            boardFen,
+            cursorFen: cursorNode?.fen ?? null,
+            decisionFen: jobFen || parent?.fen,
+            targetMoveUci: jobFen ? pack?.played_move?.uci : cursorNode?.uci,
+            targetMoveSan: jobFen ? pack?.played_move?.san : cursorSan,
+            source: mental1600View.source === 'server' ? 'job' : 'client',
+        })
+    }, [
+        boardFen,
+        criticalMode,
+        cursorNode,
+        cursorPath,
+        cursorSan,
+        mental1600View.source,
+        pack,
+        reviewCritical,
+        treeRoot,
+    ])
+
     const tabLabels = showMentalTab
         ? ['Motor', 'Análisis avanzado', 'Mental 1600']
         : ['Motor', 'Análisis avanzado']
@@ -1268,6 +1293,7 @@ export default function CoachStudyWorkspace({
                                     assessment={mental1600View.assessment}
                                     emptyMessage={mental1600View.emptyMessage}
                                     source={mental1600View.source}
+                                    context={mentalDecisionContext}
                                 />
                             </Paper>
                         )}

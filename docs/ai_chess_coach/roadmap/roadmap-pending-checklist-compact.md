@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-11-26 (UTC) · **Ítems:** 115
+**Actualizado:** 2026-12-03 (UTC) · **Ítems:** 104
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -37,7 +37,6 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **LOG-FEAT-08** — Rol de Instructor
 - **MENT-BUG-04** — Taxonomía de candidatas incompleta y amenaza D2 calculada con el turno equivocado.
 - **MENT-BUG-05** — E10 afirma evaluaciones cercanas solo por contar tres candidatas.
-- **MENT-BUG-07** — FEN y bando del tablero pueden no coincidir con la decisión explicada.
 - **MENT-FEAT-01** — Validación humana ciega de criticidad y candidatas.
 - **MENT-FEAT-02** — Separar modo ejercicio previo y revisión posterior.
 - **MENT-FEAT-03** — Candidatas legibles y contrastables.
