@@ -9,8 +9,12 @@ import {
     DialogContent,
     DialogTitle,
     Grid,
+    FormControl,
     IconButton,
+    InputLabel,
+    MenuItem,
     Paper,
+    Select,
     Tab,
     Tabs,
     TextField,
@@ -1081,9 +1085,15 @@ export default function CoachStudyWorkspace({
                             }}
                         >
                             {!pgmPlayShell && renderManualAnalysisCheckbox()}
-                            <Box sx={{ display: 'flex', marginLeft: 'auto' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', marginLeft: 'auto', flexShrink: 0, gap: 0.5 }}>
                             {deepAnalysis && !pgmPlayShell && (
-                                <Tooltip title="Ejecutar análisis profundo">
+                                <Tooltip
+                                    title={
+                                        deepAnalysis.povUsername
+                                            ? `Ejecutar análisis profundo como ${deepAnalysis.povUsername}`
+                                            : 'Ejecutar análisis profundo'
+                                    }
+                                >
                                     <span>
                                         <IconButton
                                             size="small"
@@ -1125,6 +1135,29 @@ export default function CoachStudyWorkspace({
                             )}
                             </Box>
                         </Box>
+                        {deepAnalysis && !pgmPlayShell && deepAnalysis.povChoices?.length > 0 && (
+                            <FormControl
+                                size="small"
+                                sx={{ mt: 0.75, width: boardWidth, maxWidth: '100%' }}
+                            >
+                                <InputLabel id="coach-analysis-pov-label">POV</InputLabel>
+                                <Select
+                                    labelId="coach-analysis-pov-label"
+                                    label="POV"
+                                    value={deepAnalysis.povUsername || ''}
+                                    disabled={deepAnalysis.running}
+                                    onChange={(event) =>
+                                        deepAnalysis.onPovChange?.(event.target.value)
+                                    }
+                                >
+                                    {deepAnalysis.povChoices.map((choice) => (
+                                        <MenuItem key={choice.color} value={choice.username}>
+                                            {choice.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        )}
                         <CoachCurrentFenBar
                             fen={boardFen}
                             maxWidth={boardWidth}

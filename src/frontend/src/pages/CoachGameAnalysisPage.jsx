@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
     Alert,
     Box,
@@ -21,7 +21,12 @@ import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
 import { COACH_RETURN_PARTIDAS } from '../components/coach/CoachSubNav.jsx'
 import { formatCoachGameDescription } from '../utils/coachGameDisplay.js'
 import { createAnalysisJob, getDecision, getGame, listDecisions } from '../services/module07Service.js'
-import { coachDeepAnalysisUsername, resolveCoachPlayerColor } from '../utils/coachPlayerColor.js'
+import {
+    coachPovChoices,
+    coachPovColor,
+    coachPovSelection,
+    resolveCoachPlayerColor,
+} from '../utils/coachPlayerColor.js'
 import {
     COACH_CRITICALITY_REFERENCE,
     criticalitySummary,
@@ -56,6 +61,7 @@ export default function CoachGameAnalysisPage() {
     const [deepQueued, setDeepQueued] = useState(false)
     const [criterionOpen, setCriterionOpen] = useState(false)
     const [importBanner] = useState(() => location.state?.message || null)
+    const [povUsername, setPovUsername] = useState('')
 
     const loadDecisions = useCallback(async () => {
         const rows = await listDecisions(gameId)
@@ -203,16 +209,47 @@ export default function CoachGameAnalysisPage() {
     }, [selectedId])
 
     const pack = detail?.review_pack
-    const playerColor = resolveCoachPlayerColor(gameMeta, pack)
-    const deepUsername = coachDeepAnalysisUsername(gameMeta)
+    const povChoices = useMemo(() => coachPovChoices(gameMeta), [gameMeta])
+    const resolvedPov = coachPovSelection(gameMeta, povUsername)
+    const selectedPovColor = coachPovColor(gameMeta, resolvedPov)
+    const playerColor = selectedPovColor || resolveCoachPlayerColor(gameMeta, pack)
     const waitingDeep = (deepRunning || deepQueued) && !decisions.length
+    const subtitleGame = gameMeta
+        ? {
+              ...gameMeta,
+              player_username: resolvedPov || gameMeta.player_username,
+              player_color: selectedPovColor || gameMeta.player_color,
+          }
+        : null
+
+    useEffect(() => {
+        setPovUsername(coachPovSelection(gameMeta))
+    }, [
+        gameId,
+        gameMeta?.player_username,
+        gameMeta?.white_player,
+        gameMeta?.black_player,
+    ])
 
     const runDeepAnalysis = async () => {
-        if (!gameId || !deepUsername || deepRunning) return
+        const username = resolvedPov.trim()
+        if (!gameId || !username || deepRunning) return
         setDeepRunning(true)
         setError(null)
         try {
-            await createAnalysisJob([String(gameId)], deepUsername)
+            await createAnalysisJob([String(gameId)], username)
+            setGameMeta((prev) =>
+                prev
+                    ? {
+                          ...prev,
+                          player_username: username,
+                          player_color: coachPovColor(prev, username) || prev.player_color,
+                      }
+                    : prev,
+            )
+            setDecisions([])
+            setSelectedId(null)
+            setDetail(null)
             setDeepQueued(true)
             setLoading(true)
             await loadDecisions()
@@ -240,7 +277,7 @@ export default function CoachGameAnalysisPage() {
                         <Typography variant="body2">
                             {waitingDeep
                                 ? 'Análisis profundo en curso. Esta pantalla espera las jugadas críticas (el job sigue en el servidor si salís).'
-                                : 'Partida importada. Ejecutá el análisis profundo con el icono bajo el tablero.'}
+                                : 'Partida importada. Elegí el POV y ejecutá el análisis profundo con el icono bajo el tablero.'}
                         </Typography>
                         {waitingDeep ? (
                             <Button
@@ -316,7 +353,7 @@ export default function CoachGameAnalysisPage() {
                         <ListItemText
                             sx={{ p: 2 }}
                             primary="Sin análisis profundo aún."
-                            secondary="El icono bajo el tablero lo ejecuta en esta pantalla."
+                            secondary="Elegí el POV y usá el icono bajo el tablero."
                         />
                     )}
                 </List>
@@ -330,7 +367,7 @@ export default function CoachGameAnalysisPage() {
             subtitle={
                 gameMeta ? (
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                        {formatCoachGameDescription(gameMeta)}
+                        {formatCoachGameDescription(subtitleGame)}
                     </Typography>
                 ) : null
             }
@@ -366,7 +403,10 @@ export default function CoachGameAnalysisPage() {
             deepAnalysis={{
                 onRun: runDeepAnalysis,
                 running: deepRunning,
-                disabled: !deepUsername || deepRunning,
+                disabled: !resolvedPov.trim() || deepRunning,
+                povChoices,
+                povUsername: resolvedPov,
+                onPovChange: setPovUsername,
             }}
         />
     )
