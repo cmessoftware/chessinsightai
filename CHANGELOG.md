@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- En el análisis de una partida se elige el POV (blancas o negras) antes del análisis profundo. El job usa ese jugador y reemplaza las jugadas críticas anteriores de esa partida.
 - MENT-BUG-04: las candidatas D1–D5 describen el tipo de jugada, conservan el orden del motor y pueden quedar sin determinar.
 - MENT-BUG-05: E10 solo dice que las candidatas están cerca cuando hay scores comparables, con POV y profundidad.
 - MENT-FEAT-01: en Mental 1600 se puede anotar el juicio humano (tranquila, pausa o forzada), el motivo, las candidatas y el desacuerdo con el modelo. Cada nota queda con la FEN y la versión de reglas; una nota nueva no borra la anterior ni corrige el modelo.

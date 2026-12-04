@@ -206,6 +206,9 @@ def create_analysis_job(
             game.white_player, game.black_player, pov
         )
         game.analysis_job_id = job.id
+        db.query(Module07DecisionPoint).filter(
+            Module07DecisionPoint.game_id == game.id
+        ).delete(synchronize_session=False)
     db.commit()
     db.refresh(job)
     return job
