@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BUG-131 (#306): una partida con análisis incompleto (pendiente, en curso o fallido) se puede borrar o volver a encolar. El job anterior se cancela si ya no tiene partidas.
 - MENT-BUG-07: el panel mental muestra la FEN, el turno, la jugada objetivo y si el análisis es del cliente o del job. Si el tablero o el cursor no coinciden con esa decisión, queda un aviso. Girar el tablero no se trata como un desajuste.
 - Login: si el servicio no responde, el aviso es de conexión y no «Credenciales inválidas». No se muestra el error interno.
 - Panel PGN del estudio: en variantes, la numeración sigue el par de jugadas (`12. Nb3 Bb6`) en lugar de subir el número en cada ply (`13...` tras un `12.`).

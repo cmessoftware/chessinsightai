@@ -527,11 +527,6 @@ def delete_game_by_id(
     try:
         ok = delete_coach_game(db, game_id, owner)
     except ValueError as exc:
-        if str(exc) == "cannot_delete_while_job_active":
-            raise HTTPException(
-                status_code=409,
-                detail="No se puede borrar mientras el job Stockfish está pendiente o en ejecución.",
-            ) from exc
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not ok:
         raise HTTPException(status_code=404, detail="Game not found")
