@@ -33,6 +33,13 @@ import {
 } from '@mui/icons-material'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import {
+    analyzeGameActionLabel,
+    canDeleteGame,
+    canQueueAnalysis,
+    isIncompleteServerAnalysis,
+    jobStatusForGame,
+} from '../../utils/coachGameJobActions.js'
+import {
     createAnalysisJob,
     createBlankCoachGame,
     deleteCoachGame,
@@ -137,17 +144,6 @@ function handleMatchesGame(handle, game) {
     return key === w || key === b
 }
 
-function jobStatusForGame(game, jobStatusById) {
-    if (!game.analysis_job_id) return null
-    return game.analysis_job_status ?? jobStatusById.get(game.analysis_job_id) ?? null
-}
-
-function canQueueAnalysis(game, jobStatusById) {
-    if (!game.analysis_job_id) return true
-    const st = jobStatusForGame(game, jobStatusById)
-    return st === 'failed'
-}
-
 function canOpenReview(game, jobStatusById) {
     return jobStatusForGame(game, jobStatusById) === 'completed'
 }
@@ -156,15 +152,6 @@ function viewGameActionLabel(game, jobStatusById, clientDone) {
     if (canOpenReview(game, jobStatusById)) return 'Review job'
     if (clientDone) return 'Revisar'
     return 'Ver partida'
-}
-
-function analyzeGameActionLabel(game, jobStatusById) {
-    return jobStatusForGame(game, jobStatusById) === 'failed' ? 'Reintentar' : 'Analizar'
-}
-
-function canDeleteGame(game, jobStatusById) {
-    const st = jobStatusForGame(game, jobStatusById)
-    return st !== 'pending' && st !== 'running'
 }
 
 function isClientAnalyzed(game) {
@@ -978,10 +965,18 @@ export default function CoachGamesPanel() {
     const requestDeleteGames = (ids) => {
         const unique = bulkEditIds(ids)
         if (!unique.length) return
+        const discardsRunningAnalysis = unique.some((id) => {
+            const game = games.find((row) => row.id === id)
+            return isIncompleteServerAnalysis(jobStatusForGame(game, jobStatusById))
+                && jobStatusForGame(game, jobStatusById) !== 'failed'
+        })
+        const discardNote = discardsRunningAnalysis
+            ? ' El análisis que no terminó se descarta.'
+            : ''
         const message =
             unique.length === 1
-                ? '¿Eliminar esta partida de tu biblioteca Coach? Se borran análisis liviano y decisiones asociadas.'
-                : `¿Eliminar ${unique.length} partidas de tu biblioteca Coach?`
+                ? `¿Eliminar esta partida de tu biblioteca Coach? Se borran análisis liviano y decisiones asociadas.${discardNote}`
+                : `¿Eliminar ${unique.length} partidas de tu biblioteca Coach?${discardNote}`
         setPendingDelete({
             ids: unique,
             message,
@@ -1046,7 +1041,7 @@ export default function CoachGamesPanel() {
             return
         }
         if (!gameIds.length) {
-            setError('Seleccioná al menos una partida pendiente o con job fallido.')
+            setError('Seleccioná al menos una partida cuyo análisis no haya terminado.')
             return
         }
         const selectedGames = games.filter((g) => gameIds.includes(g.id))
@@ -1599,7 +1594,7 @@ export default function CoachGamesPanel() {
                 ) : (
                     <Box sx={{ mb: 2 }}>
                         <CoachStatusBadge severity="info">
-                            No hay partidas pendientes o con job fallido para analizar.
+                            No hay partidas sin análisis terminado para encolar.
                         </CoachStatusBadge>
                     </Box>
                 )}
@@ -2150,7 +2145,15 @@ export default function CoachGamesPanel() {
                                                     </span>
                                                 </Tooltip>
                                             )}
-                                            <Tooltip title="Eliminar">
+                                            <Tooltip
+                                                title={
+                                                    isIncompleteServerAnalysis(
+                                                        jobStatusForGame(g, jobStatusById),
+                                                    )
+                                                        ? 'Eliminar y descartar el análisis incompleto'
+                                                        : 'Eliminar'
+                                                }
+                                            >
                                                 <span>
                                                     <IconButton
                                                         size="small"
