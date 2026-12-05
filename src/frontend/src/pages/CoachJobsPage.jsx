@@ -26,6 +26,11 @@ import {
     listJobs,
     parseApiDetail,
 } from '../services/module07Service.js'
+import {
+    analyzeGameActionLabel,
+    canQueueAnalysis,
+    jobStatusForGame,
+} from '../utils/coachGameJobActions.js'
 
 const statusColor = (status) => {
     if (status === 'completed') return 'success'
@@ -59,18 +64,6 @@ function handleMatchesGame(handle, game) {
     const w = (game.white_player || '').trim().toLowerCase()
     const b = (game.black_player || '').trim().toLowerCase()
     return key === w || key === b
-}
-
-function jobStatusForGame(game, jobStatusById) {
-    if (!game.analysis_job_id) return null
-    return game.analysis_job_status ?? jobStatusById.get(game.analysis_job_id) ?? null
-}
-
-/** Sin job, o último job failed → se puede encolar de nuevo. */
-function canQueueAnalysis(game, jobStatusById) {
-    if (!game.analysis_job_id) return true
-    const st = jobStatusForGame(game, jobStatusById)
-    return st === 'failed'
 }
 
 function canOpenReview(game, jobStatusById) {
@@ -195,7 +188,7 @@ export default function CoachJobsPage() {
             return
         }
         if (!gameIds.length) {
-            setError('Seleccioná al menos una partida pendiente o con job fallido.')
+            setError('Seleccioná al menos una partida cuyo análisis no haya terminado.')
             return
         }
         const selectedGames = games.filter((g) => gameIds.includes(g.id))
@@ -318,7 +311,7 @@ export default function CoachJobsPage() {
                     </FormControl>
                 ) : (
                     <Alert severity="info" sx={{ mb: 2 }}>
-                        No hay partidas pendientes o con job fallido para analizar.
+                        No hay partidas sin análisis terminado para encolar.
                     </Alert>
                 )}
                 <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
@@ -435,9 +428,7 @@ export default function CoachJobsPage() {
                                                     )
                                                 }
                                             >
-                                                {jobStatusForGame(g, jobStatusById) === 'failed'
-                                                    ? 'Reintentar'
-                                                    : 'Analizar'}
+                                                {analyzeGameActionLabel(g, jobStatusById)}
                                             </Button>
                                         )}
                                     </TableCell>
