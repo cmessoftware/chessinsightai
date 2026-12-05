@@ -122,6 +122,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-04 | [#309](https://github.com/cmessoftware/chessinsightai/pull/309) | En revisión | En el análisis de una partida se elige el POV antes del análisis profundo, y el job reemplaza las jugadas críticas de esa partida. |
 | 2026-12-05 | [#311](https://github.com/cmessoftware/chessinsightai/pull/311) | En revisión | BUG-131 (#306): una partida con análisis incompleto se puede borrar o volver a encolar. |
 | 2026-12-03 | [#308](https://github.com/cmessoftware/chessinsightai/pull/308) | En revisión | MENT-BUG-04/05 y MENT-FEAT-01/02 en un solo PR: taxonomía de candidatas, cercanía real de evals, notas humanas y ejercicio separado de la revisión. MENT-FEAT-20…26 quedan en el roadmap. |
 | 2026-12-03 | [#307](https://github.com/cmessoftware/chessinsightai/pull/307) | En revisión | MENT-BUG-07: el panel mental muestra FEN, turno, jugada y fuente, y avisa si el tablero o el cursor no coinciden. |
