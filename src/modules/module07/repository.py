@@ -196,6 +196,7 @@ def create_analysis_job(
         )
         if game is None:
             continue
+        previous_job = game.analysis_job
         pov = (player_username or game.player_username or "").strip()
         if not pov:
             raise ValueError(
@@ -209,6 +210,7 @@ def create_analysis_job(
         db.query(Module07DecisionPoint).filter(
             Module07DecisionPoint.game_id == game.id
         ).delete(synchronize_session=False)
+        _cancel_job_if_abandoned(db, previous_job)
     db.commit()
     db.refresh(job)
     return job
@@ -221,6 +223,9 @@ def set_job_status(
     *,
     error_message: str | None = None,
 ) -> None:
+    db.refresh(job)
+    if job.status == "cancelled" and status != "cancelled":
+        return
     job.status = status
     if error_message is not None:
         job.error_message = error_message
@@ -466,15 +471,40 @@ def update_coach_game_result(
     return game
 
 
+def _cancel_job_if_abandoned(db: Session, job: Module07AnalysisJob | None) -> None:
+    """Stop a pending or running job once no game still points at it."""
+    if job is None or job.status not in ("pending", "running"):
+        return
+    still_linked = (
+        db.query(CoachGame)
+        .filter(CoachGame.analysis_job_id == job.id)
+        .count()
+    )
+    if still_linked == 0:
+        job.status = "cancelled"
+
+
+def analysis_job_owns_game(db: Session, job_id: str, game_id: str) -> bool:
+    """False when the game was deleted or a newer job replaced this one."""
+    job = (
+        db.query(Module07AnalysisJob)
+        .filter(Module07AnalysisJob.id == job_id)
+        .first()
+    )
+    if job is None or job.status == "cancelled":
+        return False
+    game = db.query(CoachGame).filter(CoachGame.id == game_id).first()
+    return game is not None and game.analysis_job_id == job_id
+
+
 def delete_coach_game(db: Session, game_id: str, owner_user_id: int) -> bool:
-    """Remove one Coach library row (decisions + ply annotations cascade)."""
+    """Remove one Coach library row, including one with an unfinished analysis."""
     game = get_game(db, game_id, owner_user_id)
     if game is None:
         return False
     job = game.analysis_job
-    if job is not None and job.status in ("pending", "running"):
-        raise ValueError("cannot_delete_while_job_active")
     db.delete(game)
+    _cancel_job_if_abandoned(db, job)
     db.commit()
     return True
 
@@ -491,11 +521,9 @@ def delete_coach_games(
             missing.append(gid)
             continue
         job = game.analysis_job
-        if job is not None and job.status in ("pending", "running"):
-            blocked.append(gid)
-            continue
         db.delete(game)
         deleted.append(gid)
+        _cancel_job_if_abandoned(db, job)
     if deleted:
         db.commit()
     return {"deleted": deleted, "blocked": blocked, "missing": missing}

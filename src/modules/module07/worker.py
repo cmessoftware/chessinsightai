@@ -9,7 +9,12 @@ from sqlalchemy.orm import Session
 
 from api.database import SessionLocal
 from modules.module07.f07_bridge import ensure_f07_import_path
-from modules.module07.repository import add_decision_point, get_job, set_job_status
+from modules.module07.repository import (
+    add_decision_point,
+    analysis_job_owns_game,
+    get_job,
+    set_job_status,
+)
 from modules.module07.serialize import mental_model_to_json
 
 logger = logging.getLogger(__name__)
@@ -33,15 +38,22 @@ def run_analysis_job(job_id: str, owner_user_id: int) -> None:
         if job is None:
             logger.error("module07 job not found: %s", job_id)
             return
+        if job.status == "cancelled":
+            return
         job.started_at = datetime.utcnow()
         db.commit()
         set_job_status(db, job, "running")
+        db.refresh(job)
+        if job.status == "cancelled":
+            return
         games = [g for g in job.games if g.owner_user_id == owner_user_id]
         depth = job.stockfish_depth
         multipv = job.stockfish_multipv
 
         for game_row in games:
             try:
+                if not analysis_job_owns_game(db, job.id, game_row.id):
+                    continue
                 normalized = import_game_from_pgn(game_row.pgn)
                 player = select_analyzed_player(
                     normalized, username=game_row.player_username
@@ -86,6 +98,8 @@ def run_analysis_job(job_id: str, owner_user_id: int) -> None:
                         candidate_count=len(comparison.diffs),
                         top_moves_uci=top_uci,
                     )
+                    if not analysis_job_owns_game(db, job.id, game_row.id):
+                        continue
                     add_decision_point(
                         db,
                         game_id=game_row.id,
@@ -97,6 +111,9 @@ def run_analysis_job(job_id: str, owner_user_id: int) -> None:
                     )
             except Exception as exc:
                 logger.exception("module07 failed game %s", game_row.id)
+                db.refresh(job)
+                if job.status == "cancelled":
+                    return
                 set_job_status(
                     db,
                     job,
@@ -105,13 +122,16 @@ def run_analysis_job(job_id: str, owner_user_id: int) -> None:
                 )
                 return
 
+        db.refresh(job)
+        if job.status == "cancelled":
+            return
         job.finished_at = datetime.utcnow()
         db.commit()
         set_job_status(db, job, "completed")
     except Exception as exc:
         logger.exception("module07 job %s crashed", job_id)
         job = get_job(db, job_id, owner_user_id)
-        if job:
+        if job and job.status != "cancelled":
             set_job_status(db, job, "failed", error_message=str(exc))
     finally:
         db.close()
