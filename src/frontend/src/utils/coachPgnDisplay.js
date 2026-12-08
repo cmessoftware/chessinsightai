@@ -205,6 +205,30 @@ export function tokenizeVariationChain(chain, startMoveNum) {
     return tokens
 }
 
+/**
+ * Filas de una variante con el mismo criterio que la línea principal:
+ * blanca y la negra que sigue comparten fila. Una blanca con subvariante
+ * no se junta con la negra, para que la rama quede entre las dos.
+ * @param {{ half: { color: string }, nested?: unknown[] }[]} steps
+ */
+export function pairVariationSteps(steps) {
+    const rows = []
+    let index = 0
+    while (index < steps.length) {
+        const step = steps[index]
+        const next = steps[index + 1]
+        const nested = step?.nested || []
+        if (step?.half?.color === 'w' && next?.half?.color === 'b' && nested.length === 0) {
+            rows.push({ steps: [step, next] })
+            index += 2
+        } else {
+            rows.push({ steps: [step] })
+            index += 1
+        }
+    }
+    return rows
+}
+
 /** Tras mostrar un ply en rama de variante, número de jugada para el siguiente token PGN. */
 export function advanceMoveNumForVariationStep(half, moveNum, nextHalf) {
     if (half.color === 'w') {

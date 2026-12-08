@@ -31,6 +31,7 @@ import {
     PGN_CLASSIFICATION_LEGEND,
     pgnMoveTextSx,
     advanceMoveNumForVariationStep,
+    pairVariationSteps,
     tokenizeVariationChain,
 } from '../../utils/coachPgnDisplay.js'
 import {
@@ -287,20 +288,31 @@ function VariationMoveToken({
     isBranchHead,
     plyUserByPathKey,
     stacked = false,
+    parenBefore = false,
+    parenAfter = false,
+    hidePrefix = false,
 }) {
     const selected = isPathSelected(cursorPath, tok.half.path)
     const userAnn = getPlyUserAnnotation(plyUserByPathKey, tok.half.path)
     const comment = userAnn?.comment || tok.half.pgnComment
+    const paren = (glyph) => (
+        <Typography component="span" variant="body2" color="text.secondary" sx={{ mx: 0.15, userSelect: 'none' }}>
+            {glyph}
+        </Typography>
+    )
     const line = (
         <>
-            <Typography
-                component="span"
-                variant="body2"
-                color="text.secondary"
-                sx={{ mr: 0.15, userSelect: 'none' }}
-            >
-                {tok.prefix}
-            </Typography>
+            {parenBefore ? paren('(') : null}
+            {!hidePrefix && (
+                <Typography
+                    component="span"
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mr: 0.15, userSelect: 'none' }}
+                >
+                    {tok.prefix}
+                </Typography>
+            )}
             <InlineMove
                 half={tok.half}
                 selected={selected}
@@ -329,6 +341,7 @@ function VariationMoveToken({
                     </IconButton>
                 </Tooltip>
             )}
+            {parenAfter ? paren(')') : null}
         </>
     )
     if (!stacked) return line
@@ -354,8 +367,25 @@ function VariationBranch({
     plyUserByPathKey,
 }) {
     const steps = branch.steps || (branch.chain || []).map((half) => ({ half, nested: [] }))
-    let moveNum = startMoveNum
     const inline = layout === 'inline'
+    let moveNum = startMoveNum
+    const annotated = steps.map((step, stepIdx) => {
+        const nextHalf = steps[stepIdx + 1]?.half
+        const tokens = tokenizeVariationChain(
+            nextHalf ? [step.half, nextHalf] : [step.half],
+            moveNum,
+        )
+        const nestedStart = Math.floor((step.half.ply - 1) / 2) + 1
+        moveNum = advanceMoveNumForVariationStep(step.half, moveNum, nextHalf)
+        return {
+            half: step.half,
+            nested: step.nested || [],
+            tok: tokens[0],
+            stepIdx,
+            nestedStart,
+        }
+    })
+    const rows = inline ? annotated.map((step) => ({ steps: [step] })) : pairVariationSteps(annotated)
     return (
         <Box
             component={inline ? 'span' : 'div'}
@@ -390,42 +420,59 @@ function VariationBranch({
                     width: inline ? 'auto' : '100%',
                 }}
             >
-                <Typography
-                    component={inline ? 'span' : 'div'}
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mx: 0.15 }}
-                >
-                    (
-                </Typography>
-                {steps.map((step, stepIdx) => {
-                    const nextHalf = steps[stepIdx + 1]?.half
-                    const tokens = tokenizeVariationChain(
-                        nextHalf ? [step.half, nextHalf] : [step.half],
-                        moveNum,
+                {inline && (
+                    <Typography component="span" variant="body2" color="text.secondary" sx={{ mx: 0.15 }}>
+                        (
+                    </Typography>
+                )}
+                {rows.map((row, rowIdx) => {
+                    const isFirstRow = rowIdx === 0
+                    const isLastRow = rowIdx === rows.length - 1
+                    const rowNested = row.steps.flatMap((step) =>
+                        (step.nested || []).map((sub) => ({ sub, nestedStart: step.nestedStart })),
                     )
-                    const tok = tokens[0]
-                    const nestedStart = Math.floor((step.half.ply - 1) / 2) + 1
-                    moveNum = advanceMoveNumForVariationStep(step.half, moveNum, nextHalf)
                     return (
                         <Box
-                            key={step.half.path.join('-')}
+                            key={row.steps.map((step) => step.half.path.join('-')).join('|')}
                             component={inline ? 'span' : 'div'}
                             sx={{ display: inline ? 'inline' : 'block', width: inline ? 'auto' : '100%', pl: inline ? 0 : 1 }}
                         >
-                            <VariationMoveToken
-                                tok={tok}
-                                cursorPath={cursorPath}
-                                onSelectPath={onSelectPath}
-                                onDeleteVariation={onDeleteVariation}
-                                onMoveContextMenu={onMoveContextMenu}
-                                evalByFen={evalByFen}
-                                activeRef={activeRef}
-                                isBranchHead={stepIdx === 0}
-                                plyUserByPathKey={plyUserByPathKey}
-                                stacked={!inline}
-                            />
-                            {(step.nested || []).map((sub) => (
+                            <Box
+                                component={inline ? 'span' : 'div'}
+                                sx={{
+                                    display: inline ? 'inline' : 'flex',
+                                    flexDirection: 'row',
+                                    alignItems: 'baseline',
+                                    flexWrap: 'wrap',
+                                    gap: '2px 4px',
+                                    width: inline ? 'auto' : '100%',
+                                }}
+                            >
+                                {row.steps.map((step, indexInRow) => (
+                                    <VariationMoveToken
+                                        key={step.half.path.join('-')}
+                                        tok={step.tok}
+                                        cursorPath={cursorPath}
+                                        onSelectPath={onSelectPath}
+                                        onDeleteVariation={onDeleteVariation}
+                                        onMoveContextMenu={onMoveContextMenu}
+                                        evalByFen={evalByFen}
+                                        activeRef={activeRef}
+                                        isBranchHead={step.stepIdx === 0}
+                                        plyUserByPathKey={plyUserByPathKey}
+                                        stacked={false}
+                                        hidePrefix={!inline && step.half.color === 'b' && indexInRow > 0}
+                                        parenBefore={!inline && isFirstRow && indexInRow === 0}
+                                        parenAfter={
+                                            !inline
+                                            && isLastRow
+                                            && indexInRow === row.steps.length - 1
+                                            && rowNested.length === 0
+                                        }
+                                    />
+                                ))}
+                            </Box>
+                            {rowNested.map(({ sub, nestedStart }) => (
                                 <VariationBranch
                                     key={sub.headPath.join('-')}
                                     branch={sub}
@@ -441,17 +488,19 @@ function VariationBranch({
                                     plyUserByPathKey={plyUserByPathKey}
                                 />
                             ))}
+                            {!inline && isLastRow && rowNested.length > 0 && (
+                                <Typography component="div" variant="body2" color="text.secondary" sx={{ mx: 0.15 }}>
+                                    )
+                                </Typography>
+                            )}
                         </Box>
                     )
                 })}
-                <Typography
-                    component={inline ? 'span' : 'div'}
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mx: 0.15 }}
-                >
-                    )
-                </Typography>
+                {inline && (
+                    <Typography component="span" variant="body2" color="text.secondary" sx={{ mx: 0.15 }}>
+                        )
+                    </Typography>
+                )}
             </Box>
         </Box>
     )
