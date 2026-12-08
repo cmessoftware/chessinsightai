@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Variantes del panel PGN: cada par blanca/negra va en la misma fila que la línea principal. El paréntesis abre en la primera jugada y cierra en la última. Una subvariante queda entre las dos jugadas.
 - BUG-131 (#306): una partida con análisis incompleto (pendiente, en curso o fallido) se puede borrar o volver a encolar. El job anterior se cancela si ya no tiene partidas.
 - MENT-BUG-07: el panel mental muestra la FEN, el turno, la jugada objetivo y si el análisis es del cliente o del job. Si el tablero o el cursor no coinciden con esa decisión, queda un aviso. Girar el tablero no se trata como un desajuste.
 - Login: si el servicio no responde, el aviso es de conexión y no «Credenciales inválidas». No se muestra el error interno.
@@ -122,6 +123,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-08 | [#314](https://github.com/cmessoftware/chessinsightai/pull/314) | En revisión | Las variantes del panel PGN muestran blanca y negra en la misma fila que la línea principal. |
 | 2026-12-04 | [#309](https://github.com/cmessoftware/chessinsightai/pull/309) | En revisión | En el análisis de una partida se elige el POV antes del análisis profundo, y el job reemplaza las jugadas críticas de esa partida. |
 | 2026-12-05 | [#311](https://github.com/cmessoftware/chessinsightai/pull/311) | En revisión | BUG-131 (#306): una partida con análisis incompleto se puede borrar o volver a encolar. |
 | 2026-12-03 | [#308](https://github.com/cmessoftware/chessinsightai/pull/308) | En revisión | MENT-BUG-04/05 y MENT-FEAT-01/02 en un solo PR: taxonomía de candidatas, cercanía real de evals, notas humanas y ejercicio separado de la revisión. MENT-FEAT-20…26 quedan en el roadmap. |

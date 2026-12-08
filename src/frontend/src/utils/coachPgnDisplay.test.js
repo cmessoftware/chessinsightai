@@ -4,6 +4,7 @@ import {
     buildLabelTooltip,
     isErrorEngineLabel,
     nagSuffixForClassification,
+    pairVariationSteps,
     tokenizeVariationChain,
 } from './coachPgnDisplay.js'
 
@@ -19,6 +20,26 @@ describe('variation move numbering', () => {
         expect(n).toBe(12)
         n = advanceMoveNumForVariationStep(b, n, undefined)
         expect(n).toBe(13)
+    })
+
+    it('pairs a variation like the main line', () => {
+        const black = (san) => ({ half: { color: 'b', san }, nested: [] })
+        const white = (san, nested = []) => ({ half: { color: 'w', san }, nested })
+        const rows = pairVariationSteps([
+            black('f6'),
+            white('Qh7+'),
+            black('Kf7'),
+            white('Bg6+', [{}]),
+            black('Ke7'),
+            white('Qxg7+'),
+        ])
+        expect(rows.map((row) => row.steps.map((step) => step.half.san))).toEqual([
+            ['f6'],
+            ['Qh7+', 'Kf7'],
+            ['Bg6+'],
+            ['Ke7'],
+            ['Qxg7+'],
+        ])
     })
 })
 
