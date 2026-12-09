@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,54 @@ from chess_statistics.pgn_source import iter_pgn_file
 from chess_statistics.sources import SOURCE_LICHESS
 
 logger = logging.getLogger(__name__)
+
+PROGRESS_INTERVAL_S = 10.0
+
+
+class ProgressPulse:
+    """Log how many games are already done, even while one analysis is silent."""
+
+    def __init__(
+        self,
+        *,
+        interval_s: float = PROGRESS_INTERVAL_S,
+        emit: Callable[[int, str], None] | None = None,
+    ) -> None:
+        self.interval_s = interval_s
+        self.processed = 0
+        self.current_id = ""
+        self._emit = emit or _emit_progress
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        self._thread = threading.Thread(
+            target=self._run,
+            name="chess-stats-progress",
+            daemon=True,
+        )
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=self.interval_s + 1)
+            self._thread = None
+
+    def tick(self) -> None:
+        self._emit(self.processed, self.current_id or "-")
+
+    def _run(self) -> None:
+        while not self._stop.wait(self.interval_s):
+            self.tick()
+
+
+def _emit_progress(processed: int, current_id: str) -> None:
+    logger.info(
+        "avance: %s partidas procesadas (en curso %s)",
+        processed,
+        current_id,
+    )
 
 
 @dataclass
@@ -123,53 +172,74 @@ class GameStatisticsService:
     ) -> RunReport:
         started = self._clock()
         report = RunReport()
-        for game in games:
-            window = filter_sync_window(
-                game, since=since, until=until, perf_type=perf_type
-            )
-            if window is not None:
-                report.skipped += 1
-                logger.info("skipped id=%s reason=%s", game.get("id"), window.reason)
-                continue
-            if max_games is not None and report.downloaded >= max_games:
-                break
-            report.downloaded += 1
-            decision = filter_import_game(game)
-            if not decision.keep:
-                report.skipped += 1
-                logger.info("skipped id=%s reason=%s", game.get("id"), decision.reason)
-                continue
-            if dry_run:
-                report.new += 1
-                continue
-            try:
-                result = self._importer.import_game(
-                    self._repo,
-                    game,
-                    username,
-                    force_stockfish=force_stockfish,
-                    fallback_local=fallback_local,
-                    stockfish_service=self._stockfish,
-                    analyze=analyze,
-                )
-            except GameMetadataError:
-                report.skipped += 1
-                logger.info("skipped id=%s reason=user_not_in_game", game.get("id"))
-                continue
-            except Exception:
-                report.errors += 1
-                logger.exception("Failed to import game id=%s", game.get("id"))
-                continue
-            if result is None:
-                report.skipped += 1
-                continue
-            if result.inserted:
-                report.new += 1
-            else:
-                report.skipped += 1
-            if analyze:
-                if result.inserted or force_stockfish:
-                    _record_eval_result(report, self._repo, result.game_id)
+        pulse = ProgressPulse()
+        pulse.start()
+        try:
+            for game in games:
+                pulse.current_id = str(game.get("id") or "-")
+                count_game = True
+                try:
+                    window = filter_sync_window(
+                        game, since=since, until=until, perf_type=perf_type
+                    )
+                    if window is not None:
+                        report.skipped += 1
+                        logger.info(
+                            "skipped id=%s reason=%s", game.get("id"), window.reason
+                        )
+                        continue
+                    if max_games is not None and report.downloaded >= max_games:
+                        count_game = False
+                        break
+                    report.downloaded += 1
+                    decision = filter_import_game(game)
+                    if not decision.keep:
+                        report.skipped += 1
+                        logger.info(
+                            "skipped id=%s reason=%s", game.get("id"), decision.reason
+                        )
+                        continue
+                    if dry_run:
+                        report.new += 1
+                        continue
+                    try:
+                        result = self._importer.import_game(
+                            self._repo,
+                            game,
+                            username,
+                            force_stockfish=force_stockfish,
+                            fallback_local=fallback_local,
+                            stockfish_service=self._stockfish,
+                            analyze=analyze,
+                        )
+                    except GameMetadataError:
+                        report.skipped += 1
+                        logger.info(
+                            "skipped id=%s reason=user_not_in_game", game.get("id")
+                        )
+                        continue
+                    except Exception:
+                        report.errors += 1
+                        logger.exception(
+                            "Failed to import game id=%s", game.get("id")
+                        )
+                        continue
+                    if result is None:
+                        report.skipped += 1
+                        continue
+                    if result.inserted:
+                        report.new += 1
+                    else:
+                        report.skipped += 1
+                    if analyze:
+                        if result.inserted or force_stockfish:
+                            _record_eval_result(report, self._repo, result.game_id)
+                finally:
+                    if count_game:
+                        pulse.processed += 1
+                    pulse.current_id = ""
+        finally:
+            pulse.stop()
         if not dry_run and username:
             filled = backfill_ranking_final_in_db(self._repo, username)
             if filled:
@@ -196,6 +266,48 @@ class GameStatisticsService:
     ) -> RunReport:
         started = self._clock()
         report = RunReport()
+        pulse = ProgressPulse()
+        pulse.start()
+        try:
+            report = self._analyze_rows(
+                report,
+                pulse,
+                username,
+                only_missing=only_missing,
+                force_stockfish=force_stockfish,
+                fallback_local=fallback_local,
+                since=since,
+                until=until,
+                ritmo=ritmo,
+                lichess_id=lichess_id,
+                game_id=game_id,
+                max_games=max_games,
+                dry_run=dry_run,
+            )
+        finally:
+            pulse.stop()
+        report.elapsed_s = self._clock() - started
+        for line in report.log_lines():
+            logger.info("%s", line)
+        return report
+
+    def _analyze_rows(
+        self,
+        report: RunReport,
+        pulse: ProgressPulse,
+        username: str,
+        *,
+        only_missing: bool,
+        force_stockfish: bool,
+        fallback_local: bool,
+        since: str | None,
+        until: str | None,
+        ritmo: str | None,
+        lichess_id: str | None,
+        game_id: str | None,
+        max_games: int | None,
+        dry_run: bool,
+    ) -> RunReport:
         rows = self._repo.list_games(
             usuario=username,
             since=since,
@@ -207,32 +319,34 @@ class GameStatisticsService:
             limit=max_games,
         )
         for row in rows:
-            report.downloaded += 1
-            if dry_run:
-                report.new += 1
-                continue
-            payload = game_payload_from_row(row)
+            pulse.current_id = str(row.get("lichess_id") or row.get("game_id") or "-")
             try:
-                result = persist_evals(
-                    self._repo,
-                    payload,
-                    game_id=row["game_id"],
-                    force_stockfish=force_stockfish,
-                    fallback_local=fallback_local,
-                    stockfish_service=self._stockfish,
-                    user_color=row.get("color"),
-                )
-            except Exception:
-                report.errors += 1
-                logger.exception("Failed to analyze game_id=%s", row.get("game_id"))
-                continue
-            if result.stored:
-                _record_eval_result(report, self._repo, row["game_id"])
-            else:
-                report.skipped += 1
-        report.elapsed_s = self._clock() - started
-        for line in report.log_lines():
-            logger.info("%s", line)
+                report.downloaded += 1
+                if dry_run:
+                    report.new += 1
+                    continue
+                payload = game_payload_from_row(row)
+                try:
+                    result = persist_evals(
+                        self._repo,
+                        payload,
+                        game_id=row["game_id"],
+                        force_stockfish=force_stockfish,
+                        fallback_local=fallback_local,
+                        stockfish_service=self._stockfish,
+                        user_color=row.get("color"),
+                    )
+                except Exception:
+                    report.errors += 1
+                    logger.exception("Failed to analyze game_id=%s", row.get("game_id"))
+                    continue
+                if result.stored:
+                    _record_eval_result(report, self._repo, row["game_id"])
+                else:
+                    report.skipped += 1
+            finally:
+                pulse.processed += 1
+                pulse.current_id = ""
         return report
 
     def export(
