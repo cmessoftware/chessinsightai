@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEAT-107 y FEAT-108: en el análisis, la pestaña Referencias (después de Motor) guarda notas con formato y enlaces. FEAT-106 queda cancelado.
 - En el análisis de una partida se elige el POV (blancas o negras) antes del análisis profundo. El job usa ese jugador y reemplaza las jugadas críticas anteriores de esa partida.
 - MENT-BUG-04: las candidatas D1–D5 describen el tipo de jugada, conservan el orden del motor y pueden quedar sin determinar.
 - MENT-BUG-05: E10 solo dice que las candidatas están cerca cuando hay scores comparables, con POV y profundidad.
@@ -124,6 +125,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-10 | [#318](https://github.com/cmessoftware/chessinsightai/pull/318) | En revisión | En el análisis, Referencias guarda notas con formato y enlaces. FEAT-108 es el mismo campo. FEAT-106 queda cancelado. |
 | 2026-12-09 | [#315](https://github.com/cmessoftware/chessinsightai/pull/315) | En revisión | El sync de Lichess avisa el avance cada 10 segundos y reintenta hasta 5 veces si la descarga se corta. |
 | 2026-12-08 | [#314](https://github.com/cmessoftware/chessinsightai/pull/314) | En revisión | Las variantes del panel PGN muestran blanca y negra en la misma fila que la línea principal. |
 | 2026-12-04 | [#309](https://github.com/cmessoftware/chessinsightai/pull/309) | En revisión | En el análisis de una partida se elige el POV antes del análisis profundo, y el job reemplaza las jugadas críticas de esa partida. |

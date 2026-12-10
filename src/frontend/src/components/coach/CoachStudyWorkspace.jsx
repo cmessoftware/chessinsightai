@@ -47,6 +47,7 @@ import LiveEnginePanel from './LiveEnginePanel.jsx'
 import CoachEvalChartCollapsible from './CoachEvalChartCollapsible.jsx'
 import CoachPlyAnnotationPanel from './CoachPlyAnnotationPanel.jsx'
 import CoachManualAnalysisCheckbox from './CoachManualAnalysisCheckbox.jsx'
+import CoachExternalReferences from './CoachExternalReferences.jsx'
 import CoachMoveGlyph from './CoachMoveGlyph.jsx'
 import CoachPromotionPicker from './CoachPromotionPicker.jsx'
 import { formatCoachGameDescription } from '../../utils/coachGameDisplay.js'
@@ -850,8 +851,8 @@ export default function CoachStudyWorkspace({
     ])
 
     const tabLabels = showMentalTab
-        ? ['Motor', 'Análisis avanzado', 'Mental 1600']
-        : ['Motor', 'Análisis avanzado']
+        ? ['Motor', 'Referencias', 'Análisis avanzado', 'Mental 1600']
+        : ['Motor', 'Referencias', 'Análisis avanzado']
 
     const pgnMoveListProps = {
         treeRoot,
@@ -889,6 +890,19 @@ export default function CoachStudyWorkspace({
                 ...updated,
                 pgn: updated.pgn ?? gameMeta?.pgn,
                 manual_analysis: Boolean(updated.manual_analysis),
+            })
+        },
+        [gameMeta, onGameMetaChange],
+    )
+
+    const handleExternalReferencesUpdated = useCallback(
+        (updated) => {
+            if (!onGameMetaChange || !updated) return
+            onGameMetaChange({
+                ...(gameMeta || {}),
+                ...updated,
+                pgn: updated.pgn ?? gameMeta?.pgn,
+                external_references: updated.external_references || '',
             })
         },
         [gameMeta, onGameMetaChange],
@@ -1272,6 +1286,13 @@ export default function CoachStudyWorkspace({
                     </Tabs>
 
                     <Box sx={{ mb: 2, minHeight: 120 }}>
+                        {tab === tabLabels.indexOf('Referencias') && (
+                            <CoachExternalReferences
+                                gameId={gameId}
+                                value={gameMeta?.external_references || ''}
+                                onUpdated={handleExternalReferencesUpdated}
+                            />
+                        )}
                         {tab === 0 && (
                             <>
                                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -1330,7 +1351,7 @@ export default function CoachStudyWorkspace({
                                 )}
                             </>
                         )}
-                        {tab === 1 && (
+                        {tab === tabLabels.indexOf('Análisis avanzado') && (
                             <AdvancedMoveAnalysisPanel
                                 cursorPath={cursorPath}
                                 cursorSan={cursorSan}
@@ -1342,7 +1363,7 @@ export default function CoachStudyWorkspace({
                                 coachPlayerColor={playerColor}
                             />
                         )}
-                        {showMentalTab && tab === 2 && (
+                        {showMentalTab && tab === tabLabels.indexOf('Mental 1600') && (
                             <Paper variant="outlined" sx={{ p: 2 }}>
                                 <Mental1600Panel
                                     assessment={mental1600View.assessment}

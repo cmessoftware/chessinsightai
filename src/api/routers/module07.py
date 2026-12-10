@@ -23,6 +23,7 @@ from modules.game_import.game_description import (
 )
 from modules.module07.chess_statistics_summary import lookup_chess_statistics
 from modules.module07.coach_game_statistics_compute import compute_open_game_statistics
+from modules.module07.external_references import external_references_from_provenance
 from modules.module07.ingest import parse_games_from_pgn_text
 from modules.module07.lichess_coach_import import (
     DEFAULT_BATCH_SIZE,
@@ -62,6 +63,7 @@ from modules.module07.repository import (
     delete_coach_games,
     update_coach_games_corpus_type,
     update_coach_game_display_title,
+    update_coach_game_external_references,
     update_coach_game_manual_analysis,
     update_coach_game_result,
     update_coach_game_study_pgn,
@@ -212,6 +214,9 @@ def _game_json(
             and getattr(row, "client_analyzed_at", None)
         ),
         "manual_analysis": bool(getattr(row, "manual_analysis", False)),
+        "external_references": external_references_from_provenance(
+            getattr(row, "import_provenance", None)
+        ),
         "master_game_id": getattr(row, "master_game_id", None)
         or (
             master_game_id_from_pgn(row.pgn) if getattr(row, "pgn", None) else None
@@ -568,6 +573,7 @@ class GameDisplayPatchBody(BaseModel):
     result: Optional[str] = None
     pgn_text: Optional[str] = Field(default=None, max_length=400_000)
     manual_analysis: Optional[bool] = None
+    external_references: Optional[str] = Field(default=None, max_length=8000)
 
     @field_validator("display_title")
     @classmethod
@@ -603,6 +609,7 @@ def patch_game_by_id(
         and body.result is None
         and body.pgn_text is None
         and body.manual_analysis is None
+        and body.external_references is None
     ):
         raise HTTPException(status_code=400, detail="Nada para actualizar")
     try:
@@ -620,6 +627,10 @@ def patch_game_by_id(
         if body.manual_analysis is not None:
             row = update_coach_game_manual_analysis(
                 db, game_id, owner, body.manual_analysis
+            )
+        if body.external_references is not None:
+            row = update_coach_game_external_references(
+                db, game_id, owner, body.external_references
             )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
