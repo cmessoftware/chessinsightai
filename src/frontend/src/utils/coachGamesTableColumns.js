@@ -1,4 +1,5 @@
 export const COACH_GAMES_TABLE_COLUMNS_STORAGE_KEY = 'coach.partidas.tableColumns.v4'
+export const COACH_GAMES_TABLE_COLUMN_ORDER_KEY = 'coach.partidas.tableColumnOrder.v1'
 const COACH_GAMES_TABLE_COLUMNS_STORAGE_KEY_V3 = 'coach.partidas.tableColumns.v3'
 const COACH_GAMES_TABLE_COLUMNS_STORAGE_KEY_V2 = 'coach.partidas.tableColumns.v2'
 const COACH_GAMES_TABLE_COLUMNS_STORAGE_KEY_V1 = 'coach.partidas.tableColumns.v1'
@@ -113,6 +114,85 @@ export function saveVisibleCoachGamesColumns(visible) {
 /** @param {Set<CoachGamesColumnId>} visible @param {CoachGamesColumnId} id */
 export function isCoachGamesColumnVisible(visible, id) {
     return visible.has(id)
+}
+
+/** @returns {CoachGamesColumnId[]} */
+export function defaultCoachGamesColumnOrder() {
+    return [...ALL_IDS]
+}
+
+/** @param {unknown} raw */
+export function normalizeCoachGamesColumnOrder(raw) {
+    const defaults = defaultCoachGamesColumnOrder()
+    if (!Array.isArray(raw)) {
+        return defaults
+    }
+    const allowed = new Set(defaults)
+    const next = []
+    for (const id of raw) {
+        if (typeof id === 'string' && allowed.has(id) && !next.includes(id)) {
+            next.push(id)
+        }
+    }
+    for (const id of defaults) {
+        if (!next.includes(id)) {
+            next.push(id)
+        }
+    }
+    return next
+}
+
+/** @returns {CoachGamesColumnId[]} */
+export function loadCoachGamesColumnOrder() {
+    if (typeof localStorage === 'undefined') {
+        return defaultCoachGamesColumnOrder()
+    }
+    try {
+        const raw = localStorage.getItem(COACH_GAMES_TABLE_COLUMN_ORDER_KEY)
+        if (!raw) {
+            return defaultCoachGamesColumnOrder()
+        }
+        return normalizeCoachGamesColumnOrder(JSON.parse(raw))
+    } catch {
+        return defaultCoachGamesColumnOrder()
+    }
+}
+
+/** @param {CoachGamesColumnId[]} order */
+export function saveCoachGamesColumnOrder(order) {
+    if (typeof localStorage === 'undefined') {
+        return
+    }
+    const normalized = normalizeCoachGamesColumnOrder(order)
+    localStorage.setItem(COACH_GAMES_TABLE_COLUMN_ORDER_KEY, JSON.stringify(normalized))
+}
+
+/**
+ * @param {CoachGamesColumnId[]} order
+ * @param {Set<CoachGamesColumnId>} visible
+ * @returns {CoachGamesColumnId[]}
+ */
+export function visibleCoachGamesColumnIds(order, visible) {
+    return normalizeCoachGamesColumnOrder(order).filter((id) => visible.has(id))
+}
+
+/**
+ * @param {CoachGamesColumnId[]} order
+ * @param {string} fromId
+ * @param {string} toId
+ * @returns {CoachGamesColumnId[]}
+ */
+export function moveCoachGamesColumn(order, fromId, toId) {
+    const current = normalizeCoachGamesColumnOrder(order)
+    const from = current.indexOf(fromId)
+    const to = current.indexOf(toId)
+    if (from < 0 || to < 0 || from === to) {
+        return current
+    }
+    const next = current.slice()
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    return next
 }
 
 /** Checkbox + actions column + visible data columns */

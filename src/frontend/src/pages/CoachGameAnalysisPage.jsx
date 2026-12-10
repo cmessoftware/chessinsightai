@@ -66,8 +66,9 @@ import {
 } from '../utils/coachVariationTree.js'
 
 /** Análisis de una sola partida: tablero + MultiPV por punto crítico. */
-export default function CoachGameAnalysisPage() {
-    const { gameId } = useParams()
+export default function CoachGameAnalysisPage({ fixedGameId = null, lastGame = false }) {
+    const { gameId: routeGameId } = useParams()
+    const gameId = fixedGameId || routeGameId
     const location = useLocation()
     const navigate = useNavigate()
     const { setStudyChapter } = useCoachStudyNav()
@@ -519,6 +520,7 @@ export default function CoachGameAnalysisPage() {
             subtitle={
                 gameMeta ? (
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                        {lastGame ? 'Última partida: ' : ''}
                         {formatCoachGameDescription(subtitleGame)}
                     </Typography>
                 ) : null

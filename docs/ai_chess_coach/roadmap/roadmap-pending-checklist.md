@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 98
+**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 99
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
