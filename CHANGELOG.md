@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
+
 ### Fixed
 
 - Variantes del panel PGN: cada par blanca/negra va en la misma fila que la línea principal. El paréntesis abre en la primera jugada y cierra en la última. Una subvariante queda entre las dos jugadas.
@@ -124,6 +128,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | El roadmap de Estudios recoge FEAT-088, FEAT-104 y FEAT-107…109 como Done, y FEAT-106 como Cancelado. |
 | 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | Estudios lista los estudios en una cuadrícula y filtra por nombre y cantidad de capítulos. FEAT-110 y FEAT-131. |
 | 2026-12-08 | [#314](https://github.com/cmessoftware/chessinsightai/pull/314) | En revisión | Las variantes del panel PGN muestran blanca y negra en la misma fila que la línea principal. |
 | 2026-12-04 | [#309](https://github.com/cmessoftware/chessinsightai/pull/309) | En revisión | En el análisis de una partida se elige el POV antes del análisis profundo, y el job reemplaza las jugadas críticas de esa partida. |
