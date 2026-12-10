@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-03 (UTC) · **Ítems:** 107
+**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 104
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -69,9 +69,6 @@ Tracker: [`issues-coach-move-classification-pedagogy-mini-plan.md`](./designs/is
 - [ ] **FEAT-088** — En tabla Partidas permitir ordenamiento de columnas usando drag&drop
 - [ ] **FEAT-104** — Cuando el usuario de chess.com o lichess no existe mostrar error (ahora no muestra nada).
 - [ ] **FEAT-105** — En filtro avanzado agregar «Analisis manual».
-- [ ] **FEAT-106** — En posiciones de analisis agregar un control visual de temporizador.
-- [ ] **FEAT-107** — En modo analisis agregar campo para referencias externas, con texto con formato y links.
-- [ ] **FEAT-108** — En modo analisis agregar campo para referencias externas, con texto con formato y links. — _Mismo texto que FEAT-107 en el borrador local; se conserva el ID hasta decidir si es duplicado._
 - [ ] **FEAT-116** — La pantalla de inicio (`/coach`) es la de análisis y sigue abriendo la última partida. _(deps: FEAT-112 / FEAT-115)_ — _Hoy `CoachHomePage` arma el tablero sin Mental 1600, sin el icono «Ejecutar análisis profundo» y sin la ayuda de jugadas críticas. Esas piezas están en `CoachGameAnalysisPage` (`/coach/games/:gameId/analysis`). La partida sigue saliendo de `loadCoachLastGameId`; si no hay id guardado, la última con clasificación de cliente; si tampoco, la primera de la lista. Sin partidas, queda la posición inicial. Al entrar a Coach se ve esa partida con el análisis completo, el subtítulo «Última partida» y las mismas acciones que al abrirla desde Partidas. Partidas, Posición y la URL de otra partida no cambian. Documentación solamente; implementación pendiente._
 - [ ] **LOG-FEAT-01** — Soporte para login con usuario de Google
 - [ ] **LOG-FEAT-02** — Soporte para login con usuario de Chess.com

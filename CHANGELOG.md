@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEAT-107 y FEAT-108: en el análisis, la pestaña Referencias (después de Motor) guarda notas con formato y enlaces. FEAT-106 queda cancelado.
 - En el análisis de una partida se elige el POV (blancas o negras) antes del análisis profundo. El job usa ese jugador y reemplaza las jugadas críticas anteriores de esa partida.
 - MENT-BUG-04: las candidatas D1–D5 describen el tipo de jugada, conservan el orden del motor y pueden quedar sin determinar.
 - MENT-BUG-05: E10 solo dice que las candidatas están cerca cuando hay scores comparables, con POV y profundidad.

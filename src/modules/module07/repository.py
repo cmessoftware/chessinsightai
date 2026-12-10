@@ -15,6 +15,10 @@ from modules.game_import.master_games import (
     upsert_master_game_from_coach_item,
 )
 from modules.game_import.metadata import infer_speed_class_from_time_control
+from modules.module07.external_references import (
+    normalize_external_references,
+    provenance_with_external_references,
+)
 from modules.module07.ingest import (
     parse_allowed_result,
     parse_games_from_pgn_text,
@@ -429,6 +433,24 @@ def update_coach_game_study_pgn(
             )
         except ValueError:
             pass
+    db.commit()
+    db.refresh(game)
+    return game
+
+
+def update_coach_game_external_references(
+    db: Session,
+    game_id: str,
+    owner_user_id: int,
+    raw: str | None,
+) -> CoachGame | None:
+    """FEAT-107: markdown notes with links, kept on the coach game."""
+    game = get_game(db, game_id, owner_user_id)
+    if game is None:
+        return None
+    text = normalize_external_references(raw)
+    game.import_provenance = provenance_with_external_references(game.import_provenance, text)
+    flag_modified(game, "import_provenance")
     db.commit()
     db.refresh(game)
     return game
