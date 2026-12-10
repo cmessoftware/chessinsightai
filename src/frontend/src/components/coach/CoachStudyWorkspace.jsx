@@ -47,6 +47,7 @@ import LiveEnginePanel from './LiveEnginePanel.jsx'
 import CoachEvalChartCollapsible from './CoachEvalChartCollapsible.jsx'
 import CoachPlyAnnotationPanel from './CoachPlyAnnotationPanel.jsx'
 import CoachManualAnalysisCheckbox from './CoachManualAnalysisCheckbox.jsx'
+import CoachExternalReferences from './CoachExternalReferences.jsx'
 import CoachMoveGlyph from './CoachMoveGlyph.jsx'
 import CoachPromotionPicker from './CoachPromotionPicker.jsx'
 import { formatCoachGameDescription } from '../../utils/coachGameDisplay.js'
@@ -153,6 +154,9 @@ export default function CoachStudyWorkspace({
     pgmBoardViewOnly = true,
     onPgmBoardMove = null,
     boardOverlay = null,
+    studyRail = null,
+    fullscreenChapterBar = null,
+    fullscreenChapterList = null,
 }) {
     const orientationLocked = pgmPlayShell || lockBoardOrientation
     const [boardOrientationOverride, setBoardOrientationOverride] = useState(null)
@@ -850,8 +854,8 @@ export default function CoachStudyWorkspace({
     ])
 
     const tabLabels = showMentalTab
-        ? ['Motor', 'Análisis avanzado', 'Mental 1600']
-        : ['Motor', 'Análisis avanzado']
+        ? ['Motor', 'Referencias', 'Análisis avanzado', 'Mental 1600']
+        : ['Motor', 'Referencias', 'Análisis avanzado']
 
     const pgnMoveListProps = {
         treeRoot,
@@ -889,6 +893,19 @@ export default function CoachStudyWorkspace({
                 ...updated,
                 pgn: updated.pgn ?? gameMeta?.pgn,
                 manual_analysis: Boolean(updated.manual_analysis),
+            })
+        },
+        [gameMeta, onGameMetaChange],
+    )
+
+    const handleExternalReferencesUpdated = useCallback(
+        (updated) => {
+            if (!onGameMetaChange || !updated) return
+            onGameMetaChange({
+                ...(gameMeta || {}),
+                ...updated,
+                pgn: updated.pgn ?? gameMeta?.pgn,
+                external_references: updated.external_references || '',
             })
         },
         [gameMeta, onGameMetaChange],
@@ -997,11 +1014,13 @@ export default function CoachStudyWorkspace({
                 alignItems="flex-start"
                 sx={{ flexWrap: { xs: 'wrap', sm: 'nowrap' } }}
             >
+                {studyRail ? (
+                    <Grid size={{ xs: 12, sm: 'auto' }} sx={{ width: { sm: 260 }, minWidth: 0 }}>
+                        {studyRail}
+                    </Grid>
+                ) : null}
                 <Grid
-                    item
-                    xs={12}
-                    sm={pgmPlayShell ? 12 : 7}
-                    md={pgmPlayShell ? 12 : 7}
+                    size={{ xs: 12, sm: pgmPlayShell ? 12 : 7, md: pgmPlayShell ? 12 : 7 }}
                     order={{ xs: 1, sm: 1 }}
                     sx={{ minWidth: 0, flex: { sm: '1 1 0' } }}
                 >
@@ -1238,10 +1257,7 @@ export default function CoachStudyWorkspace({
 
                 {!pgmPlayShell && (
                 <Grid
-                    item
-                    xs={12}
-                    sm={5}
-                    md={5}
+                    size={{ xs: 12, sm: 5, md: 5 }}
                     order={{ xs: 2, sm: 2 }}
                     sx={{
                         minWidth: 0,
@@ -1272,6 +1288,13 @@ export default function CoachStudyWorkspace({
                     </Tabs>
 
                     <Box sx={{ mb: 2, minHeight: 120 }}>
+                        {tab === tabLabels.indexOf('Referencias') && (
+                            <CoachExternalReferences
+                                gameId={gameId}
+                                value={gameMeta?.external_references || ''}
+                                onUpdated={handleExternalReferencesUpdated}
+                            />
+                        )}
                         {tab === 0 && (
                             <>
                                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -1330,7 +1353,7 @@ export default function CoachStudyWorkspace({
                                 )}
                             </>
                         )}
-                        {tab === 1 && (
+                        {tab === tabLabels.indexOf('Análisis avanzado') && (
                             <AdvancedMoveAnalysisPanel
                                 cursorPath={cursorPath}
                                 cursorSan={cursorSan}
@@ -1342,7 +1365,7 @@ export default function CoachStudyWorkspace({
                                 coachPlayerColor={playerColor}
                             />
                         )}
-                        {showMentalTab && tab === 2 && (
+                        {showMentalTab && tab === tabLabels.indexOf('Mental 1600') && (
                             <Paper variant="outlined" sx={{ p: 2 }}>
                                 <Mental1600Panel
                                     assessment={mental1600View.assessment}
@@ -1450,6 +1473,8 @@ export default function CoachStudyWorkspace({
                 }
                 gameTitle={gameMeta ? formatCoachGameDescription(gameMeta) : ''}
                 headerExtra={renderManualAnalysisCheckbox()}
+                chapterBar={fullscreenChapterBar}
+                chapterList={fullscreenChapterList}
                 annotationPanel={
                     <CoachPlyAnnotationPanel
                         collapsible

@@ -10,6 +10,7 @@ import {
     saveCoachStudyDraft,
 } from '../utils/coachStudyDraftSession.js'
 import { patchCoachGameStudyPgn } from '../services/module07Service.js'
+import { setCoachStudyFlush } from '../utils/coachStudySaveGate.js'
 
 const AUTO_SAVE_MS = 1200
 
@@ -27,10 +28,50 @@ export function useCoachStudyPersistence({
     const saveTimerRef = useRef(null)
     const savingRef = useRef(false)
     const lastSavedRef = useRef(null)
+    const pendingRef = useRef(null)
+
+    const savePending = async () => {
+        const pending = pendingRef.current
+        if (!pending?.pgnText || !pending.gameId) return { ok: true }
+        if (pending.pgnText === lastSavedRef.current) {
+            pendingRef.current = null
+            return { ok: true }
+        }
+        savingRef.current = true
+        try {
+            const updated = await patchCoachGameStudyPgn(pending.gameId, pending.pgnText)
+            lastSavedRef.current = pending.pgnText
+            pendingRef.current = null
+            clearCoachStudyDraft(pending.gameId)
+            pending.onSaved?.(updated)
+            return { ok: true }
+        } catch {
+            return {
+                ok: false,
+                error: 'No se pudo guardar el capítulo. Seguí en este capítulo.',
+            }
+        } finally {
+            savingRef.current = false
+        }
+    }
 
     useEffect(() => {
+        const unregister = setCoachStudyFlush(async () => {
+            if (saveTimerRef.current) {
+                clearTimeout(saveTimerRef.current)
+                saveTimerRef.current = null
+            }
+            if (savingRef.current) {
+                return {
+                    ok: false,
+                    error: 'El capítulo todavía se está guardando. Esperá un momento.',
+                }
+            }
+            return savePending()
+        })
         if (!gameId || !effectiveSourcePgn || !treeRoot?.children?.length) {
-            return undefined
+            pendingRef.current = null
+            return unregister
         }
 
         const options = {
@@ -43,49 +84,40 @@ export function useCoachStudyPersistence({
             effectiveSourcePgn,
             options,
         )
-        if (!dirty) return undefined
+        if (!dirty) {
+            pendingRef.current = null
+            return unregister
+        }
         const sourceMoves = extractMovetextFromPgn(effectiveSourcePgn)
         const exportedMoves = formatTreePgnMovetext(treeRoot, options)
         if (sourceMoves.includes('(') && !exportedMoves.includes('(')) {
-            return undefined
+            pendingRef.current = null
+            return unregister
         }
 
         const pgnText = buildStudyPgnFromTree(treeRoot, effectiveSourcePgn, options)
         saveCoachStudyDraft(gameId, pgnText)
-
-        if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
-        saveTimerRef.current = setTimeout(async () => {
-            if (savingRef.current) return
-            if (
-                studyPgnMatchesTree(
-                    effectiveSourcePgn,
-                    treeRoot,
-                    effectiveSourcePgn,
-                    options,
-                )
-            ) {
-                return
-            }
-            const latest = buildStudyPgnFromTree(treeRoot, effectiveSourcePgn, options)
-            if (!latest || latest === lastSavedRef.current) return
-            savingRef.current = true
-            try {
-                const updated = await patchCoachGameStudyPgn(gameId, latest)
-                lastSavedRef.current = latest
-                clearCoachStudyDraft(gameId)
+        pendingRef.current = {
+            gameId,
+            pgnText,
+            onSaved: (updated) => {
                 onGameMetaChange?.({
                     ...(gameMeta || {}),
                     ...updated,
-                    pgn: updated?.pgn ?? latest,
+                    pgn: updated?.pgn ?? pgnText,
                 })
-            } catch {
-                /* draft remains for session recovery */
-            } finally {
-                savingRef.current = false
-            }
+            },
+        }
+
+        if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+        saveTimerRef.current = setTimeout(() => {
+            saveTimerRef.current = null
+            if (savingRef.current) return
+            savePending()
         }, AUTO_SAVE_MS)
 
         return () => {
+            unregister()
             if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
         }
     }, [

@@ -199,6 +199,13 @@ export async function patchCoachGameResult(gameId, result) {
     return data
 }
 
+export async function patchCoachGameExternalReferences(gameId, externalReferences) {
+    const { data } = await api.patch(`/api/v1/module07/games/${gameId}`, {
+        external_references: String(externalReferences || ''),
+    })
+    return data
+}
+
 export async function patchCoachGameManualAnalysis(gameId, manualAnalysis) {
     const { data } = await api.patch(`/api/v1/module07/games/${gameId}`, {
         manual_analysis: Boolean(manualAnalysis),
@@ -320,5 +327,23 @@ export async function applyPovBulk(body) {
 
 export async function rollbackPovBulk() {
     const { data } = await api.post('/api/v1/module07/pov-bulk/rollback')
+    return data
+}
+
+export async function listCoachStudies() {
+    const { data } = await api.get('/api/v1/module07/studies')
+    return data?.studies || []
+}
+
+export async function getCoachGameStudy(gameId) {
+    const { data } = await api.get(`/api/v1/module07/games/${gameId}/study`)
+    return data?.study || null
+}
+
+export async function renameCoachStudy(studyName, newName) {
+    const { data } = await api.patch('/api/v1/module07/studies', {
+        study_name: studyName,
+        new_name: newName,
+    })
     return data
 }
