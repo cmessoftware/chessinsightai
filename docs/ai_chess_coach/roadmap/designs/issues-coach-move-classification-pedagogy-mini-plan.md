@@ -1,7 +1,7 @@
 # Issues · Clasificación de jugadas e importancia pedagógica
 
 **Estado:** Seguimiento activo (UI MVP liviano)
-**Actualizado:** 2026-11-25
+**Actualizado:** 2026-12-10
 
 > **Canónico.** No hay copia en `deep_analysis/`.
 
@@ -86,7 +86,7 @@ Ramas: `feature/11_11x_*` — un ítem por rama ([roadmap-branches.mdc](../../..
 <tr><td>FEAT-035</td><td>&nbsp;</td><td>&nbsp;</td><td>En tablero de análisis mostrar arriba y abajo mini iconos de piezas capturadas, adaptar si se gira el tablero</td><td>✅ Done</td><td><code>feature/11_157_feat_035_captured_pieces</code> — <code>CoachCapturedPiecesStack</code></td></tr>
 <tr><td>FEAT-036</td><td>&nbsp;</td><td>FEAT-033</td><td>Agregar a descripción de la partida el ritmo y ritmo numérico (ej. Rapid 15+10)</td><td>✅ Done</td><td><code>formatCoachGameDescription</code>; API <code>description</code> + <code>time_control</code></td></tr>
 <tr><td>BUG-037</td><td>&nbsp;</td><td>&nbsp;</td><td>No funciona botón de seleccionar/deseleccionar ítem del listado de partidas</td><td>✅ Done</td><td>Poll 5s reseteaba <code>selectedIds</code> vía <code>useEffect(queueableGames)</code></td></tr>
-<tr><td>FEAT-038</td><td>&nbsp;</td><td>&nbsp;</td><td>Habilitar cargar una posición FEN desde la imagen de un tablero</td><td>🔄 WIP</td><td>Rama <code>feature/07_038_fen_from_image</code> (local, sin PR). En Posición (FEN) «Pegar imagen» y «Elegir archivo» están deshabilitados, tooltip «En progreso». El recorte del tablero (OpenCV) y el clasificador ONNX están en el working tree; la detección todavía no es confiable para cargar el FEN.</td></tr>
+<tr><td>FEAT-038</td><td>&nbsp;</td><td>&nbsp;</td><td>Habilitar cargar una posición FEN desde la imagen de un tablero</td><td>⏸ Suspendido</td><td>Las pruebas con OpenCV no fueron satisfactorias. En Posición (FEN) «Pegar imagen» y «Elegir archivo» siguen deshabilitados. Rama local <code>feature/07_038_fen_from_image</code>, sin PR.</td></tr>
 <tr><td>FEAT-039</td><td>&nbsp;</td><td>&nbsp;</td><td>Habilitar cargar una posición FEN desde drag&amp;drop de iconos de piezas externas al tablero; permitir posiciones ilegales</td><td>✅ Done</td><td><code>CoachFenPieceEditor</code> en <code>/coach/posicion</code> · paleta <code>SparePiece</code> · <code>parseFenInput({ allowIllegal })</code> · rama <code>feature/07_039_fen_piece_palette</code></td></tr>
 <tr><td>FEAT-040</td><td>&nbsp;</td><td>UI-G3</td><td>Retirar <strong>Navegador de Partidas</strong> del menú principal y Home; redirect <code>/games</code> → <code>/coach/partidas</code> (alias temporal). Mantener <code>/api/chess/games</code> para admin / filtros avanzados (ver FEAT-042).</td><td>✅ Done</td><td><code>feature/11_151_feat_040_deprecate_games_navigator</code> — redirect <code>/games</code>, <code>AppShell</code></td></tr>
 <tr><td>FEAT-041</td><td>&nbsp;</td><td>FEAT-024</td><td>Retirar pestaña <strong>Tablero</strong> del AppBar; redirect <code>/chess-board</code> (y <code>/chess-board/:gameId</code> si aplica) → <code>/coach/position</code> o análisis Coach cuando haya partida.</td><td>✅ Done</td><td><code>App.tsx</code> redirects <code>/chess-board</code> → <code>/coach/position</code></td></tr>
@@ -136,7 +136,7 @@ Ramas: `feature/11_11x_*` — un ítem por rama ([roadmap-branches.mdc](../../..
 <tr><td>FEAT-085</td><td>&nbsp;</td><td>FEAT-08</td><td>Pasar una variante secundaria a línea principal (PV), y el inverso: pasar una jugada de la línea principal (y lo que sigue) a variante secundaria cuando ya hay otra línea en esa posición</td><td>✅ Done</td><td>HITL OK — <code>promotePathToMainLine</code> · <code>demoteMainLineAtPath</code></td></tr>
 <tr><td>FEAT-086</td><td>&nbsp;</td><td>FEAT-061</td><td>Con variante, el comentario queda debajo de su jugada y la variante se inserta antes de seguir la línea. Sin variante, los dos plies siguen en la misma línea y el comentario va después de su jugada</td><td>✅ Done</td><td>HITL OK — comentario después de la jugada; con variante, la variante va antes de la continuación</td></tr>
 <tr><td>FEAT-087</td><td>&nbsp;</td><td>&nbsp;</td><td>Agregar campo "Analisis Manual" tipo bool para indicar cuando se hizo.</td><td>✅ Done</td><td>HITL OK — <code>coach_games.manual_analysis</code> · checkbox en Partidas</td></tr>
-<tr><td>FEAT-088</td><td>&nbsp;</td><td>&nbsp;</td><td>En tabla Partidas permitir ordenamiento de columnas usando drag&amp;drop</td><td>⬜ Todo</td><td>&nbsp;</td></tr>
+<tr><td>FEAT-088</td><td>&nbsp;</td><td>&nbsp;</td><td>En tabla Partidas permitir ordenamiento de columnas usando drag&amp;drop</td><td>✅ Done</td><td>El asa del encabezado mueve la columna. El orden queda en el navegador. Restaurar columnas en Configuración vuelve al orden inicial. <code>feature/11_088_games_column_order</code></td></tr>
 <tr><td>FEAT-089</td><td>&nbsp;</td><td>&nbsp;</td><td>Agregar spinner indicando que se está procesando la importación de las partias, en todos los casos implementados.</td><td>✅ Done</td><td>HITL OK — <code>CoachImportProgress</code> · PGN, Lichess y Chess.com</td></tr>
 <tr><td>BUG-090</td><td>&nbsp;</td><td>&nbsp;</td><td>En modo full screen de tablero de analisis mostrar en la misma fila superior descripción de la partida, por ejemplo: Jugador A vs Jugador B · POV Jugador B (Rapid 10+5)</td><td>✅ Done</td><td>HITL OK — descripción en la barra superior de <code>CoachBoardFullscreenOverlay</code></td></tr>
 <tr><td>FEAT-091</td><td>&nbsp;</td><td>&nbsp;</td><td>Cuando se asigne un simbolo a ua movida representarolo en el tablero como icono en la parte superior derecha de la pieza en cuestión. Simil Lichess.</td><td>✅ Done</td><td>HITL OK — glifo en la esquina superior derecha de la pieza que acaba de mover</td></tr>
@@ -431,12 +431,13 @@ El cierre pedagógico exige casos tranquilos y críticos, ambos colores, causas 
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>✅ Done</td><td>FEAT-01…06, BUG-02/04/07/10/013/015/016/044/049/060/067/074/077/081/084/090, FEAT-08…11, FEAT-014/017…033, FEAT-032/035/036/040…042/046/047/048/050/051/052/053/054/055/056/057/058/059, FEAT-043/045/061/066/068/070/071/072/073/075/076/078/079/080/082/083/085/086/087/089/091/092/094/095/096/097, FEAT-039, FEAT-103, FEAT-120, FEAT-121, FEAT-122, FEAT-127, BUG-125, LOG-FEAT-04, LOG-FEAT-05, LOG-FEAT-06, LOG-FEAT-09, LOG-FEAT-10, LOG-FEAT-13, RPT-FEAT-01, RPT-FEAT-02, RPT-FEAT-03, RPT-FEAT-04, RPT-FEAT-05, BUG-037, BUG-098, BUG-099, BUG-114, FEAT-111, FEAT-112, FEAT-113, FEAT-115, MENT-BUG-01, MENT-BUG-02, MENT-BUG-03, MENT-BUG-04, MENT-BUG-05, MENT-BUG-06, MENT-BUG-07, MENT-FEAT-01, MENT-FEAT-02, DB-FEAT-01, FEAT-093, EST-FEAT-01…06, EST-BUG-01, PGM-FEAT-00…09</td></tr>
+<tr><td>✅ Done</td><td>FEAT-01…06, BUG-02/04/07/10/013/015/016/044/049/060/067/074/077/081/084/090, FEAT-08…11, FEAT-014/017…033, FEAT-032/035/036/040…042/046/047/048/050/051/052/053/054/055/056/057/058/059, FEAT-043/045/061/066/068/070/071/072/073/075/076/078/079/080/082/083/085/086/087/088/089/091/092/094/095/096/097, FEAT-039, FEAT-103, FEAT-120, FEAT-121, FEAT-122, FEAT-127, BUG-125, LOG-FEAT-04, LOG-FEAT-05, LOG-FEAT-06, LOG-FEAT-09, LOG-FEAT-10, LOG-FEAT-13, RPT-FEAT-01, RPT-FEAT-02, RPT-FEAT-03, RPT-FEAT-04, RPT-FEAT-05, BUG-037, BUG-098, BUG-099, BUG-114, FEAT-111, FEAT-112, FEAT-113, FEAT-115, MENT-BUG-01, MENT-BUG-02, MENT-BUG-03, MENT-BUG-04, MENT-BUG-05, MENT-BUG-06, MENT-BUG-07, MENT-FEAT-01, MENT-FEAT-02, DB-FEAT-01, FEAT-093, EST-FEAT-01…06, EST-BUG-01, PGM-FEAT-00…09</td></tr>
 <tr><td>🔄 WIP</td><td>BUG-12, FEAT-07 (M-11 pendiente; nuevos hallazgos abiertos), FEAT-069, RPT-FEAT-10</td></tr>
-<tr><td>⬜ Todo</td><td>FEAT-038, FEAT-088, FEAT-104…110, FEAT-116, FEAT-119, FEAT-128, BUG-128, LOG-FEAT-01…03, LOG-FEAT-07…08, DB-FEAT-02…04, RPT-FEAT-06…08, PGM-FEAT-01…10, FEAT-101, FEAT-102 (candidata), EST-BUG-02, EST-FEAT-07, MENT-FEAT-03…26, BUG-117/118</td></tr>
+<tr><td>⬜ Todo</td><td>FEAT-104…110, FEAT-116, FEAT-119, FEAT-128, BUG-128, LOG-FEAT-01…03, LOG-FEAT-07…08, DB-FEAT-02…04, RPT-FEAT-06…08, PGM-FEAT-01…10, FEAT-101, FEAT-102 (candidata), EST-BUG-02, EST-FEAT-07, MENT-FEAT-03…26, BUG-117/118</td></tr>
+<tr><td>⏸ Suspendido</td><td>FEAT-038</td></tr>
 <tr><td>🚫 Cancelado</td><td>RPT-FEAT-09, FEAT-126</td></tr>
 <tr><td>🔁 Duplicado</td><td>FEAT-034, PGM-FEAT-10</td></tr>
 </tbody>
 </table>
 
-**Prioridad vigente:** corrección de selección masiva y revisión de FEAT-07 para la reunión del 2026-11-09. FEAT-038 (imagen → FEN) sigue en backlog/WIP.
+**Prioridad vigente:** corrección de selección masiva y revisión de FEAT-07 para la reunión del 2026-11-09. FEAT-038 (imagen → FEN) queda suspendido: las pruebas con OpenCV no fueron satisfactorias.

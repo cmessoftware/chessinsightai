@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-03 (UTC) · **Ítems:** 107
+**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 106
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -17,7 +17,6 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **DB-FEAT-04** — cambiar tabla module07_ply_annotations por coach_ply_annotations
 - **EST-BUG-02** — Fuente de evaluación se registra como lichess para cualquier PGN con evals completas.
 - **EST-FEAT-07** — Estado y errores accionables al calcular estadísticas.
-- **FEAT-088** — En tabla Partidas permitir ordenamiento de columnas usando drag&drop
 - **FEAT-101** — Distinguir categoría visual de fuente/corpus y registrar cambios manuales.
 - **FEAT-104** — Cuando el usuario de chess.com o lichess no existe mostrar error (ahora no muestra nada).
 - **FEAT-105** — En filtro avanzado agregar «Analisis manual».

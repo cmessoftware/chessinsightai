@@ -17,8 +17,9 @@ export default function CoachGamesColumnSettings({
                 </Typography>
             )}
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Elegí qué campos mostrar en la biblioteca de partidas. La preferencia se guarda en
-                este navegador.
+                Elegí qué campos mostrar en la biblioteca de partidas. El orden se cambia
+                arrastrando el asa del encabezado en la tabla. La preferencia se guarda en este
+                navegador.
             </Typography>
             <FormGroup>
                 {COACH_GAMES_TABLE_COLUMN_DEFS.map((col) => (

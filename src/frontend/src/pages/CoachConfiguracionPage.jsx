@@ -6,8 +6,10 @@ import CoachGamesColumnSettings from '../components/coach/CoachGamesColumnSettin
 import { CoachPageLayout } from '../components/coach/CoachSubNav.jsx'
 import {
     COACH_GAMES_TABLE_COLUMN_DEFS,
+    defaultCoachGamesColumnOrder,
     defaultVisibleCoachGamesColumns,
     loadVisibleCoachGamesColumns,
+    saveCoachGamesColumnOrder,
     saveVisibleCoachGamesColumns,
 } from '../utils/coachGamesTableColumns.js'
 import {
@@ -44,6 +46,7 @@ export default function CoachConfiguracionPage() {
         const next = defaultVisibleCoachGamesColumns()
         setVisibleColumns(next)
         saveVisibleCoachGamesColumns(next)
+        saveCoachGamesColumnOrder(defaultCoachGamesColumnOrder())
         notifyCoachPartidasColumnsChanged()
     }, [])
 
