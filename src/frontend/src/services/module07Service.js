@@ -199,6 +199,13 @@ export async function patchCoachGameResult(gameId, result) {
     return data
 }
 
+export async function patchCoachGameExternalReferences(gameId, externalReferences) {
+    const { data } = await api.patch(`/api/v1/module07/games/${gameId}`, {
+        external_references: String(externalReferences || ''),
+    })
+    return data
+}
+
 export async function patchCoachGameManualAnalysis(gameId, manualAnalysis) {
     const { data } = await api.patch(`/api/v1/module07/games/${gameId}`, {
         manual_analysis: Boolean(manualAnalysis),

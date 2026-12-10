@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import requests
 import pytest
 
 SRC = Path(__file__).resolve().parents[2] / "src"
@@ -16,6 +17,7 @@ if str(SRC) not in sys.path:
 
 from chess_statistics.client import (  # noqa: E402
     LICHESS_GAMES_URL,
+    STREAM_READ_RETRIES,
     LichessClient,
     LichessClientError,
     RATE_LIMIT_WAIT_S,
@@ -144,6 +146,50 @@ def test_http_400_raises_without_retry():
     with pytest.raises(LichessClientError, match="HTTP 400"):
         list(client.iter_user_games("user"))
     assert session.get.call_count == 1
+
+
+class _TimeoutThenRest(_FakeResponse):
+    def __init__(self, lines: list[bytes], *, fail_after: int):
+        super().__init__(200, lines)
+        self._fail_after = fail_after
+
+    def iter_lines(self):
+        sent = 0
+        for line in self._lines:
+            if sent >= self._fail_after:
+                raise requests.ConnectionError("Read timed out")
+            sent += 1
+            yield line
+        if sent >= self._fail_after:
+            raise requests.ConnectionError("Read timed out")
+
+
+def test_stream_timeout_retries_and_resumes_before_last_game():
+    first = _TimeoutThenRest(
+        [json.dumps({"id": "new", "createdAt": 2_000}).encode()],
+        fail_after=1,
+    )
+    second = _FakeResponse(200, [json.dumps({"id": "old", "createdAt": 1_000}).encode()])
+    session = MagicMock()
+    session.get.side_effect = [first, second]
+    client = LichessClient(session=session, sleep=lambda _s: None)
+    games = list(client.iter_user_games("cmess4401", since="2026-01-01"))
+    assert [game["id"] for game in games] == ["new", "old"]
+    assert session.get.call_count == 2
+    resumed = session.get.call_args_list[1].kwargs["params"]
+    assert resumed["until"] == 1_999
+    assert resumed["since"] == int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp() * 1000)
+
+
+def test_stream_timeout_stops_after_five_attempts():
+    session = MagicMock()
+    session.get.side_effect = [
+        _TimeoutThenRest([], fail_after=0) for _ in range(STREAM_READ_RETRIES)
+    ]
+    client = LichessClient(session=session, sleep=lambda _s: None)
+    with pytest.raises(LichessClientError, match="5 attempts"):
+        list(client.iter_user_games("cmess4401"))
+    assert session.get.call_count == STREAM_READ_RETRIES
 
 
 def test_since_until_iso_dates_become_millis():
