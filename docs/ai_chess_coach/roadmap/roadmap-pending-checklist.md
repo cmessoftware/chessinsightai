@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 100
+**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 99
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -65,7 +65,6 @@ Tracker: [`issues-coach-move-classification-pedagogy-mini-plan.md`](./designs/is
 - [ ] **DB-FEAT-03** — cambiar tabla module07_analysis_jobs por coach_analysis_jobs — _Actualizar referencias en código Python_
 - [ ] **DB-FEAT-04** — cambiar tabla module07_ply_annotations por coach_ply_annotations — _Actualizar referencias en código Python_
 - [ ] **FEAT-105** — En filtro avanzado agregar «Analisis manual».
-- [ ] **FEAT-116** — La pantalla de inicio (`/coach`) es la de análisis y sigue abriendo la última partida. _(deps: FEAT-112 / FEAT-115)_ — _Hoy `CoachHomePage` arma el tablero sin Mental 1600, sin el icono «Ejecutar análisis profundo» y sin la ayuda de jugadas críticas. Esas piezas están en `CoachGameAnalysisPage` (`/coach/games/:gameId/analysis`). La partida sigue saliendo de `loadCoachLastGameId`; si no hay id guardado, la última con clasificación de cliente; si tampoco, la primera de la lista. Sin partidas, queda la posición inicial. Al entrar a Coach se ve esa partida con el análisis completo, el subtítulo «Última partida» y las mismas acciones que al abrirla desde Partidas. Partidas, Posición y la URL de otra partida no cambian. Documentación solamente; implementación pendiente._
 - [ ] **LOG-FEAT-01** — Soporte para login con usuario de Google
 - [ ] **LOG-FEAT-02** — Soporte para login con usuario de Chess.com
 - [ ] **LOG-FEAT-03** — Soporte para login con usuario de Lichess
