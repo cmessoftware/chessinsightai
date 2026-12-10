@@ -155,6 +155,40 @@ def test_fen_study_reimport_keeps_content_game_id_after_setup_header():
     assert roundtrip.games[0].content_game_id == game_id
 
 
+def test_study_name_and_initial_comment_survive_ingest():
+    import io
+
+    import chess.pgn
+
+    pgn = (
+        '[Event "Ciudad"]\n'
+        '[White "Ana"]\n'
+        '[Black "Luis"]\n'
+        '[Result "*"]\n'
+        '[SetUp "1"]\n'
+        '[FEN "8/8/8/4k3/8/8/4K3/8 w - - 0 1"]\n'
+        '[StudyName "Táctica \\"final\\""]\n\n'
+        '{Línea\n'
+        'con ñ} {ya estaba} 1. Kf2 (1. Kd2) *\n'
+    )
+    result = parse_games_from_pgn_text(pgn)
+    stored = result.games[0].pgn
+    game = chess.pgn.read_game(io.StringIO(stored))
+    assert '[StudyName "Táctica \\"final\\""]' in stored
+    assert game.headers["Event"] == "Ciudad"
+    assert game.headers["White"] == "Ana"
+    assert game.headers["Black"] == "Luis"
+    assert game.headers["SetUp"] == "1"
+    assert "Línea" in game.comment
+    assert "ya estaba" in game.comment
+    assert game.comment.count("Línea") == 1
+    assert len(game.variations) == 2
+    again = parse_games_from_pgn_text(stored)
+    replay = chess.pgn.read_game(io.StringIO(again.games[0].pgn))
+    assert replay.comment.count("Línea") == 1
+    assert '[StudyName "Táctica \\"final\\""]' in again.games[0].pgn
+
+
 def test_pgn_headers_with_escaped_quotes_parse():
     pgn = (
         '[Event "Torneo \\"A\\""]\n'
