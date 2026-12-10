@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEAT-104: si el usuario de Lichess o Chess.com no existe, la importación muestra «El usuario de Lichess nombre no existe» (igual en Chess.com), en lugar de un HTTP 404 o de un lote vacío.
 - Variantes del panel PGN: cada par blanca/negra va en la misma fila que la línea principal. El paréntesis abre en la primera jugada y cierra en la última. Una subvariante queda entre las dos jugadas.
 - BUG-131 (#306): una partida con análisis incompleto (pendiente, en curso o fallido) se puede borrar o volver a encolar. El job anterior se cancela si ya no tiene partidas.
 - MENT-BUG-07: el panel mental muestra la FEN, el turno, la jugada objetivo y si el análisis es del cliente o del job. Si el tablero o el cursor no coinciden con esa decisión, queda un aviso. Girar el tablero no se trata como un desajuste.

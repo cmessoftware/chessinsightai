@@ -8,7 +8,7 @@ import re
 from collections.abc import Iterator
 from datetime import datetime, timezone
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import chess.pgn
 import requests
@@ -19,6 +19,7 @@ from chess_statistics.sources import SOURCE_CHESSCOM, normalize_perf_type
 logger = logging.getLogger(__name__)
 
 ARCHIVES_URL = "https://api.chess.com/pub/player/{username}/games/archives"
+PLAYER_URL = "https://api.chess.com/pub/player/{username}"
 USER_AGENT = (
     "ChessInsightAI-chess-statistics/0.1 "
     "(+https://github.com/cmessoftware/chessinsightai)"
@@ -33,6 +34,21 @@ class ChessComClientError(RuntimeError):
 
 def _headers() -> dict[str, str]:
     return {"User-Agent": USER_AGENT, "Accept": "application/json"}
+
+
+def _player_lookup_username(url: str) -> str | None:
+    """Username when the URL is the profile or the archives index, not a month."""
+    marker = "/pub/player/"
+    idx = url.find(marker)
+    if idx < 0:
+        return None
+    rest = unquote(url[idx + len(marker) :].split("?", 1)[0].strip("/"))
+    if rest.endswith("/games/archives"):
+        name = rest[: -len("/games/archives")].strip("/")
+        return name or None
+    if "/" in rest:
+        return None
+    return rest or None
 
 
 def _month_in_window(archive_url: str, since: str | None, until: str | None) -> bool:
@@ -110,9 +126,24 @@ class ChessComClient:
         self._session = session or requests.Session()
         self.timeout_s = timeout_s
 
+    def ensure_player(self, username: str) -> None:
+        """Raise when Chess.com has no account with this handle."""
+        name = (username or "").strip()
+        if not name:
+            raise ValueError("username is required")
+        url = PLAYER_URL.format(username=quote(name, safe=""))
+        response = self._session.get(url, headers=_headers(), timeout=self.timeout_s)
+        if response.status_code == 404:
+            raise ChessComClientError(f"El usuario de Chess.com {name} no existe")
+        if response.status_code != 200:
+            raise ChessComClientError(f"Chess.com HTTP {response.status_code}")
+
     def _get_json(self, url: str) -> dict[str, Any]:
         response = self._session.get(url, headers=_headers(), timeout=self.timeout_s)
         if response.status_code == 404:
+            missing = _player_lookup_username(url)
+            if missing:
+                raise ChessComClientError(f"El usuario de Chess.com {missing} no existe")
             return {}
         if response.status_code != 200:
             raise ChessComClientError(f"Chess.com HTTP {response.status_code} for {url}")
@@ -129,6 +160,7 @@ class ChessComClient:
         max_games: int | None = None,
     ) -> Iterator[dict[str, Any]]:
         user = quote(username.strip(), safe="")
+        self.ensure_player(username)
         archives = self._get_json(ARCHIVES_URL.format(username=user)).get("archives") or []
         yielded = 0
         wanted = normalize_perf_type(perf_type)

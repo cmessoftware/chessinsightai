@@ -30,6 +30,7 @@ from modules.module07.lichess_coach_import import (
     LichessImportCursor,
     fetch_lichess_batch,
 )
+from chess_statistics.chesscom_client import ChessComClient, ChessComClientError
 from modules.module07.chesscom_coach_import import (
     ChessComImportCursor,
     fetch_chesscom_batch,
@@ -1100,6 +1101,16 @@ def run_chesscom_import(
         cursor = ChessComImportCursor.from_json(cursor_raw)
 
     batch_size = int(settings.get("batch_size") or DEFAULT_BATCH_SIZE)
+    chesscom_username = (settings.get("chesscom_username") or "").strip()
+    try:
+        ChessComClient().ensure_player(chesscom_username)
+    except ChessComClientError as exc:
+        text = str(exc)
+        if "no existe" in text or "404" in text or "not found" in text.casefold():
+            text = f"El usuario de Chess.com {chesscom_username} no existe"
+        else:
+            text = f"Chess.com API: {exc}"
+        raise HTTPException(status_code=400, detail=text) from exc
 
     try:
         batch = fetch_chesscom_batch(

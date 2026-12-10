@@ -137,6 +137,14 @@ def fetch_lichess_batch(
         reject_usernames=(app_login_username or "",),
     )
     client = LichessClient(token=(api_token or "").strip() or None)
+    if state.perf_index == 0:
+        try:
+            client.ensure_user(name)
+        except LichessClientError as exc:
+            message = str(exc)
+            if "no existe" in message or "HTTP 404" in message or "Not found" in message:
+                raise ValueError(f"El usuario de Lichess {name} no existe") from exc
+            raise ValueError(f"Lichess API: {exc}") from exc
 
     pgns: list[str] = []
     provenance: list[dict[str, Any]] = []
@@ -171,6 +179,11 @@ def fetch_lichess_batch(
                 }
             )
     except LichessClientError as exc:
+        message = str(exc)
+        if "no existe" in message:
+            raise ValueError(f"El usuario de Lichess {name} no existe") from exc
+        if "HTTP 404" in message or "Not found" in message:
+            raise ValueError(f"El usuario de Lichess {name} no existe") from exc
         raise ValueError(f"Lichess API: {exc}") from exc
 
     if not pgns:
