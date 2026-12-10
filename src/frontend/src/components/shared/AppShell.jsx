@@ -31,6 +31,7 @@ import {
     COACH_SUB_NAV_ITEMS,
     activeCoachNavPath,
 } from '../coach/CoachSubNav.jsx'
+import { CoachStudyNavProvider, useCoachStudyNav } from '../../utils/coachStudyNavContext.js'
 import { REPORT_MENU } from '../../reports/reportCatalog.js'
 
 const DRAWER_WIDTH = 260
@@ -47,7 +48,8 @@ function readCollapsedPreference() {
 
 function SidebarNav({ collapsed, isMobile, onNavigate, hasAccessToReports, isAdmin }) {
     const { pathname } = useLocation()
-    const coachActive = activeCoachNavPath(pathname)
+    const { studyChapter } = useCoachStudyNav()
+    const coachActive = activeCoachNavPath(pathname, { studyChapter })
     const [coachOpen, setCoachOpen] = useState(() => pathname.startsWith('/coach'))
     const [reportsOpen, setReportsOpen] = useState(() => pathname.startsWith('/reports'))
 
@@ -311,18 +313,14 @@ export default function AppShell() {
 
     const drawerWidth = collapsed && !isMobile ? COLLAPSED_WIDTH : DRAWER_WIDTH
 
-    if (!isAuthenticated) {
-        return (
+    const shell = !isAuthenticated ? (
             <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
                 <Navigation />
                 <Container component="main" maxWidth="xl" sx={{ flex: 1, py: 2 }}>
                     <Outlet />
                 </Container>
             </Box>
-        )
-    }
-
-    return (
+        ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', maxWidth: '100%' }}>
             <Navigation onOpenSidebar={isMobile ? () => setMobileOpen(true) : undefined} />
             <Box
@@ -383,5 +381,7 @@ export default function AppShell() {
                 </Container>
             </Box>
         </Box>
-    )
+        )
+
+    return <CoachStudyNavProvider>{shell}</CoachStudyNavProvider>
 }

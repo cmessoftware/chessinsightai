@@ -15,6 +15,15 @@ from modules.game_import.master_games import (
     upsert_master_game_from_coach_item,
 )
 from modules.game_import.metadata import infer_speed_class_from_time_control
+from modules.module07.study_library import (
+    chapter_name_from_pgn,
+    group_study_chapters,
+    initial_comment,
+    replace_study_name,
+    study_for_game,
+    study_name_from_pgn,
+    study_order_key,
+)
 from modules.module07.ingest import (
     parse_allowed_result,
     parse_games_from_pgn_text,
@@ -134,6 +143,12 @@ def create_games_from_ingest(
         if existing and isinstance(existing.import_provenance, dict):
             keep_title = str(existing.import_provenance.get("display_title") or "").strip() or None
         merged_prov = _merge_provenance(item, prov, keep_title=keep_title)
+        if existing and isinstance(existing.import_provenance, dict):
+            prior_order = str(existing.import_provenance.get("study_order") or "").strip()
+            if prior_order and not str(merged_prov.get("study_order") or "").strip():
+                merged_prov["study_order"] = prior_order
+        if study_name_from_pgn(item.pgn) and not str(merged_prov.get("study_order") or "").strip():
+            merged_prov["study_order"] = study_order_key(now, index)
         if existing:
             existing.master_game_id = master_id
             existing.last_imported_at = now
@@ -686,3 +701,102 @@ def add_mental_review(
     db.commit()
     db.refresh(row)
     return row
+
+
+def _owned_study_rows(db: Session, owner_user_id: int) -> list[dict[str, Any]]:
+    games = (
+        db.query(CoachGame)
+        .join(Games, CoachGame.master_game_id == Games.game_id)
+        .options(joinedload(CoachGame.master_game))
+        .filter(
+            CoachGame.owner_user_id == owner_user_id,
+            Games.pgn.ilike("%[StudyName %"),
+        )
+        .all()
+    )
+    rows: list[dict[str, Any]] = []
+    for game in games:
+        pgn = game.master_game.pgn if game.master_game is not None else ""
+        name = study_name_from_pgn(pgn or "")
+        if not name:
+            continue
+        prov = game.import_provenance if isinstance(game.import_provenance, dict) else {}
+        created = game.created_at.isoformat() if game.created_at is not None else ""
+        rows.append(
+            {
+                "game_id": game.id,
+                "study_name": name,
+                "chapter_name": chapter_name_from_pgn(pgn or ""),
+                "comment": initial_comment(pgn or ""),
+                "study_order": str(prov.get("study_order") or ""),
+                "created_at": created,
+            }
+        )
+    return rows
+
+
+def list_coach_studies(db: Session, owner_user_id: int) -> list[dict[str, Any]]:
+    studies = group_study_chapters(_owned_study_rows(db, owner_user_id))
+    return [
+        {
+            "study_name": study["study_name"],
+            "description": study["description"],
+            "chapter_count": len(study["chapters"]),
+            "first_game_id": study["chapters"][0]["game_id"],
+        }
+        for study in studies
+        if study["chapters"]
+    ]
+
+
+def coach_study_for_game(
+    db: Session, owner_user_id: int, game_id: str
+) -> dict[str, Any] | None:
+    if get_game(db, game_id, owner_user_id) is None:
+        return None
+    studies = group_study_chapters(_owned_study_rows(db, owner_user_id))
+    found = study_for_game(studies, game_id)
+    if found is None:
+        return {"study": None}
+    return {"study": found}
+
+
+def rename_coach_study(
+    db: Session,
+    owner_user_id: int,
+    study_name: str,
+    new_name: str,
+) -> dict[str, Any]:
+    current = str(study_name or "").strip()
+    if not current:
+        raise ValueError("Ingresá el estudio que querés renombrar.")
+    rows = _owned_study_rows(db, owner_user_id)
+    ids = [row["game_id"] for row in rows if row["study_name"] == current]
+    if not ids:
+        raise ValueError("No hay un estudio con ese nombre.")
+    updated = 0
+    for game_id in ids:
+        game = get_game(db, game_id, owner_user_id)
+        if game is None or game.master_game is None:
+            continue
+        new_pgn = replace_study_name(game.master_game.pgn or "", new_name)
+        parsed = parse_games_from_pgn_text(new_pgn, max_games=1)
+        if not parsed.games:
+            raise ValueError("El PGN del capítulo quedó inválido.")
+        content_id = parsed.games[0].content_game_id
+        clash = (
+            db.query(CoachGame)
+            .filter(
+                CoachGame.owner_user_id == owner_user_id,
+                CoachGame.content_game_id == content_id,
+                CoachGame.id != game.id,
+            )
+            .first()
+        )
+        if clash is not None:
+            raise ValueError("Ese nombre deja dos capítulos con el mismo contenido.")
+        game.master_game.pgn = new_pgn
+        game.content_game_id = content_id
+        updated += 1
+    db.commit()
+    return {"updated": updated, "study_name": str(new_name).strip()}

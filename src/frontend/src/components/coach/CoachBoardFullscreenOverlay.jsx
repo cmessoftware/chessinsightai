@@ -41,6 +41,8 @@ export default function CoachBoardFullscreenOverlay({
     annotationPanel = null,
     gameTitle = '',
     headerExtra = null,
+    chapterBar = null,
+    chapterList = null,
 }) {
     const panelRef = useRef(null)
     const columnRef = useRef(null)
@@ -193,6 +195,25 @@ export default function CoachBoardFullscreenOverlay({
                 </Stack>
 
                 <Box sx={{ flex: '1 1 0px', display: 'flex', minHeight: 0, overflow: 'hidden' }}>
+                    {chapterList ? (
+                        <Paper
+                            elevation={0}
+                            sx={{
+                                width: 220,
+                                minWidth: 180,
+                                maxWidth: 240,
+                                minHeight: 0,
+                                alignSelf: 'stretch',
+                                borderRight: 1,
+                                borderColor: 'divider',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                overflow: 'hidden',
+                            }}
+                        >
+                            <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>{chapterList}</Box>
+                        </Paper>
+                    ) : null}
                     <Box
                         ref={columnRef}
                         sx={{
@@ -271,6 +292,18 @@ export default function CoachBoardFullscreenOverlay({
                                     <LastPage />
                                 </IconButton>
                         </Box>
+                        {chapterBar ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    flexShrink: 0,
+                                    pb: 0.5,
+                                }}
+                            >
+                                {chapterBar}
+                            </Box>
+                        ) : null}
                         {open && annotationPanel && (
                             <Box
                                 ref={annotationRef}

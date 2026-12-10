@@ -153,6 +153,9 @@ export default function CoachStudyWorkspace({
     pgmBoardViewOnly = true,
     onPgmBoardMove = null,
     boardOverlay = null,
+    studyRail = null,
+    fullscreenChapterBar = null,
+    fullscreenChapterList = null,
 }) {
     const orientationLocked = pgmPlayShell || lockBoardOrientation
     const [boardOrientationOverride, setBoardOrientationOverride] = useState(null)
@@ -997,11 +1000,13 @@ export default function CoachStudyWorkspace({
                 alignItems="flex-start"
                 sx={{ flexWrap: { xs: 'wrap', sm: 'nowrap' } }}
             >
+                {studyRail ? (
+                    <Grid size={{ xs: 12, sm: 'auto' }} sx={{ width: { sm: 260 }, minWidth: 0 }}>
+                        {studyRail}
+                    </Grid>
+                ) : null}
                 <Grid
-                    item
-                    xs={12}
-                    sm={pgmPlayShell ? 12 : 7}
-                    md={pgmPlayShell ? 12 : 7}
+                    size={{ xs: 12, sm: pgmPlayShell ? 12 : 7, md: pgmPlayShell ? 12 : 7 }}
                     order={{ xs: 1, sm: 1 }}
                     sx={{ minWidth: 0, flex: { sm: '1 1 0' } }}
                 >
@@ -1238,10 +1243,7 @@ export default function CoachStudyWorkspace({
 
                 {!pgmPlayShell && (
                 <Grid
-                    item
-                    xs={12}
-                    sm={5}
-                    md={5}
+                    size={{ xs: 12, sm: 5, md: 5 }}
                     order={{ xs: 2, sm: 2 }}
                     sx={{
                         minWidth: 0,
@@ -1450,6 +1452,8 @@ export default function CoachStudyWorkspace({
                 }
                 gameTitle={gameMeta ? formatCoachGameDescription(gameMeta) : ''}
                 headerExtra={renderManualAnalysisCheckbox()}
+                chapterBar={fullscreenChapterBar}
+                chapterList={fullscreenChapterList}
                 annotationPanel={
                     <CoachPlyAnnotationPanel
                         collapsible
