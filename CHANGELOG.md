@@ -124,6 +124,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-10 | [#319](https://github.com/cmessoftware/chessinsightai/pull/319) | En revisión | Al importar un PGN se puede guardar el título del estudio y una descripción inicial. FEAT-109. FEAT-108 queda como el mismo campo que FEAT-107. |
 | 2026-12-08 | [#314](https://github.com/cmessoftware/chessinsightai/pull/314) | En revisión | Las variantes del panel PGN muestran blanca y negra en la misma fila que la línea principal. |
 | 2026-12-04 | [#309](https://github.com/cmessoftware/chessinsightai/pull/309) | En revisión | En el análisis de una partida se elige el POV antes del análisis profundo, y el job reemplaza las jugadas críticas de esa partida. |
 | 2026-12-05 | [#311](https://github.com/cmessoftware/chessinsightai/pull/311) | En revisión | BUG-131 (#306): una partida con análisis incompleto se puede borrar o volver a encolar. |
