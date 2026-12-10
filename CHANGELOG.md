@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- FEAT-088: en Partidas, arrastrar el asa del encabezado reordena esa columna. El orden queda en el navegador.
+- Estadísticas Lichess: el sync y el analyze muestran cada 10 segundos cuántas partidas ya se procesaron. Si la descarga se corta, se reintenta hasta 5 veces desde la última partida recibida.
 - PGM: los avisos de la partida van en un cartel sobre el tablero (jugada del GM, pista, comentario). La ayuda queda bajo demanda y ya no desplaza el tablero.
 - PGM-FEAT-06: al terminar el recorrido, un resumen muestra el resultado histórico (incluida partida inconclusa), el puntaje del intento y el enlace al análisis.
 - PGM-FEAT-07: se puede jugar de nuevo la misma partida. Cada intento queda guardado; el historial muestra el mejor puntaje.
@@ -124,7 +124,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
-| 2026-12-10 | [#316](https://github.com/cmessoftware/chessinsightai/pull/316) | En revisión | En Partidas se reordenan las columnas arrastrando el encabezado. FEAT-038 queda suspendido. |
+| 2026-12-09 | [#315](https://github.com/cmessoftware/chessinsightai/pull/315) | En revisión | El sync de Lichess avisa el avance cada 10 segundos y reintenta hasta 5 veces si la descarga se corta. |
 | 2026-12-08 | [#314](https://github.com/cmessoftware/chessinsightai/pull/314) | En revisión | Las variantes del panel PGN muestran blanca y negra en la misma fila que la línea principal. |
 | 2026-12-04 | [#309](https://github.com/cmessoftware/chessinsightai/pull/309) | En revisión | En el análisis de una partida se elige el POV antes del análisis profundo, y el job reemplaza las jugadas críticas de esa partida. |
 | 2026-12-05 | [#311](https://github.com/cmessoftware/chessinsightai/pull/311) | En revisión | BUG-131 (#306): una partida con análisis incompleto se puede borrar o volver a encolar. |
