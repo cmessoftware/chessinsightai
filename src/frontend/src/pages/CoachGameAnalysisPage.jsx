@@ -4,6 +4,7 @@ import {
     Box,
     Button,
     CircularProgress,
+    Collapse,
     Dialog,
     DialogContent,
     DialogTitle,
@@ -16,11 +17,27 @@ import {
     Typography,
 } from '@mui/material'
 import HelpOutline from '@mui/icons-material/HelpOutline'
-import { useLocation, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
 import { COACH_RETURN_PARTIDAS } from '../components/coach/CoachSubNav.jsx'
 import { formatCoachGameDescription } from '../utils/coachGameDisplay.js'
-import { createAnalysisJob, getDecision, getGame, listDecisions } from '../services/module07Service.js'
+import {
+    createAnalysisJob,
+    getCoachGameStudy,
+    getDecision,
+    getGame,
+    listDecisions,
+    parseApiDetail,
+    renameCoachStudy,
+} from '../services/module07Service.js'
+import {
+    CoachStudyChapterButtons,
+    CoachStudyChapterList,
+    CoachStudyContext,
+    chapterPositionLabel,
+    openStudyChapter,
+} from '../components/coach/CoachStudyChapters.jsx'
+import { useCoachStudyNav } from '../utils/coachStudyNavContext.js'
 import {
     coachPovChoices,
     coachPovColor,
@@ -44,10 +61,21 @@ import {
 } from '../utils/coachVariationTree.js'
 
 /** Análisis de una sola partida: tablero + MultiPV por punto crítico. */
-export default function CoachGameAnalysisPage() {
-    const { gameId } = useParams()
+export default function CoachGameAnalysisPage({ fixedGameId = null, lastGame = false }) {
+    const { gameId: routeGameId } = useParams()
+    const gameId = fixedGameId || routeGameId
     const location = useLocation()
+    const navigate = useNavigate()
+    const { setStudyChapter } = useCoachStudyNav()
     const returnTo = location.state?.returnTo || COACH_RETURN_PARTIDAS
+    const [study, setStudy] = useState(null)
+    const [studyError, setStudyError] = useState('')
+    const [navBusy, setNavBusy] = useState(false)
+    const [chaptersOpen, setChaptersOpen] = useState(() =>
+        typeof window === 'undefined'
+            ? true
+            : window.matchMedia('(min-width:900px)').matches,
+    )
 
     const [gameMeta, setGameMeta] = useState(null)
     const [treeRoot, setTreeRoot] = useState(() => createEmptyRoot())
@@ -74,14 +102,25 @@ export default function CoachGameAnalysisPage() {
     }, [gameId])
 
     useEffect(() => {
+        let cancelled = false
         setSelectedId(null)
         setDetail(null)
+        setDecisions([])
+        setError(null)
+        setLoading(true)
         setTreeRoot(createEmptyRoot())
         setCursorPath([])
+        setStudy(null)
 
-        getGame(gameId)
-            .then((g) => {
+        Promise.all([
+            getGame(gameId),
+            getCoachGameStudy(gameId).catch(() => null),
+        ])
+            .then(([g, found]) => {
+                if (cancelled) return
+                setStudy(found)
                 setGameMeta(g)
+                const preferStart = Boolean(found) && !loadCoachAnalysisCursor(gameId)
                 if (g?.pgn) {
                     const draft = loadCoachStudyDraft(gameId)
                     const serverPgn = g.pgn
@@ -98,10 +137,8 @@ export default function CoachGameAnalysisPage() {
                     const applyTree = (tree) => {
                         setTreeRoot(tree)
                         const saved = loadCoachAnalysisCursor(gameId)
-                        const fallback = mainLineEndPath(tree)
-                        const restored =
-                            saved && getNodeAtPath(tree, saved) ? saved : fallback
-                        setCursorPath(restored)
+                        if (saved && getNodeAtPath(tree, saved)) setCursorPath(saved)
+                        else setCursorPath(preferStart ? [] : mainLineEndPath(tree))
                     }
 
                     const fromTree = buildTreeFromPgn(pgnForTree)
@@ -142,18 +179,50 @@ export default function CoachGameAnalysisPage() {
                             )
                             setTreeRoot(tree)
                             const saved = loadCoachAnalysisCursor(gameId)
-                            const fallback = mainLineEndPath(tree)
-                            const restored =
-                                saved && getNodeAtPath(tree, saved) ? saved : fallback
-                            setCursorPath(restored)
+                            if (saved && getNodeAtPath(tree, saved)) setCursorPath(saved)
+                            else setCursorPath(preferStart ? [] : mainLineEndPath(tree))
                         }
                     }
                 }
             })
             .catch(() => {
-                setGameMeta(null)
+                if (!cancelled) setGameMeta(null)
             })
+        return () => {
+            cancelled = true
+        }
     }, [gameId])
+
+    useEffect(() => {
+        setStudyChapter(Boolean(study?.chapters?.length))
+        return () => setStudyChapter(false)
+    }, [setStudyChapter, study])
+
+    const openChapter = useCallback(
+        async (chapterId) => {
+            if (!chapterId || chapterId === gameId || navBusy) return
+            setNavBusy(true)
+            setStudyError('')
+            const result = await openStudyChapter(navigate, chapterId, location.state)
+            if (!result.ok) setStudyError(result.error || 'No se pudo cambiar de capítulo.')
+            setNavBusy(false)
+        },
+        [gameId, location.state, navBusy, navigate],
+    )
+
+    const renameStudy = useCallback(
+        async (nextName) => {
+            if (!study?.study_name) return
+            try {
+                await renameCoachStudy(study.study_name, nextName)
+                const found = await getCoachGameStudy(gameId)
+                setStudy(found)
+            } catch (err) {
+                throw new Error(parseApiDetail(err))
+            }
+        },
+        [gameId, study],
+    )
 
     const cancelDeepWait = useCallback(() => {
         setDeepQueued(false)
@@ -361,12 +430,59 @@ export default function CoachGameAnalysisPage() {
         </>
     )
 
+    const previousId = study?.index > 0 ? study.chapters[study.index - 1]?.game_id : null
+    const nextId =
+        study && study.index < study.chapters.length - 1
+            ? study.chapters[study.index + 1]?.game_id
+            : null
+    const studyRail = study ? (
+        <Paper sx={{ p: 1.5 }}>
+            {studyError ? (
+                <Alert severity="error" sx={{ mb: 1 }}>
+                    {studyError}
+                </Alert>
+            ) : null}
+            <CoachStudyContext key={study.study_name} study={study} onRename={renameStudy} />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
+                <CoachStudyChapterButtons
+                    study={study}
+                    disabled={navBusy}
+                    onPrevious={() => openChapter(previousId)}
+                    onNext={() => openChapter(nextId)}
+                />
+                <Button size="small" onClick={() => setChaptersOpen((open) => !open)}>
+                    {chaptersOpen ? 'Ocultar capítulos' : 'Mostrar capítulos'}
+                </Button>
+            </Box>
+            <Collapse in={chaptersOpen}>
+                <CoachStudyChapterList study={study} disabled={navBusy} onOpen={openChapter} />
+            </Collapse>
+        </Paper>
+    ) : null
+    const fullscreenChapterBar = study ? (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="caption" noWrap>
+                {study.study_name} · {chapterPositionLabel(study.index, study.chapters.length)}
+            </Typography>
+            <CoachStudyChapterButtons
+                study={study}
+                disabled={navBusy}
+                onPrevious={() => openChapter(previousId)}
+                onNext={() => openChapter(nextId)}
+            />
+            <Button size="small" onClick={() => setChaptersOpen((open) => !open)}>
+                Capítulos
+            </Button>
+        </Box>
+    ) : null
+
     return (
         <CoachStudyWorkspace
             title="Coach — Análisis de partida"
             subtitle={
                 gameMeta ? (
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                        {lastGame ? 'Última partida: ' : ''}
                         {formatCoachGameDescription(subtitleGame)}
                     </Typography>
                 ) : null
@@ -380,7 +496,11 @@ export default function CoachGameAnalysisPage() {
             onGameMetaChange={setGameMeta}
             gameId={gameId}
             returnTo={returnTo}
-            backLabel="← Volver a Coach — Partidas"
+            backLabel={
+                returnTo === '/coach/estudios'
+                    ? '← Volver a Estudios'
+                    : '← Volver a Coach — Partidas'
+            }
             importBanner={importBanner}
             showCoachSubNav
             showMentalTab
@@ -400,6 +520,13 @@ export default function CoachGameAnalysisPage() {
             }
             topAlerts={topAlerts}
             decisionsPanel={decisionsPanel}
+            studyRail={studyRail}
+            fullscreenChapterBar={fullscreenChapterBar}
+            fullscreenChapterList={
+                study && chaptersOpen ? (
+                    <CoachStudyChapterList study={study} disabled={navBusy} onOpen={openChapter} />
+                ) : null
+            }
             deepAnalysis={{
                 onRun: runDeepAnalysis,
                 running: deepRunning,

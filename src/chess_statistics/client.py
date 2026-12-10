@@ -19,6 +19,7 @@ LICHESS_GAMES_URL = "https://lichess.org/api/games/user/{username}"
 LICHESS_USER_URL = "https://lichess.org/api/user/{username}"
 DEFAULT_TIMEOUT_S = 60.0
 DEFAULT_MAX_RETRIES = 4
+STREAM_READ_RETRIES = 5
 RATE_LIMIT_WAIT_S = 60.0
 USER_AGENT = "ChessInsightAI-lichess-statistics/0.1 (+https://github.com/cmessoftware/chessinsightai)"
 
@@ -44,6 +45,14 @@ def _to_millis(value: datetime | str | int | None, *, end_of_day: bool = False) 
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
     return int(value.timestamp() * 1000)
+
+
+def _created_before(game: dict[str, Any]) -> int | None:
+    """Millis strictly older than this game. Lichess lists newest first."""
+    created = game.get("createdAt")
+    if isinstance(created, int) and created > 0:
+        return created - 1
+    return None
 
 
 def lichess_token_from_env() -> str | None:
@@ -117,25 +126,56 @@ class LichessClient:
             params["max"] = int(max_games)
 
         yielded = 0
-        response = self._get_with_retry(url, params)
-        try:
-            for raw in response.iter_lines():
-                if not raw:
-                    continue
-                try:
-                    game = json.loads(raw)
-                except json.JSONDecodeError:
-                    logger.warning("Skipping invalid NDJSON line (%s bytes)", len(raw))
-                    continue
-                if not isinstance(game, dict):
-                    logger.warning("Skipping NDJSON line that is not an object")
-                    continue
-                yield game
-                yielded += 1
-                if max_games is not None and yielded >= max_games:
-                    break
-        finally:
-            response.close()
+        seen_ids: set[str] = set()
+        read_failures = 0
+        while True:
+            page = dict(params)
+            if until_ms is not None:
+                page["until"] = until_ms
+            if max_games is not None:
+                page["max"] = int(max_games) - yielded
+            response = self._get_with_retry(url, page)
+            try:
+                for raw in response.iter_lines():
+                    if not raw:
+                        continue
+                    try:
+                        game = json.loads(raw)
+                    except json.JSONDecodeError:
+                        logger.warning("Skipping invalid NDJSON line (%s bytes)", len(raw))
+                        continue
+                    if not isinstance(game, dict):
+                        logger.warning("Skipping NDJSON line that is not an object")
+                        continue
+                    game_id = str(game.get("id") or "")
+                    if game_id and game_id in seen_ids:
+                        continue
+                    if game_id:
+                        seen_ids.add(game_id)
+                    older = _created_before(game)
+                    if older is not None:
+                        until_ms = older if until_ms is None else min(until_ms, older)
+                    yield game
+                    yielded += 1
+                    read_failures = 0
+                    if max_games is not None and yielded >= max_games:
+                        return
+            except requests.RequestException as exc:
+                read_failures += 1
+                if read_failures >= STREAM_READ_RETRIES:
+                    raise LichessClientError(
+                        f"Lichess stream timed out after {STREAM_READ_RETRIES} attempts"
+                    ) from exc
+                logger.warning(
+                    "Lichess cortó la descarga (intento %s/%s); se reintenta",
+                    read_failures,
+                    STREAM_READ_RETRIES,
+                )
+                self._backoff(read_failures)
+                continue
+            finally:
+                response.close()
+            return
 
     def ensure_user(self, username: str) -> None:
         """Raise when Lichess has no account with this handle."""

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
+
 ### Fixed
 
 - FEAT-104: si el usuario de Lichess o Chess.com no existe, la importación muestra «El usuario de Lichess nombre no existe» (igual en Chess.com), en lugar de un HTTP 404 o de un lote vacío.
@@ -21,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Estadísticas Lichess: el sync y el analyze muestran cada 10 segundos cuántas partidas ya se procesaron. Si la descarga se corta, se reintenta hasta 5 veces desde la última partida recibida.
 - PGM: los avisos de la partida van en un cartel sobre el tablero (jugada del GM, pista, comentario). La ayuda queda bajo demanda y ya no desplaza el tablero.
 - PGM-FEAT-06: al terminar el recorrido, un resumen muestra el resultado histórico (incluida partida inconclusa), el puntaje del intento y el enlace al análisis.
 - PGM-FEAT-07: se puede jugar de nuevo la misma partida. Cada intento queda guardado; el historial muestra el mejor puntaje.
@@ -31,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Coach (`/coach`) abre el análisis completo de la última partida, con el subtítulo «Última partida» (FEAT-116, #321).
+- Estudios (`/coach/estudios`): cuadrícula de hasta 3 columnas con el nombre y la cantidad de capítulos. Al elegir uno se abre el primer capítulo, con lista y navegación entre capítulos. Se puede filtrar por nombre parcial y por cantidad de capítulos (FEAT-110, FEAT-131, #320).
+- FEAT-109: al importar un PGN se puede indicar el título del estudio y una descripción. El título queda en `StudyName` y la descripción, como comentario de la posición inicial.
+- FEAT-107 y FEAT-108: en el análisis, la pestaña Referencias (después de Motor) guarda notas con formato y enlaces. FEAT-106 queda cancelado.
 - En el análisis de una partida se elige el POV (blancas o negras) antes del análisis profundo. El job usa ese jugador y reemplaza las jugadas críticas anteriores de esa partida.
 - MENT-BUG-04: las candidatas D1–D5 describen el tipo de jugada, conservan el orden del motor y pueden quedar sin determinar.
 - MENT-BUG-05: E10 solo dice que las candidatas están cerca cuando hay scores comparables, con POV y profundidad.
@@ -124,7 +133,12 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
-| 2026-12-10 | [#317](https://github.com/cmessoftware/chessinsightai/pull/317) | En revisión | Si el usuario de Lichess o Chess.com no existe, la importación muestra el nombre en un error. FEAT-104. |
+| 2026-12-10 | [#321](https://github.com/cmessoftware/chessinsightai/pull/321) | En revisión | Coach abre el análisis completo de la última partida. FEAT-116. |
+| 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | El roadmap de Estudios recoge FEAT-088, FEAT-104 y FEAT-107…109 como Done, y FEAT-106 como Cancelado. |
+| 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | Estudios lista los estudios en una cuadrícula y filtra por nombre y cantidad de capítulos. FEAT-110 y FEAT-131. |
+| 2026-12-10 | [#319](https://github.com/cmessoftware/chessinsightai/pull/319) | En revisión | Al importar un PGN se puede guardar el título del estudio y una descripción inicial. FEAT-109. FEAT-108 queda como el mismo campo que FEAT-107. |
+| 2026-12-10 | [#318](https://github.com/cmessoftware/chessinsightai/pull/318) | En revisión | En el análisis, Referencias guarda notas con formato y enlaces. FEAT-108 es el mismo campo. FEAT-106 queda cancelado. |
+| 2026-12-09 | [#315](https://github.com/cmessoftware/chessinsightai/pull/315) | En revisión | El sync de Lichess avisa el avance cada 10 segundos y reintenta hasta 5 veces si la descarga se corta. |
 | 2026-12-08 | [#314](https://github.com/cmessoftware/chessinsightai/pull/314) | En revisión | Las variantes del panel PGN muestran blanca y negra en la misma fila que la línea principal. |
 | 2026-12-04 | [#309](https://github.com/cmessoftware/chessinsightai/pull/309) | En revisión | En el análisis de una partida se elige el POV antes del análisis profundo, y el job reemplaza las jugadas críticas de esa partida. |
 | 2026-12-05 | [#311](https://github.com/cmessoftware/chessinsightai/pull/311) | En revisión | BUG-131 (#306): una partida con análisis incompleto se puede borrar o volver a encolar. |
