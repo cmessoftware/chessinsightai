@@ -11,10 +11,13 @@ import {
 import { useNavigate } from 'react-router-dom'
 import CoachImportProgress from '../components/coach/CoachImportProgress.jsx'
 import { ingestPgn } from '../services/module07Service.js'
+import { applyPgnStudyImport } from '../utils/coachPgnStudyImport.js'
 
 export default function CoachImportPage() {
     const navigate = useNavigate()
     const [pgn, setPgn] = useState('')
+    const [studyTitle, setStudyTitle] = useState('')
+    const [studyDescription, setStudyDescription] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
 
@@ -23,7 +26,15 @@ export default function CoachImportPage() {
         setError(null)
         setLoading(true)
         try {
-            const result = await ingestPgn(pgn)
+            const prepared = applyPgnStudyImport(pgn, {
+                studyName: studyTitle,
+                description: studyDescription,
+            })
+            if (!prepared.ok) {
+                setError(prepared.error)
+                return
+            }
+            const result = await ingestPgn(prepared.pgn)
             navigate('/coach/jobs', {
                 state: {
                     message: `Importadas ${result.count ?? 0} partida(s). Configurá el análisis en la cola.`,
@@ -50,6 +61,26 @@ export default function CoachImportPage() {
                 </Alert>
             )}
             <Box component="form" onSubmit={handleSubmit}>
+                <TextField
+                    fullWidth
+                    size="small"
+                    label="Título / nombre del estudio"
+                    value={studyTitle}
+                    onChange={(e) => setStudyTitle(e.target.value)}
+                    helperText="Opcional. Se guarda en StudyName."
+                    sx={{ mb: 2 }}
+                />
+                <TextField
+                    fullWidth
+                    size="small"
+                    label="Descripción"
+                    value={studyDescription}
+                    onChange={(e) => setStudyDescription(e.target.value)}
+                    multiline
+                    minRows={2}
+                    helperText="Opcional. Comentario de la posición inicial."
+                    sx={{ mb: 2 }}
+                />
                 <TextField
                     fullWidth
                     label="PGN (texto o varias partidas)"
