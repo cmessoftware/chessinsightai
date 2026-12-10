@@ -1,4 +1,4 @@
-# CHESS TRAINER - Versión: v0.1.966-fd277f4
+# CHESS TRAINER - Versión: v0.1.968-ff388f0
 
 # chessinsightai
 
