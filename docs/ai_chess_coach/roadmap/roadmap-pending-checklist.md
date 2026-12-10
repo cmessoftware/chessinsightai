@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-03 (UTC) · **Ítems:** 107
+**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 106
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -67,7 +67,6 @@ Tracker: [`issues-coach-move-classification-pedagogy-mini-plan.md`](./designs/is
 - [ ] **DB-FEAT-03** — cambiar tabla module07_analysis_jobs por coach_analysis_jobs — _Actualizar referencias en código Python_
 - [ ] **DB-FEAT-04** — cambiar tabla module07_ply_annotations por coach_ply_annotations — _Actualizar referencias en código Python_
 - [ ] **FEAT-088** — En tabla Partidas permitir ordenamiento de columnas usando drag&drop
-- [ ] **FEAT-104** — Cuando el usuario de chess.com o lichess no existe mostrar error (ahora no muestra nada).
 - [ ] **FEAT-105** — En filtro avanzado agregar «Analisis manual».
 - [ ] **FEAT-106** — En posiciones de analisis agregar un control visual de temporizador.
 - [ ] **FEAT-107** — En modo analisis agregar campo para referencias externas, con texto con formato y links.

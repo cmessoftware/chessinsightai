@@ -149,6 +149,42 @@ def test_chesscom_json_does_not_set_lichess_id():
     assert payload["external_game_id"] == "42424242"
 
 
+def test_chesscom_archives_404_is_missing_user():
+    class Response:
+        def __init__(self, status_code: int) -> None:
+            self.status_code = status_code
+            self.text = '{"message":"User \\"cmess1315dsd\\" not found."}'
+
+        def json(self) -> dict:
+            return {}
+
+    class FakeSession:
+        def get(self, url: str, headers=None, timeout=None):
+            if "/games/" in url:
+                return Response(404)
+            return Response(200)
+
+    from chess_statistics.chesscom_client import ChessComClient, ChessComClientError
+
+    with pytest.raises(ChessComClientError, match="El usuario de Chess.com cmess1315dsd no existe"):
+        list(ChessComClient(session=FakeSession()).iter_user_games("cmess1315dsd"))
+
+
+def test_chesscom_missing_player_is_an_error():
+    class Missing:
+        def __init__(self) -> None:
+            self.status_code = 404
+
+    class FakeSession:
+        def get(self, url: str, headers=None, timeout=None):
+            return Missing()
+
+    from chess_statistics.chesscom_client import ChessComClient, ChessComClientError
+
+    with pytest.raises(ChessComClientError, match="El usuario de Chess.com nadie no existe"):
+        ChessComClient(session=FakeSession()).ensure_player("nadie")
+
+
 def test_chesscom_perf_type_filters_time_class():
     blitz = dict(CHESSCOM_RAW)
     blitz["time_class"] = "blitz"

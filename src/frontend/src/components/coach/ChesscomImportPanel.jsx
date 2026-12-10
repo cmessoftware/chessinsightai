@@ -14,6 +14,7 @@ import { CloudDownload, Save } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 import {
     getChesscomImportSettings,
+    missingImportUserMessage,
     parseApiDetail,
     runChesscomImport,
     saveChesscomImportSettings,
@@ -169,7 +170,9 @@ export default function ChesscomImportPanel({ corpusType, importCategoryIds = []
             }
             setInfo('Lote sin partidas importadas.')
         } catch (err) {
-            setError(parseApiDetail(err))
+            setError(
+                missingImportUserMessage('Chess.com', chesscomUsername, parseApiDetail(err)),
+            )
         } finally {
             setImporting(false)
         }

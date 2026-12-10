@@ -146,6 +146,24 @@ def test_http_400_raises_without_retry():
     assert session.get.call_count == 1
 
 
+def test_games_http_404_hides_api_body():
+    session = MagicMock()
+    response = _FakeResponse(404, [])
+    response.text = '{"error":"Not found"}'
+    session.get.return_value = response
+    client = LichessClient(session=session, sleep=lambda _s: None)
+    with pytest.raises(LichessClientError, match="^El usuario de Lichess user no existe$"):
+        list(client.iter_user_games("user"))
+
+
+def test_ensure_user_404_names_the_missing_account():
+    session = MagicMock()
+    session.get.return_value = _FakeResponse(404, [])
+    client = LichessClient(session=session)
+    with pytest.raises(LichessClientError, match="El usuario de Lichess nadie no existe"):
+        client.ensure_user("nadie")
+
+
 def test_since_until_iso_dates_become_millis():
     session = MagicMock()
     session.get.return_value = _FakeResponse(200, [])
