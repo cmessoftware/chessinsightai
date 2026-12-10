@@ -17,6 +17,17 @@ export function loadCoachLastGameId() {
     }
 }
 
+/** FEAT-116: saved id, else the latest client-classified game, else the first row. */
+export function pickCoachHomeGame(games, savedId) {
+    const rows = Array.isArray(games) ? games : []
+    if (!rows.length) return null
+    return (
+        rows.find((game) => savedId && game.id === savedId)
+        || rows.find((game) => game.client_analyzed)
+        || rows[0]
+    )
+}
+
 const CURSOR_PREFIX = 'coach_analysis_cursor_v1:'
 
 /** Último `cursorPath` en análisis liviano (JSON array de índices). */
