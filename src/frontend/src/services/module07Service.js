@@ -131,6 +131,11 @@ export async function listJobs() {
     return data.jobs || []
 }
 
+export async function getAnalysisJob(jobId) {
+    const { data } = await api.get(`/api/v1/module07/jobs/${jobId}`)
+    return data
+}
+
 /**
  * @typedef {Object} CoachPartidasListQuery
  * @property {string[]} [corpus_types]
