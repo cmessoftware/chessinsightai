@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-03 (UTC) · **Ítems:** 107
+**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 105
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -23,8 +23,6 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **FEAT-105** — En filtro avanzado agregar «Analisis manual».
 - **FEAT-106** — En posiciones de analisis agregar un control visual de temporizador.
 - **FEAT-107** — En modo analisis agregar campo para referencias externas, con texto con formato y links.
-- **FEAT-108** — En modo analisis agregar campo para referencias externas, con texto con formato y links.
-- **FEAT-109** — Importar PGN externo con título de estudio y descripción inicial.
 - **FEAT-110** — Subnav Coach «Estudios» con los estudios cargados. Al elegir uno, abrir el tablero de análisis en el primer capítulo y la lista de capítulos a la izquierda,…
 - **FEAT-116** — La pantalla de inicio (`/coach`) es la de análisis y sigue abriendo la última partida.
 - **FEAT-119** — Móvil: mover piezas en el tablero eligiendo casilla inicial y casilla final (tap/clic). Hoy solo entra bien por drag&drop.

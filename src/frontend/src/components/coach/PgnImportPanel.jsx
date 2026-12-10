@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
     Alert,
     Box,
@@ -19,6 +19,11 @@ import {
     COACH_PGN_IMPORT_MAX_GAMES,
     pgnMultiGameImportNotice,
 } from '../../utils/coachPgnImport.js'
+import {
+    applyPgnStudyImport,
+    splitPgnGameChunks,
+    studyNameFromSingleGame,
+} from '../../utils/coachPgnStudyImport.js'
 import CoachImportProgress from './CoachImportProgress.jsx'
 import { COACH_RETURN_PARTIDAS } from './CoachSubNav.jsx'
 import { applyCoachImportCategoryTags } from '../../utils/coachGameCategoryOverrides.js'
@@ -41,8 +46,31 @@ export default function PgnImportPanel({
     const navigate = useNavigate()
     const [pgnPaste, setPgnPaste] = useState('')
     const [pgnFile, setPgnFile] = useState(null)
+    const [studyTitle, setStudyTitle] = useState('')
+    const [studyDescription, setStudyDescription] = useState('')
+    const [titleEdited, setTitleEdited] = useState(false)
+    const [gameCount, setGameCount] = useState(0)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
+
+    useEffect(() => {
+        let cancelled = false
+        const load = async () => {
+            const text = pgnFile ? await readFileAsText(pgnFile) : pgnPaste
+            if (cancelled) return
+            const count = splitPgnGameChunks(text).length
+            setGameCount(count)
+            if (titleEdited) return
+            const existing = studyNameFromSingleGame(text)
+            setStudyTitle(existing || '')
+        }
+        load().catch(() => {
+            if (!cancelled) setGameCount(0)
+        })
+        return () => {
+            cancelled = true
+        }
+    }, [pgnFile, pgnPaste, titleEdited])
     const resolvePgnText = async () => {
         if (pgnFile) {
             return readFileAsText(pgnFile)
@@ -63,7 +91,15 @@ export default function PgnImportPanel({
                 setError('El PGN está vacío.')
                 return
             }
-            const result = await ingestPgn(text, {
+            const prepared = applyPgnStudyImport(text, {
+                studyName: studyTitle,
+                description: studyDescription,
+            })
+            if (!prepared.ok) {
+                setError(prepared.error)
+                return
+            }
+            const result = await ingestPgn(prepared.pgn, {
                 corpusType,
                 source: 'pgn_upload',
                 maxGames: COACH_PGN_IMPORT_MAX_GAMES,
@@ -171,6 +207,42 @@ export default function PgnImportPanel({
                         ))}
                     </Select>
                 </FormControl>
+            )}
+
+            <TextField
+                id="pgn-study-title"
+                fullWidth
+                size="small"
+                label="Título / nombre del estudio"
+                value={studyTitle}
+                onChange={(e) => {
+                    setTitleEdited(true)
+                    setStudyTitle(e.target.value)
+                }}
+                helperText={
+                    gameCount === 1 && studyTitle.trim()
+                        ? 'Podés cambiar el nombre. Si lo borrás, la partida conserva el estudio que ya trae.'
+                        : 'Opcional. Se guarda en el tag StudyName y se puede buscar en el filtro Estudio.'
+                }
+                sx={{ mb: 2 }}
+            />
+            <TextField
+                id="pgn-study-description"
+                fullWidth
+                size="small"
+                label="Descripción"
+                value={studyDescription}
+                onChange={(e) => setStudyDescription(e.target.value)}
+                multiline
+                minRows={2}
+                helperText="Opcional. Queda como comentario de la posición inicial, antes de la primera jugada."
+                sx={{ mb: 2 }}
+            />
+            {gameCount > 1 && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                    Si completás el título o la descripción, se aplican a cada partida del lote. Si
+                    los dejás vacíos, cada partida conserva su estudio y sus comentarios.
+                </Alert>
             )}
 
             <Typography
