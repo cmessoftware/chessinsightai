@@ -27,6 +27,7 @@ import {
     Check,
     Close,
     DeleteOutline,
+    DragIndicator,
     EditOutlined,
     FileDownload,
     Visibility,
@@ -85,9 +86,16 @@ import {
 import { COACH_PARTIDAS_CATEGORIES_CHANGED } from '../../utils/coachPartidasCategoriesSync.js'
 import {
     coachGamesTableColSpan,
+    loadCoachGamesColumnOrder,
     loadVisibleCoachGamesColumns,
+    moveCoachGamesColumn,
+    saveCoachGamesColumnOrder,
+    visibleCoachGamesColumnIds,
 } from '../../utils/coachGamesTableColumns.js'
-import { COACH_PARTIDAS_COLUMNS_CHANGED } from '../../utils/coachPartidasColumnsSync.js'
+import {
+    COACH_PARTIDAS_COLUMNS_CHANGED,
+    notifyCoachPartidasColumnsChanged,
+} from '../../utils/coachPartidasColumnsSync.js'
 import CoachConfigSectionAccordion from './CoachConfigSectionAccordion.jsx'
 import {
     buildCoachPartidasListQuery,
@@ -195,17 +203,55 @@ const playerNameColSx = {
     whiteSpace: 'nowrap',
 }
 
-function SortableGamesHeader({ children, field, sortBy, sortDirection, onSort, sx }) {
-    const active = sortBy === field
+function GamesColumnHeader({
+    columnId,
+    onMoveColumn,
+    children,
+    field,
+    sortBy,
+    sortDirection,
+    onSort,
+    sx,
+}) {
+    const active = Boolean(field) && sortBy === field
     return (
-        <TableCell sx={sx} sortDirection={active ? sortDirection : false}>
-            <TableSortLabel
-                active={active}
-                direction={active ? sortDirection : 'asc'}
-                onClick={() => onSort(field)}
-            >
-                {children}
-            </TableSortLabel>
+        <TableCell
+            sx={sx}
+            sortDirection={field ? (active ? sortDirection : false) : undefined}
+            onDragOver={(event) => {
+                event.preventDefault()
+            }}
+            onDrop={(event) => {
+                event.preventDefault()
+                const fromId = event.dataTransfer.getData('text/plain')
+                if (fromId) onMoveColumn(fromId, columnId)
+            }}
+        >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
+                <Box
+                    component="span"
+                    draggable
+                    aria-label={`Mover columna ${children}`}
+                    onDragStart={(event) => {
+                        event.dataTransfer.setData('text/plain', columnId)
+                        event.dataTransfer.effectAllowed = 'move'
+                    }}
+                    sx={{ display: 'inline-flex', cursor: 'grab', color: 'text.disabled' }}
+                >
+                    <DragIndicator sx={{ fontSize: 16 }} />
+                </Box>
+                {field ? (
+                    <TableSortLabel
+                        active={active}
+                        direction={active ? sortDirection : 'asc'}
+                        onClick={() => onSort(field)}
+                    >
+                        {children}
+                    </TableSortLabel>
+                ) : (
+                    children
+                )}
+            </Box>
         </TableCell>
     )
 }
@@ -520,6 +566,7 @@ export default function CoachGamesPanel() {
     const [sortBy, setSortBy] = useState(null)
     const [sortDirection, setSortDirection] = useState('asc')
     const [visibleColumns, setVisibleColumns] = useState(() => loadVisibleCoachGamesColumns())
+    const [columnOrder, setColumnOrder] = useState(() => loadCoachGamesColumnOrder())
     const [categoryFilter, setCategoryFilter] = useState('all')
     const [gameCategories, setGameCategories] = useState(() => loadCoachGameCategories())
     const [categoryOverrides, setCategoryOverrides] = useState(() =>
@@ -750,9 +797,24 @@ export default function CoachGamesPanel() {
     }, [jobs.length, jobsPage])
 
     const showCol = useCallback((id) => visibleColumns.has(id), [visibleColumns])
+    const orderedColumnIds = useMemo(
+        () => visibleCoachGamesColumnIds(columnOrder, visibleColumns),
+        [columnOrder, visibleColumns],
+    )
+    const moveColumn = useCallback((fromId, toId) => {
+        setColumnOrder((prev) => {
+            const next = moveCoachGamesColumn(prev, fromId, toId)
+            saveCoachGamesColumnOrder(next)
+            notifyCoachPartidasColumnsChanged()
+            return next
+        })
+    }, [])
 
     useEffect(() => {
-        const syncColumns = () => setVisibleColumns(loadVisibleCoachGamesColumns())
+        const syncColumns = () => {
+            setVisibleColumns(loadVisibleCoachGamesColumns())
+            setColumnOrder(loadCoachGamesColumnOrder())
+        }
         window.addEventListener(COACH_PARTIDAS_COLUMNS_CHANGED, syncColumns)
         return () => window.removeEventListener(COACH_PARTIDAS_COLUMNS_CHANGED, syncColumns)
     }, [])
@@ -1069,6 +1131,104 @@ export default function CoachGamesPanel() {
             setError(err.message || parseApiDetail(err))
         } finally {
             setAnalyzing(false)
+        }
+    }
+
+    const gamesColumnHeader = (id) => {
+        if (!showCol(id)) return null
+        const drag = { columnId: id, onMoveColumn: moveColumn }
+        const sort = {
+            sortBy,
+            sortDirection,
+            onSort: handleRequestSort,
+        }
+        switch (id) {
+            case 'partida':
+                return <GamesColumnHeader {...drag}>Partida</GamesColumnHeader>
+            case 'white_player':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="white_player" sx={playerNameColSx}>
+                        Blancas
+                    </GamesColumnHeader>
+                )
+            case 'black_player':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="black_player" sx={playerNameColSx}>
+                        Negras
+                    </GamesColumnHeader>
+                )
+            case 'player_pov':
+                return <GamesColumnHeader {...drag}>Jugador POV</GamesColumnHeader>
+            case 'rhythm':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="rhythm">
+                        Ritmo
+                    </GamesColumnHeader>
+                )
+            case 'eco':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="eco" sx={compactTableColSx}>
+                        ECO
+                    </GamesColumnHeader>
+                )
+            case 'white_elo':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="white_elo" sx={compactTableColSx}>
+                        Elo B
+                    </GamesColumnHeader>
+                )
+            case 'black_elo':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="black_elo" sx={compactTableColSx}>
+                        Elo N
+                    </GamesColumnHeader>
+                )
+            case 'opening':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="opening">
+                        Apertura
+                    </GamesColumnHeader>
+                )
+            case 'date_played':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="date_played">
+                        Fecha
+                    </GamesColumnHeader>
+                )
+            case 'imported_at':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="imported_at">
+                        Fecha importación
+                    </GamesColumnHeader>
+                )
+            case 'source':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="source">
+                        Fuente
+                    </GamesColumnHeader>
+                )
+            case 'analysis':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="analysis">
+                        Análisis
+                    </GamesColumnHeader>
+                )
+            case 'manual_analysis':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="manual_analysis">
+                        Análisis Manual
+                    </GamesColumnHeader>
+                )
+            case 'result':
+                return (
+                    <GamesColumnHeader {...drag} {...sort} field="result">
+                        Resultado
+                    </GamesColumnHeader>
+                )
+            case 'actions':
+                return <GamesColumnHeader {...drag}>Acciones</GamesColumnHeader>
+            default:
+                return null
         }
     }
 
@@ -1731,144 +1891,9 @@ export default function CoachGamesPanel() {
                                     onChange={toggleAllGamesOnPage}
                                 />
                             </TableCell>
-                            {showCol('partida') && <TableCell>Partida</TableCell>}
-                            {showCol('white_player') && (
-                                <SortableGamesHeader
-                                    field="white_player"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                    sx={playerNameColSx}
-                                >
-                                    Blancas
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('black_player') && (
-                                <SortableGamesHeader
-                                    field="black_player"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                    sx={playerNameColSx}
-                                >
-                                    Negras
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('player_pov') && <TableCell>Jugador POV</TableCell>}
-                            {showCol('rhythm') && (
-                                <SortableGamesHeader
-                                    field="rhythm"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                >
-                                    Ritmo
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('eco') && (
-                                <SortableGamesHeader
-                                    field="eco"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                    sx={compactTableColSx}
-                                >
-                                    ECO
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('white_elo') && (
-                                <SortableGamesHeader
-                                    field="white_elo"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                    sx={compactTableColSx}
-                                >
-                                    Elo B
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('black_elo') && (
-                                <SortableGamesHeader
-                                    field="black_elo"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                    sx={compactTableColSx}
-                                >
-                                    Elo N
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('opening') && (
-                                <SortableGamesHeader
-                                    field="opening"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                >
-                                    Apertura
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('date_played') && (
-                                <SortableGamesHeader
-                                    field="date_played"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                >
-                                    Fecha
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('imported_at') && (
-                                <SortableGamesHeader
-                                    field="imported_at"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                >
-                                    Fecha importación
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('source') && (
-                                <SortableGamesHeader
-                                    field="source"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                >
-                                    Fuente
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('analysis') && (
-                                <SortableGamesHeader
-                                    field="analysis"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                >
-                                    Análisis
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('manual_analysis') && (
-                                <SortableGamesHeader
-                                    field="manual_analysis"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                >
-                                    Análisis Manual
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('result') && (
-                                <SortableGamesHeader
-                                    field="result"
-                                    sortBy={sortBy}
-                                    sortDirection={sortDirection}
-                                    onSort={handleRequestSort}
-                                >
-                                    Resultado
-                                </SortableGamesHeader>
-                            )}
-                            {showCol('actions') && <TableCell>Acciones</TableCell>}
+                            {orderedColumnIds.map((id) => (
+                                <React.Fragment key={id}>{gamesColumnHeader(id)}</React.Fragment>
+                            ))}
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -1877,23 +1902,8 @@ export default function CoachGamesPanel() {
                             const serverStatus = serverStatusLabel(g, jobStatusById)
                             const clientDone = isClientAnalyzed(g)
                             const importTag = importedMetaById.get(g.id)
-                            return (
-                                <TableRow
-                                    key={g.id}
-                                    selected={highlightGameIds.has(g.id)}
-                                    sx={
-                                        highlightGameIds.has(g.id)
-                                            ? { bgcolor: 'action.hover' }
-                                            : undefined
-                                    }
-                                >
-                                    <TableCell padding="checkbox">
-                                        <Checkbox
-                                            checked={selectedIds.has(g.id)}
-                                            onChange={() => toggleGame(g.id)}
-                                        />
-                                    </TableCell>
-                                    {showCol('partida') && (
+                            const cells = {
+                                    partida: showCol('partida') ? (
                                         <TableCell>
                                             <PartidaTitleCell
                                                 game={g}
@@ -1910,30 +1920,30 @@ export default function CoachGamesPanel() {
                                                 onError={setError}
                                             />
                                         </TableCell>
-                                    )}
-                                    {showCol('white_player') && (
+                                    ) : null,
+                                    white_player: showCol('white_player') ? (
                                         <TableCell sx={playerNameColSx}>
                                             {g.white_player || '—'}
                                         </TableCell>
-                                    )}
-                                    {showCol('black_player') && (
+                                    ) : null,
+                                    black_player: showCol('black_player') ? (
                                         <TableCell sx={playerNameColSx}>
                                             {g.black_player || '—'}
                                         </TableCell>
-                                    )}
-                                    {showCol('player_pov') && (
+                                    ) : null,
+                                    player_pov: showCol('player_pov') ? (
                                         <TableCell>
                                             {g.player_username
                                                 ? `${g.player_username} (${g.player_color || '?'})`
                                                 : '—'}
                                         </TableCell>
-                                    )}
-                                    {showCol('rhythm') && (
+                                    ) : null,
+                                    rhythm: showCol('rhythm') ? (
                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>
                                             {formatCoachRhythmDisplay(g)}
                                         </TableCell>
-                                    )}
-                                    {showCol('eco') && (
+                                    ) : null,
+                                    eco: showCol('eco') ? (
                                         <TableCell sx={ecoTableColSx}>
                                             {(() => {
                                                 const eco = formatCoachEcoForDisplay(g.eco)
@@ -1951,18 +1961,18 @@ export default function CoachGamesPanel() {
                                                 )
                                             })()}
                                         </TableCell>
-                                    )}
-                                    {showCol('white_elo') && (
+                                    ) : null,
+                                    white_elo: showCol('white_elo') ? (
                                         <TableCell sx={compactTableColSx}>
                                             {g.white_elo || '—'}
                                         </TableCell>
-                                    )}
-                                    {showCol('black_elo') && (
+                                    ) : null,
+                                    black_elo: showCol('black_elo') ? (
                                         <TableCell sx={compactTableColSx}>
                                             {g.black_elo || '—'}
                                         </TableCell>
-                                    )}
-                                    {showCol('opening') && (
+                                    ) : null,
+                                    opening: showCol('opening') ? (
                                         <TableCell
                                             sx={{
                                                 maxWidth: 160,
@@ -1973,18 +1983,18 @@ export default function CoachGamesPanel() {
                                         >
                                             {g.opening || '—'}
                                         </TableCell>
-                                    )}
-                                    {showCol('date_played') && (
+                                    ) : null,
+                                    date_played: showCol('date_played') ? (
                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>
                                             {formatCoachDatePlayed(g.date_played)}
                                         </TableCell>
-                                    )}
-                                    {showCol('imported_at') && (
+                                    ) : null,
+                                    imported_at: showCol('imported_at') ? (
                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>
                                             {formatCoachDatePlayed(g.last_imported_at)}
                                         </TableCell>
-                                    )}
-                                    {showCol('source') && (
+                                    ) : null,
+                                    source: showCol('source') ? (
                                         <TableCell>
                                             <Box
                                                 sx={{
@@ -2014,8 +2024,8 @@ export default function CoachGamesPanel() {
                                                 )}
                                             </Box>
                                         </TableCell>
-                                    )}
-                                    {showCol('analysis') && (
+                                    ) : null,
+                                    analysis: showCol('analysis') ? (
                                         <TableCell>
                                             <Box
                                                 sx={{
@@ -2051,8 +2061,8 @@ export default function CoachGamesPanel() {
                                                 )}
                                             </Box>
                                         </TableCell>
-                                    )}
-                                    {showCol('manual_analysis') && (
+                                    ) : null,
+                                    manual_analysis: showCol('manual_analysis') ? (
                                         <TableCell padding="checkbox">
                                             <ManualAnalysisCell
                                                 game={g}
@@ -2068,8 +2078,8 @@ export default function CoachGamesPanel() {
                                                 onError={setError}
                                             />
                                         </TableCell>
-                                    )}
-                                    {showCol('result') && (
+                                    ) : null,
+                                    result: showCol('result') ? (
                                         <TableCell>
                                             <ResultadoCell
                                                 game={g}
@@ -2085,8 +2095,8 @@ export default function CoachGamesPanel() {
                                                 onError={setError}
                                             />
                                         </TableCell>
-                                    )}
-                                    {showCol('actions') && (
+                                    ) : null,
+                                    actions: showCol('actions') ? (
                                         <TableCell>
                                         <Box
                                             sx={{
@@ -2173,7 +2183,27 @@ export default function CoachGamesPanel() {
                                             </Tooltip>
                                         </Box>
                                         </TableCell>
-                                    )}
+                                    ) : null,
+                            }
+                            return (
+                                <TableRow
+                                    key={g.id}
+                                    selected={highlightGameIds.has(g.id)}
+                                    sx={
+                                        highlightGameIds.has(g.id)
+                                            ? { bgcolor: 'action.hover' }
+                                            : undefined
+                                    }
+                                >
+                                    <TableCell padding="checkbox">
+                                        <Checkbox
+                                            checked={selectedIds.has(g.id)}
+                                            onChange={() => toggleGame(g.id)}
+                                        />
+                                    </TableCell>
+                                    {orderedColumnIds.map((id) => (
+                                        <React.Fragment key={id}>{cells[id]}</React.Fragment>
+                                    ))}
                                 </TableRow>
                             )
                         })}
