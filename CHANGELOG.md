@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- El spinner del análisis profundo sigue el trabajo pedido: se cierra al terminar o fallar, también si no hay jugadas críticas o ya había resultados (BUG-117, #322).
 - Variantes del panel PGN: cada par blanca/negra va en la misma fila que la línea principal. El paréntesis abre en la primera jugada y cierra en la última. Una subvariante queda entre las dos jugadas.
 - BUG-131 (#306): una partida con análisis incompleto (pendiente, en curso o fallido) se puede borrar o volver a encolar. El job anterior se cancela si ya no tiene partidas.
 - MENT-BUG-07: el panel mental muestra la FEN, el turno, la jugada objetivo y si el análisis es del cliente o del job. Si el tablero o el cursor no coinciden con esa decisión, queda un aviso. Girar el tablero no se trata como un desajuste.
@@ -131,6 +132,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-10 | [#322](https://github.com/cmessoftware/chessinsightai/pull/322) | En revisión | El spinner del análisis profundo sigue el trabajo pedido y se cierra al terminar o fallar. BUG-117. |
 | 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | El roadmap de Estudios recoge FEAT-088, FEAT-104 y FEAT-107…109 como Done, y FEAT-106 como Cancelado. |
 | 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | Estudios lista los estudios en una cuadrícula y filtra por nombre y cantidad de capítulos. FEAT-110 y FEAT-131. |
 | 2026-12-10 | [#319](https://github.com/cmessoftware/chessinsightai/pull/319) | En revisión | Al importar un PGN se puede guardar el título del estudio y una descripción inicial. FEAT-109. FEAT-108 queda como el mismo campo que FEAT-107. |
