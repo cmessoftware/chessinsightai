@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
+
 ### Fixed
 
 - Variantes del panel PGN: cada par blanca/negra va en la misma fila que la línea principal. El paréntesis abre en la primera jugada y cierra en la última. Una subvariante queda entre las dos jugadas.
@@ -31,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Estudios (`/coach/estudios`): cuadrícula de hasta 3 columnas con el nombre y la cantidad de capítulos. Al elegir uno se abre el primer capítulo, con lista y navegación entre capítulos. Se puede filtrar por nombre parcial y por cantidad de capítulos (FEAT-110, FEAT-131, #320).
 - FEAT-109: al importar un PGN se puede indicar el título del estudio y una descripción. El título queda en `StudyName` y la descripción, como comentario de la posición inicial.
 - FEAT-107 y FEAT-108: en el análisis, la pestaña Referencias (después de Motor) guarda notas con formato y enlaces. FEAT-106 queda cancelado.
 - En el análisis de una partida se elige el POV (blancas o negras) antes del análisis profundo. El job usa ese jugador y reemplaza las jugadas críticas anteriores de esa partida.
@@ -126,6 +131,8 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | El roadmap de Estudios recoge FEAT-088, FEAT-104 y FEAT-107…109 como Done, y FEAT-106 como Cancelado. |
+| 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | Estudios lista los estudios en una cuadrícula y filtra por nombre y cantidad de capítulos. FEAT-110 y FEAT-131. |
 | 2026-12-10 | [#319](https://github.com/cmessoftware/chessinsightai/pull/319) | En revisión | Al importar un PGN se puede guardar el título del estudio y una descripción inicial. FEAT-109. FEAT-108 queda como el mismo campo que FEAT-107. |
 | 2026-12-10 | [#318](https://github.com/cmessoftware/chessinsightai/pull/318) | En revisión | En el análisis, Referencias guarda notas con formato y enlaces. FEAT-108 es el mismo campo. FEAT-106 queda cancelado. |
 | 2026-12-09 | [#315](https://github.com/cmessoftware/chessinsightai/pull/315) | En revisión | El sync de Lichess avisa el avance cada 10 segundos y reintenta hasta 5 veces si la descarga se corta. |

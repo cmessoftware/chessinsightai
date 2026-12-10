@@ -1,0 +1,13 @@
+---
+description: Al implementar un FEAT, partir del roadmap ya actualizado por las ramas anteriores
+alwaysApply: true
+---
+
+# Roadmap al día en cada FEAT
+
+Al empezar o cerrar un ítem del roadmap, el tracker de esa rama tiene que conservar el último estado conocido. No volver a ⬜ Todo un ítem que otra rama ya dejó en ✅ Done, 🚫 Cancelado o ⏸ Suspendido.
+
+- Antes de editar el tracker, revisar las ramas de los ítems anteriores (y `origin` de esas ramas) y copiar el estado y el comentario de cierre.
+- Conservar también lo que esta rama ya cerró. Unir los estados; no reemplazar el archivo entero con una copia vieja de `main`.
+- El resumen final (Done, Todo, Cancelado) tiene que coincidir con las filas.
+- Después de cambiar estados, ejecutar `npm run roadmap:sync-pending` e incluir los dos checklist.

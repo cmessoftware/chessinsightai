@@ -67,6 +67,9 @@ from modules.module07.repository import (
     update_coach_game_manual_analysis,
     update_coach_game_result,
     update_coach_game_study_pgn,
+    list_coach_studies,
+    coach_study_for_game,
+    rename_coach_study,
 )
 from modules.module07.pov_bulk import (
     apply_bulk_pov,
@@ -566,6 +569,39 @@ def bulk_update_games_corpus(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return update_coach_games_corpus_type(db, body.game_ids, owner, corpus)
+
+
+class StudyRenameBody(BaseModel):
+    study_name: str = Field(min_length=1, max_length=200)
+    new_name: str = Field(min_length=1, max_length=200)
+
+
+@router.get("/studies")
+def get_studies(request: Request, db: Session = Depends(get_db)):
+    owner = _owner_id(request)
+    return {"studies": list_coach_studies(db, owner)}
+
+
+@router.patch("/studies")
+def patch_study_name(
+    body: StudyRenameBody,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner = _owner_id(request)
+    try:
+        return rename_coach_study(db, owner, body.study_name, body.new_name)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/games/{game_id}/study")
+def get_game_study(game_id: str, request: Request, db: Session = Depends(get_db)):
+    owner = _owner_id(request)
+    found = coach_study_for_game(db, owner, game_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+    return found
 
 
 class GameDisplayPatchBody(BaseModel):

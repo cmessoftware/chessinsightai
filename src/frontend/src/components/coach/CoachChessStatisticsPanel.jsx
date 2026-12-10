@@ -221,6 +221,8 @@ export default function CoachChessStatisticsPanel({ gameId }) {
                         <Tooltip title={payload?.found ? 'Recalcular estadísticas' : 'Calcular estadísticas'}>
                             <span>
                                 <IconButton
+                                    component="span"
+                                    role="button"
                                     size="small"
                                     aria-label={payload?.found ? 'Recalcular estadísticas' : 'Calcular estadísticas'}
                                     disabled={loading || calculating}
