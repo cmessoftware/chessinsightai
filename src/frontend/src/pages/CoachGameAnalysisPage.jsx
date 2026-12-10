@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
     Alert,
     Box,
@@ -23,6 +23,7 @@ import { COACH_RETURN_PARTIDAS } from '../components/coach/CoachSubNav.jsx'
 import { formatCoachGameDescription } from '../utils/coachGameDisplay.js'
 import {
     createAnalysisJob,
+    getAnalysisJob,
     getCoachGameStudy,
     getDecision,
     getGame,
@@ -50,6 +51,10 @@ import {
 } from '../utils/coachCriticalityReason.js'
 import { buildReplayFromPgn } from '../utils/coachPgnReplay.js'
 import { buildTreeFromPgn, extractMovetextFromPgn } from '../utils/coachPgnTreeParse.js'
+import {
+    COACH_DEEP_EMPTY,
+    coachDeepAnalysisWait,
+} from '../utils/coachDeepAnalysisWait.js'
 import { loadCoachAnalysisCursor, saveCoachLastGameId } from '../utils/coachLastGameSession.js'
 import { loadCoachStudyDraft } from '../utils/coachStudyDraftSession.js'
 import {
@@ -85,7 +90,9 @@ export default function CoachGameAnalysisPage() {
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(true)
     const [deepRunning, setDeepRunning] = useState(false)
-    const [deepQueued, setDeepQueued] = useState(false)
+    const [deepJob, setDeepJob] = useState(null)
+    const [deepNotice, setDeepNotice] = useState('')
+    const jobErrorHold = useRef(false)
     const [criterionOpen, setCriterionOpen] = useState(false)
     const [importBanner] = useState(() => location.state?.message || null)
     const [povUsername, setPovUsername] = useState('')
@@ -98,6 +105,7 @@ export default function CoachGameAnalysisPage() {
 
     useEffect(() => {
         if (gameId) saveCoachLastGameId(gameId)
+        setDeepNotice('')
     }, [gameId])
 
     useEffect(() => {
@@ -224,7 +232,7 @@ export default function CoachGameAnalysisPage() {
     )
 
     const cancelDeepWait = useCallback(() => {
-        setDeepQueued(false)
+        setDeepJob(null)
         setDeepRunning(false)
         setLoading(false)
     }, [])
@@ -232,39 +240,68 @@ export default function CoachGameAnalysisPage() {
     useEffect(() => {
         let cancelled = false
         let timer
+        const activeJob = deepJob && deepJob.gameId === gameId ? deepJob : null
+        const preserveError = jobErrorHold.current
+
+        const applyRows = (rows) => {
+            setSelectedId((prev) => (prev && rows.some((row) => row.id === prev) ? prev : null))
+        }
 
         const poll = async () => {
             try {
-                const rows = await loadDecisions()
-                if (cancelled) return
-                setError(null)
-                setSelectedId((prev) =>
-                    prev && rows.some((r) => r.id === prev) ? prev : null,
-                )
-                setLoading(false)
-                if (rows.length) {
-                    setDeepQueued(false)
+                if (activeJob) {
+                    const job = await getAnalysisJob(activeJob.id)
+                    if (cancelled) return
+                    const wait = coachDeepAnalysisWait(job)
+                    if (wait.waiting) {
+                        timer = setTimeout(poll, 4000)
+                        setLoading(false)
+                        return
+                    }
+                    setDeepJob(null)
+                    if (wait.failed) {
+                        jobErrorHold.current = true
+                        setError(wait.error)
+                        setDeepNotice('')
+                        setLoading(false)
+                        return
+                    }
+                    if (wait.cancelled) {
+                        setLoading(false)
+                        return
+                    }
+                    const rows = await loadDecisions()
+                    if (cancelled) return
+                    applyRows(rows)
+                    setError(null)
+                    setDeepNotice(rows.length ? '' : COACH_DEEP_EMPTY)
+                    setLoading(false)
                     return
                 }
-                if (deepQueued) {
-                    timer = setTimeout(poll, 4000)
-                }
+
+                const rows = await loadDecisions()
+                if (cancelled) return
+                applyRows(rows)
+                if (preserveError) jobErrorHold.current = false
+                else setError(null)
+                setLoading(false)
             } catch (err) {
                 if (!cancelled) {
+                    jobErrorHold.current = true
                     setError(err.message)
                     setLoading(false)
-                    setDeepQueued(false)
+                    setDeepJob(null)
                 }
             }
         }
 
-        setLoading(true)
+        if (!activeJob) setLoading(true)
         poll()
         return () => {
             cancelled = true
             if (timer) clearTimeout(timer)
         }
-    }, [gameId, loadDecisions, deepQueued])
+    }, [gameId, loadDecisions, deepJob])
 
     useEffect(() => {
         if (!selectedId) {
@@ -281,7 +318,7 @@ export default function CoachGameAnalysisPage() {
     const resolvedPov = coachPovSelection(gameMeta, povUsername)
     const selectedPovColor = coachPovColor(gameMeta, resolvedPov)
     const playerColor = selectedPovColor || resolveCoachPlayerColor(gameMeta, pack)
-    const waitingDeep = (deepRunning || deepQueued) && !decisions.length
+    const waitingDeep = deepRunning || Boolean(deepJob && deepJob.gameId === gameId)
     const subtitleGame = gameMeta
         ? {
               ...gameMeta,
@@ -301,11 +338,11 @@ export default function CoachGameAnalysisPage() {
 
     const runDeepAnalysis = async () => {
         const username = resolvedPov.trim()
-        if (!gameId || !username || deepRunning) return
+        if (!gameId || !username || deepRunning || (deepJob && deepJob.gameId === gameId)) return
         setDeepRunning(true)
         setError(null)
         try {
-            await createAnalysisJob([String(gameId)], username)
+            const job = await createAnalysisJob([String(gameId)], username)
             setGameMeta((prev) =>
                 prev
                     ? {
@@ -315,12 +352,11 @@ export default function CoachGameAnalysisPage() {
                       }
                     : prev,
             )
-            setDecisions([])
-            setSelectedId(null)
-            setDetail(null)
-            setDeepQueued(true)
-            setLoading(true)
-            await loadDecisions()
+            setDeepNotice('')
+            setDeepJob(job?.id ? { id: job.id, gameId } : null)
+            if (!job?.id) {
+                setError('No se pudo identificar el análisis profundo.')
+            }
         } catch (err) {
             setError(err.message || 'No se pudo encolar el análisis profundo.')
         } finally {
@@ -335,31 +371,33 @@ export default function CoachGameAnalysisPage() {
                     {String(error)}
                 </Alert>
             )}
-            {(loading || waitingDeep) && !decisions.length && (
-                <Alert
-                    severity="info"
-                    icon={waitingDeep ? <CircularProgress size={18} /> : undefined}
-                    sx={{ mb: 2 }}
-                >
+            {waitingDeep ? (
+                <Alert severity="info" icon={<CircularProgress size={18} />} sx={{ mb: 2 }}>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         <Typography variant="body2">
-                            {waitingDeep
-                                ? 'Análisis profundo en curso. Esta pantalla espera las jugadas críticas (el job sigue en el servidor si salís).'
-                                : 'Partida importada. Elegí el POV y ejecutá el análisis profundo con el icono bajo el tablero.'}
+                            Análisis profundo en curso. Esta pantalla sigue el trabajo pedido (sigue en el servidor si salís).
                         </Typography>
-                        {waitingDeep ? (
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={cancelDeepWait}
-                                sx={{ alignSelf: 'flex-start' }}
-                            >
-                                Dejar de esperar aquí
-                            </Button>
-                        ) : null}
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={cancelDeepWait}
+                            sx={{ alignSelf: 'flex-start' }}
+                        >
+                            Dejar de esperar aquí
+                        </Button>
                     </Box>
                 </Alert>
-            )}
+            ) : null}
+            {!waitingDeep && deepNotice ? (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                    {deepNotice}
+                </Alert>
+            ) : null}
+            {loading && !decisions.length && !waitingDeep ? (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                    Partida importada. Elegí el POV y ejecutá el análisis profundo con el icono bajo el tablero.
+                </Alert>
+            ) : null}
         </>
     )
 
@@ -527,8 +565,8 @@ export default function CoachGameAnalysisPage() {
             }
             deepAnalysis={{
                 onRun: runDeepAnalysis,
-                running: deepRunning,
-                disabled: !resolvedPov.trim() || deepRunning,
+                running: waitingDeep,
+                disabled: !resolvedPov.trim() || waitingDeep,
                 povChoices,
                 povUsername: resolvedPov,
                 onPovChange: setPovUsername,
