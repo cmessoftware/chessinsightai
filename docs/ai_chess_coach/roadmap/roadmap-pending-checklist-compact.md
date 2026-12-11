@@ -2,14 +2,13 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 99
+**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 97
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
 ## Coach UI (clasificación y catálogo)
 
 - **BUG-103** — La descripción editada desde la tabla Partidas se revierte a «Blancas vs Negras» al abrir la partida.
-- **BUG-118** — El listado muestra «Puntaje 0.0» cuando falta el puntaje.
 - **DB-BUG-05** — Reintentar o volver a analizar una partida puede duplicar jugadas críticas y dejar resultados parciales.
 - **DB-FEAT-02** — cambiar tabla module07_decision_points por coach_decision_points
 - **DB-FEAT-03** — cambiar tabla module07_analysis_jobs por coach_analysis_jobs

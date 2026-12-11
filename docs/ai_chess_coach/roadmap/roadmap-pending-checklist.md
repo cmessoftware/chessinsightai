@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 99
+**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 97
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -48,7 +48,6 @@ Tracker: [`issues-coach-move-classification-pedagogy-mini-plan.md`](./designs/is
 
 ### Prioridad P2
 
-- [ ] **BUG-118** — El listado muestra «Puntaje 0.0» cuando falta el puntaje. _(deps: FEAT-115)_ — _Reproducción aislada: `criticalitySummary({ criticality: null })` devuelve «Puntaje 0.0». Aceptación: mostrar «Sin puntaje» si no hay dato, conservar un cero explícito y cubrir tanto filas antiguas como resultados nuevos. [Código revisado](https://github.com/cmessoftware/chessinsightai/blob/488a72f6ea246d3110c1c8672b33488860763a82/src/frontend/src/utils/coachCriticalityReason.js#L98-L105)._
 - [ ] **LOG-BUG-12** — El filtro por fecha del registro de actividad no coincide con la fecha que muestra la tabla. _(deps: LOG-FEAT-09)_ — _La API interpreta los límites en UTC y la UI muestra hora local. En Argentina, un evento del 12/11 a las 22:30 se muestra como 12/11, pero queda fuera del filtro de ese día. Aceptación: aplicar los límites en la misma zona horaria que usa la tabla y probar ambos límites del día. [Código revisado](https://github.com/cmessoftware/chessinsightai/blob/488a72f6ea246d3110c1c8672b33488860763a82/src/api/services/activity_log_service.py#L75-L83)._
 - [ ] **MENT-FEAT-20** — **Entrada «Revisión guiada».** _(deps: FEAT-07 / MENT-FEAT-02)_ — _Desde una decisión analizada y persistida, abrir el ejercicio. Tablero con el FEN previo, el turno y la orientación elegida; el panel de motor y la respuesta quedan ocultos en el intento inicial. Si las líneas ya se vieron, marcar la sesión como revisión abierta. Sin decisión, no ofrecer el ejercicio ni llamar al modelo. Una decisión ajena responde 404._
 - [ ] **MENT-FEAT-21** — **Intento del alumno.** _(deps: MENT-FEAT-11 / MENT-FEAT-20)_ — _De una a tres candidatas UCI distintas, una elegida, réplica y continuación opcionales en orden, y una nota de hasta 400 caracteres. Validar la secuencia con python-chess desde el FEN previo. Una candidata legal fuera del MultiPV queda como no evaluada. La orientación visual del tablero no cambia el turno ni el bando._
