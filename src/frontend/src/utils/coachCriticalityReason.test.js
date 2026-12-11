@@ -63,4 +63,22 @@ describe('criticalitySummary', () => {
             'Puntaje 6.0 · Crítica. Cambio de carácter: ruptura o captura de peón · Decisión irreversible: el peón cruza la mitad',
         )
     })
+
+    it('says there is no score when the value is missing and keeps an explicit zero', () => {
+        expect(criticalitySummary({ criticality: null })).toBe('Sin puntaje')
+        expect(criticalitySummary({})).toBe('Sin puntaje')
+        expect(criticalitySummary({ criticality: 0 })).toBe('Puntaje 0.0')
+        expect(
+            criticalitySummary({
+                criticality: null,
+                review_pack: { criticality: { score: 0, level: 'Critical' } },
+            }),
+        ).toBe('Puntaje 0.0 · Crítica')
+        expect(
+            criticalitySummary({
+                criticality: 4,
+                review_pack: { criticality: { score: null } },
+            }),
+        ).toBe('Puntaje 4.0')
+    })
 })
