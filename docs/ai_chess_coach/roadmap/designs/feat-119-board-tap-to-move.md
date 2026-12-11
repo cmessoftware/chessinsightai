@@ -1,6 +1,6 @@
 # FEAT-119 · Mover piezas por casilla origen y destino (móvil)
 
-**Estado:** ⬜ Todo (solo documentación)  
+**Estado:** ✅ Done (`feature/11_119_tap_to_move`)  
 **Tracker:** [issues-coach-move-classification-pedagogy-mini-plan.md](./issues-coach-move-classification-pedagogy-mini-plan.md) (fila FEAT-119)  
 **Rama sugerida:** `feature/11_119_tap_to_move`  
 **Relacionado:** FEAT-083 (Nueva partida), FEAT-062 (coronación), `ChessinsightBoard`, `CoachStudyWorkspace`, editor FEN (FEAT-039)
