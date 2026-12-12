@@ -1469,7 +1469,10 @@ export default function CoachStudyWorkspace({
                                 />
                             </Box>
                         )}
-                        <CoachPgnMoveList {...pgnMoveListProps} />
+                        <CoachPgnMoveList
+                            {...pgnMoveListProps}
+                            onHidePgnPanel={() => setFullscreenPgnVisible(false)}
+                        />
                         <CoachChessStatisticsPanel gameId={gameId} />
                     </>
                 }

@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-12 (UTC) · **Ítems:** 95
+**Actualizado:** 2026-12-12 (UTC) · **Ítems:** 94
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -15,7 +15,6 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **EST-BUG-02** — Fuente de evaluación se registra como lichess para cualquier PGN con evals completas.
 - **EST-FEAT-07** — Estado y errores accionables al calcular estadísticas.
 - **FEAT-101** — Distinguir categoría visual de fuente/corpus y registrar cambios manuales.
-- **FEAT-133** — En pantalla completa del análisis, ocultar el panel PGN desde el propio panel.
 - **LOG-BUG-11** — Crear o editar un usuario puede guardar cambios aunque falle la asignación del grupo.
 - **LOG-BUG-12** — El filtro por fecha del registro de actividad no coincide con la fecha que muestra la tabla.
 - **LOG-FEAT-01** — Soporte para login con usuario de Google
