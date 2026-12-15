@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-15 (UTC) · **Ítems:** 96
+**Actualizado:** 2026-12-15 (UTC) · **Ítems:** 95
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -80,7 +80,6 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 
 ## Sparring Maia (plan)
 
-- **SPAR-02** ⬜ Todo — Migraciones `SparringSession`, `SparringMove`, `ModelPrediction` (campos spec §4.3)
 - **SPAR-03** ⬜ Todo — Adaptador Maia servidor: UCI, presets nivel (−100/0/+100), cache key con historial
 - **SPAR-04** ⬜ Todo — API: `POST/GET /sparring/sessions`, estados `created→active→finished`
 - **SPAR-05** ⬜ Todo — API moves: `expected_ply` + `request_id`, unicidad `(session_id, ply)`

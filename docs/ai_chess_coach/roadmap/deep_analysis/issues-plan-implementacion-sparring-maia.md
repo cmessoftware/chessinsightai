@@ -39,7 +39,7 @@ Los IDs SPAR-16…21 de este plan son los de la spec (§4.7 tutor, §4.8 antiimp
 </thead>
 <tbody>
 <tr><td>SPAR-01</td><td></td><td>OpenSpec: binario Maia, pesos, licencias, variables <code>MAIA_*</code> / GPU opcional</td><td>🔄 WIP</td><td>Reaplicado desde #201 en <code>feature/07_201_spar_01_maia_reapply</code>. #201 cerrado sin merge</td></tr>
-<tr><td>SPAR-02</td><td></td><td>Migraciones <code>SparringSession</code>, <code>SparringMove</code>, <code>ModelPrediction</code> (campos spec §4.3)</td><td>⬜ Todo</td><td>Código en #202. Reencadenar <code>down_revision</code> a <code>20261203_000001</code></td></tr>
+<tr><td>SPAR-02</td><td></td><td>Migraciones <code>SparringSession</code>, <code>SparringMove</code>, <code>ModelPrediction</code> (campos spec §4.3)</td><td>🔄 WIP</td><td>Reaplicado en <code>feature/07_200_sparring_schema_reapply</code>. <code>down_revision</code> es <code>20261203_000001</code>. #202 cerrado sin merge</td></tr>
 <tr><td>SPAR-03</td><td>SPAR-01</td><td>Adaptador Maia servidor: UCI, presets nivel (−100/0/+100), cache key con historial</td><td>⬜ Todo</td><td>Código en #205 (<code>maia_adapter.py</code>, <code>simulated_adapter.py</code>). Reaplicar sobre el SPAR-02 ya reencadenado</td></tr>
 <tr><td>SPAR-04</td><td>SPAR-02</td><td>API: <code>POST/GET /sparring/sessions</code>, estados <code>created→active→finished</code></td><td>⬜ Todo</td><td>Spec §4.3; auth owner</td></tr>
 <tr><td>SPAR-05</td><td>SPAR-04</td><td>API moves: <code>expected_ply</code> + <code>request_id</code>, unicidad <code>(session_id, ply)</code></td><td>⬜ Todo</td><td>Idempotencia spec §2.4</td></tr>
@@ -84,8 +84,8 @@ SPAR-21 amplía SPAR-13 después del núcleo MVP. Reutiliza contexto PGN/FEN, re
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>🔄 WIP</td><td>SPAR-01</td></tr>
-<tr><td>⬜ Todo</td><td>SPAR-02…19, SPAR-21</td></tr>
+<tr><td>🔄 WIP</td><td>SPAR-01, SPAR-02</td></tr>
+<tr><td>⬜ Todo</td><td>SPAR-03…19, SPAR-21</td></tr>
 </tbody>
 </table>
 

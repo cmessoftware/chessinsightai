@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-15 (UTC) · **Ítems:** 96
+**Actualizado:** 2026-12-15 (UTC) · **Ítems:** 95
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -103,7 +103,6 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 
 Tracker: [`issues-plan-implementacion-sparring-maia.md`](./deep_analysis/issues-plan-implementacion-sparring-maia.md)
 
-- [ ] **SPAR-02** ⬜ Todo — Migraciones `SparringSession`, `SparringMove`, `ModelPrediction` (campos spec §4.3)
 - [ ] **SPAR-03** ⬜ Todo — Adaptador Maia servidor: UCI, presets nivel (−100/0/+100), cache key con historial
 - [ ] **SPAR-04** ⬜ Todo — API: `POST/GET /sparring/sessions`, estados `created→active→finished`
 - [ ] **SPAR-05** ⬜ Todo — API moves: `expected_ply` + `request_id`, unicidad `(session_id, ply)`
