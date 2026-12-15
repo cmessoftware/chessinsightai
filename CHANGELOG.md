@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- SPAR-01 vuelve a partir del main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook de Windows. Los PRs #200, #201, #202, #205 y #206 se cerraron sin merge.
 - El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
 
 ### Fixed

@@ -26,8 +26,11 @@ Diseños UI: [../designs/index.md](../designs/index.md) · Roadmap Phase 2: [../
 | Documento | Resumen |
 |-----------|---------|
 | [issues-plan-implementacion-analisis-profundo.md](./issues-plan-implementacion-analisis-profundo.md) | **DEEP-01…19** — catálogo A/B/C, ramas, orden sugerido |
-| [issues-plan-implementacion-sparring-maia.md](./issues-plan-implementacion-sparring-maia.md) | **SPAR-01…15** — sparring Maia MVP + post-análisis SF |
-| [issues-sparring-maia-server-mini-plan.md](./issues-sparring-maia-server-mini-plan.md) | Tracker detallado **CI-SPAR-01** (FEAT-069). Texto recuperado de `feature/11_070_eval_chart_collapsible`. |
+| [issues-sparring-maia-server-mini-plan.md](./issues-sparring-maia-server-mini-plan.md) | **SPAR-01…15** y **SPAR-21…26** — sparring Maia servidor, humanización del tiempo del bot, SF posterior |
+| [spar-01-openspec-maia3.md](../../devops/spar-01-openspec-maia3.md) | **SPAR-01** — OpenSpec, variables `MAIA_*`, cache de pesos |
+| [spar-01-maia-local-windows.md](../../devops/spar-01-maia-local-windows.md) | Runbook Maia-3 UCI en Windows |
+| [sources/maia_mocktest.md](./sources/maia_mocktest.md) | Evidencia del smoke de SPAR-01 |
+| [issues-plan-implementacion-sparring-maia.md](./issues-plan-implementacion-sparring-maia.md) | Plan de retoma sobre `main`: reaplicar #201–#206 y seguir en SPAR-04 |
 
 ## Entregas, HITL y datos
 
