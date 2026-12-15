@@ -26,10 +26,18 @@ PGN = """
 
 
 class _FakeClient:
-    def __init__(self, games):
+    def __init__(self, games, *, missing=False):
         self._games = games
+        self.missing = missing
 
-    def iter_user_games(self, *args, **kwargs):
+    def ensure_player(self, username):
+        if self.missing:
+            from chess_statistics.chesscom_client import ChessComClientError
+
+            raise ChessComClientError(f"El usuario de Chess.com {username} no existe")
+
+    def iter_user_games(self, username, *args, **kwargs):
+        self.ensure_player(username)
         yield from self._games
 
 
@@ -61,3 +69,24 @@ def test_fetch_batch_parses_games(monkeypatch):
     assert batch.fetched_from_chesscom == 1
     assert len(batch.parsed_games) == 1
     assert batch.provenance[0]["chesscom_id"] == "999"
+
+
+def test_missing_chesscom_user_is_an_error(monkeypatch):
+    monkeypatch.setattr(
+        "modules.module07.chesscom_coach_import.ChessComClient",
+        lambda: _FakeClient([], missing=True),
+    )
+    try:
+        fetch_chesscom_batch(
+            chesscom_username="nadie",
+            since=None,
+            until=None,
+            perf_types=["rapid"],
+            batch_size=200,
+            cursor=ChessComImportCursor(),
+            player_alias=None,
+        )
+    except ValueError as exc:
+        assert str(exc) == "El usuario de Chess.com nadie no existe"
+    else:
+        raise AssertionError("expected ValueError")
