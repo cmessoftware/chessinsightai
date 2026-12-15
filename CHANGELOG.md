@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
-- SPAR-01 vuelve a partir del main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook de Windows. Los PRs #200, #201, #202, #205 y #206 se cerraron sin merge.
+- SPAR-01 vuelve a partir del main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook de Windows (#326). Los PRs #200, #201, #202, #205 y #206 se cerraron sin merge.
 - El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
 
 ### Fixed
@@ -135,6 +135,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-15 | [#326](https://github.com/cmessoftware/chessinsightai/pull/326) | En revisión | SPAR-01 se reaplica sobre el main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook. #200, #201, #202, #205 y #206 quedan cerrados sin merge. |
 | 2026-12-10 | [#323](https://github.com/cmessoftware/chessinsightai/pull/323) | En revisión | El listado de jugadas críticas dice «Sin puntaje» cuando falta el dato y conserva el cero explícito. BUG-118. |
 | 2026-12-10 | [#321](https://github.com/cmessoftware/chessinsightai/pull/321) | En revisión | Coach abre el análisis completo de la última partida. FEAT-116. |
 | 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | El roadmap de Estudios recoge FEAT-088, FEAT-104 y FEAT-107…109 como Done, y FEAT-106 como Cancelado. |
