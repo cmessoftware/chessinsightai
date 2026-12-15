@@ -103,6 +103,11 @@ def fetch_chesscom_batch(
                 }
             )
     except ChessComClientError as exc:
+        message = str(exc)
+        if "no existe" in message:
+            raise ValueError(f"El usuario de Chess.com {name} no existe") from exc
+        if "HTTP 404" in message or "Not found" in message:
+            raise ValueError(f"El usuario de Chess.com {name} no existe") from exc
         raise ValueError(f"Chess.com API: {exc}") from exc
 
     if not pgns:

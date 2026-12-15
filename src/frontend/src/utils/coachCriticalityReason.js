@@ -95,12 +95,19 @@ export function formatCriticalityReasons(reasons) {
     return reasons.map(formatCriticalityReason).join(' · ')
 }
 
+function readCriticalityScore(raw) {
+    if (raw == null) return null
+    if (typeof raw === 'string' && raw.trim() === '') return null
+    const score = Number(raw)
+    return Number.isFinite(score) ? score : null
+}
+
 export function criticalitySummary(decision) {
     const pack = decision?.review_pack?.criticality
-    const score = pack?.score ?? decision?.criticality
-    const scoreText = Number.isFinite(Number(score)) ? Number(score).toFixed(1) : ''
+    const score = readCriticalityScore(pack?.score) ?? readCriticalityScore(decision?.criticality)
+    const scoreText = score == null ? 'Sin puntaje' : `Puntaje ${score.toFixed(1)}`
     const level = formatCriticalityLevel(pack?.level)
     const reasons = formatCriticalityReasons(pack?.reasons)
-    const head = [scoreText && `Puntaje ${scoreText}`, level].filter(Boolean).join(' · ')
+    const head = [scoreText, level].filter(Boolean).join(' · ')
     return [head, reasons].filter(Boolean).join('. ')
 }
