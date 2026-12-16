@@ -15,6 +15,7 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **EST-BUG-02** — Fuente de evaluación se registra como lichess para cualquier PGN con evals completas.
 - **EST-FEAT-07** — Estado y errores accionables al calcular estadísticas.
 - **FEAT-101** — Distinguir categoría visual de fuente/corpus y registrar cambios manuales.
+- **FEAT-105** — En filtro avanzado agregar «Analisis manual».
 - **LOG-BUG-11** — Crear o editar un usuario puede guardar cambios aunque falle la asignación del grupo.
 - **LOG-BUG-12** — El filtro por fecha del registro de actividad no coincide con la fecha que muestra la tabla.
 - **LOG-FEAT-01** — Soporte para login con usuario de Google

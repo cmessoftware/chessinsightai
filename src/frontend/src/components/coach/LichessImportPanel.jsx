@@ -15,6 +15,7 @@ import { CloudDownload, Save } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 import {
     getLichessImportSettings,
+    missingImportUserMessage,
     parseApiDetail,
     runLichessImport,
     saveLichessImportSettings,
@@ -224,7 +225,9 @@ export default function LichessImportPanel({ corpusType, importCategoryIds = [] 
             }
             setInfo('Lote sin partidas importadas.')
         } catch (err) {
-            setError(parseApiDetail(err))
+            setError(
+                missingImportUserMessage('Lichess', lichessUsername, parseApiDetail(err)),
+            )
         } finally {
             setImporting(false)
         }

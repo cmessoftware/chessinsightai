@@ -31,6 +31,16 @@ export function parseApiDetail(err) {
     return err.message || 'Error de API'
 }
 
+/** 404 de Lichess o Chess.com, sin el JSON de la API. */
+export function missingImportUserMessage(platform, username, raw) {
+    const text = String(raw || '')
+    if (!/404|not found|no existe/i.test(text)) {
+        return text
+    }
+    const name = String(username || '').trim()
+    return `El usuario de ${platform} ${name} no existe`
+}
+
 /** Empty starting position saved as a personal game, ready for the analysis board. */
 export async function createBlankCoachGame() {
     const data = await ingestPgn(blankStudyPgn(), {

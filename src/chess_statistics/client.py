@@ -9,13 +9,14 @@ import time
 from collections.abc import Iterator
 from datetime import datetime, timezone
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import requests
 
 logger = logging.getLogger(__name__)
 
 LICHESS_GAMES_URL = "https://lichess.org/api/games/user/{username}"
+LICHESS_USER_URL = "https://lichess.org/api/user/{username}"
 DEFAULT_TIMEOUT_S = 60.0
 DEFAULT_MAX_RETRIES = 4
 STREAM_READ_RETRIES = 5
@@ -176,6 +177,21 @@ class LichessClient:
                 response.close()
             return
 
+    def ensure_user(self, username: str) -> None:
+        """Raise when Lichess has no account with this handle."""
+        name = (username or "").strip()
+        if not name:
+            raise ValueError("username is required")
+        url = LICHESS_USER_URL.format(username=quote(name, safe=""))
+        response = self._session.get(url, headers=self._headers(), timeout=self.timeout_s)
+        try:
+            if response.status_code == 404:
+                raise LichessClientError(f"El usuario de Lichess {name} no existe")
+            if response.status_code != 200:
+                raise LichessClientError(f"Lichess HTTP {response.status_code}")
+        finally:
+            response.close()
+
     def _headers(self) -> dict[str, str]:
         headers = {
             "Accept": "application/x-ndjson",
@@ -221,6 +237,11 @@ class LichessClient:
                 response.close()
                 self._backoff(attempt)
                 continue
+
+            if response.status_code == 404:
+                response.close()
+                handle = unquote(url.rstrip("/").rsplit("/", 1)[-1])
+                raise LichessClientError(f"El usuario de Lichess {handle} no existe")
 
             if response.status_code != 200:
                 body = ""

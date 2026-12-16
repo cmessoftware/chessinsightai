@@ -12,6 +12,7 @@ if str(SRC_DIR) not in sys.path:
 from modules.module07.lichess_coach_import import (
     LichessImportCursor,
     effective_player_alias,
+    fetch_lichess_batch,
     replace_lichess_username_in_pgn,
 )
 
@@ -42,6 +43,37 @@ def test_effective_alias_ignores_app_login():
         is None
     )
     assert effective_player_alias("cmess4401", "MyTag", reject_usernames=("admin",)) == "MyTag"
+
+
+def test_missing_lichess_user_is_an_error(monkeypatch):
+    class _Missing:
+        def ensure_user(self, username):
+            from chess_statistics.client import LichessClientError
+
+            raise LichessClientError(f"El usuario de Lichess {username} no existe")
+
+        def iter_user_games(self, *args, **kwargs):
+            raise AssertionError("no debe descargar partidas")
+
+    monkeypatch.setattr(
+        "modules.module07.lichess_coach_import.LichessClient",
+        lambda **kwargs: _Missing(),
+    )
+    try:
+        fetch_lichess_batch(
+            lichess_username="nadie",
+            since=None,
+            until=None,
+            perf_types=["rapid"],
+            batch_size=200,
+            cursor=LichessImportCursor(),
+            api_token=None,
+            player_alias=None,
+        )
+    except ValueError as exc:
+        assert str(exc) == "El usuario de Lichess nadie no existe"
+    else:
+        raise AssertionError("expected ValueError")
 
 
 def test_cursor_roundtrip():
