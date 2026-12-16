@@ -53,6 +53,7 @@ import CoachPromotionPicker from './CoachPromotionPicker.jsx'
 import { formatCoachGameDescription } from '../../utils/coachGameDisplay.js'
 import { promotionChoicesForMove } from '../../utils/coachPromotion.js'
 import { buildMainLineEvalCpSeries, mainLinePlyFromCursorPath } from '../../utils/coachEvalCpSeries.js'
+import { wasmEvalSeriesHasPoints } from '../../utils/coachWasmEvalCache.js'
 import { useLiveStockfishAnalysis } from '../../hooks/useLiveStockfishAnalysis.js'
 import { usePgnEvalCache } from '../../hooks/usePgnEvalCache.js'
 import { usePgnMoveClassification } from '../../hooks/usePgnMoveClassification.js'
@@ -100,6 +101,7 @@ import {
     parseApiDetail,
 } from '../../services/module07Service.js'
 import { useCoachStudyPersistence } from '../../hooks/useCoachStudyPersistence.js'
+import { flushCoachStudySave } from '../../utils/coachStudySaveGate.js'
 import { clearCoachStudyDraft } from '../../utils/coachStudyDraftSession.js'
 import { computeCapturedPiecesFromTree } from '../../utils/coachCapturedPieces.js'
 import {
@@ -273,14 +275,20 @@ export default function CoachStudyWorkspace({
 
     const handleSourcePgnChange = useCallback(
         async (nextPgn) => {
-            let pgnText =
-                treeRoot != null
-                    ? buildStudyPgnFromTree(treeRoot, nextPgn, {
-                          result: gameMeta?.result ?? null,
-                          plyUserByPathKey,
-                      })
-                    : nextPgn
-            pgnText = ensurePgnGameTerminator(pgnText)
+            const options = {
+                result: gameMeta?.result ?? null,
+                plyUserByPathKey,
+            }
+            const treeIsThisGame =
+                gameMeta?.id &&
+                String(gameMeta.id) === String(gameId) &&
+                gameMeta.pgn &&
+                studyPgnMatchesTree(gameMeta.pgn, treeRoot, gameMeta.pgn, options)
+            const pgnText = ensurePgnGameTerminator(
+                treeIsThisGame
+                    ? buildStudyPgnFromTree(treeRoot, nextPgn, options)
+                    : nextPgn,
+            )
             if (onGameMetaChange) {
                 onGameMetaChange({
                     ...(gameMeta || {}),
@@ -309,6 +317,11 @@ export default function CoachStudyWorkspace({
         setCreatingBlank(true)
         setBlankGameError(null)
         try {
+            const saved = await flushCoachStudySave()
+            if (!saved.ok) {
+                setBlankGameError(saved.error || 'No se pudo guardar el capítulo actual.')
+                return
+            }
             const game = await createBlankCoachGame()
             navigate(`/coach/games/${game.id}/analysis`)
         } catch (err) {
@@ -789,6 +802,7 @@ export default function CoachStudyWorkspace({
         () => buildMainLineEvalCpSeries(treeRoot, scoreByFen),
         [treeRoot, scoreByFen],
     )
+    const showEvalChart = lightClassificationOn || wasmEvalSeriesHasPoints(evalCpSeries)
     const evalChartCursorPly = useMemo(() => mainLinePlyFromCursorPath(cursorPath), [cursorPath])
 
     const pgnResultLabel = useMemo(() => {
@@ -1320,19 +1334,19 @@ export default function CoachStudyWorkspace({
                                         </IconButton>
                                     </Tooltip>
                                 </Box>
+                                {showEvalChart && (
+                                    <CoachEvalChartCollapsible
+                                        series={evalCpSeries}
+                                        cursorPly={evalChartCursorPly}
+                                        onSelectPath={goToPath}
+                                    />
+                                )}
                                 {lightClassificationOn && (
-                                    <>
-                                        <CoachEvalChartCollapsible
-                                            series={evalCpSeries}
-                                            cursorPly={evalChartCursorPly}
-                                            onSelectPath={goToPath}
-                                        />
-                                        <LiveEnginePanel
-                                            liveState={liveEngine}
-                                            targetDepth={liveDepth}
-                                            multipv={liveMultipv}
-                                        />
-                                    </>
+                                    <LiveEnginePanel
+                                        liveState={liveEngine}
+                                        targetDepth={liveDepth}
+                                        multipv={liveMultipv}
+                                    />
                                 )}
                                 {pack && criticalMode && (
                                     <>
@@ -1467,7 +1481,10 @@ export default function CoachStudyWorkspace({
                                 />
                             </Box>
                         )}
-                        <CoachPgnMoveList {...pgnMoveListProps} />
+                        <CoachPgnMoveList
+                            {...pgnMoveListProps}
+                            onHidePgnPanel={() => setFullscreenPgnVisible(false)}
+                        />
                         <CoachChessStatisticsPanel gameId={gameId} />
                     </>
                 }

@@ -612,6 +612,7 @@ export default function CoachPgnMoveList({
     sourcePgn = null,
     plyUserByPathKey = null,
     onSaveStudy = null,
+    onHidePgnPanel = null,
     onForkPositionToCatalog = null,
     forkPositionBusy = false,
     studyDirty = false,
@@ -809,6 +810,16 @@ export default function CoachPgnMoveList({
                                     </Button>
                                 </span>
                             </Tooltip>
+                        )}
+                        {onHidePgnPanel && (
+                            <Button
+                                size="small"
+                                variant="text"
+                                onClick={onHidePgnPanel}
+                                aria-label="Ocultar panel PGN"
+                            >
+                                Ocultar panel PGN
+                            </Button>
                         )}
                         {onSaveStudy && (
                             <Button

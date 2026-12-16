@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
     getStockfishBrowserEngine,
     mapLiveLinesToDisplay,
 } from '../engine/clientStockfishEngine.js'
+import { mainLineSignature } from '../utils/coachClassificationSessionCache.js'
 import { collectFensFromTree } from '../utils/coachPgnDisplay.js'
+import { loadWasmEvalCache, saveWasmEvalCache } from '../utils/coachWasmEvalCache.js'
 import { formatStandardEval, toWhiteStandardScore } from '../utils/engineEval.js'
 
 /**
@@ -21,12 +23,39 @@ export function usePgnEvalCache(
     evalRef.current = evalByFen
     scoreRef.current = scoreByFen
     const prefetchGen = useRef(0)
+    const lineSignature = useMemo(() => mainLineSignature(treeRoot), [treeRoot])
 
     useEffect(() => {
+        if (!lineSignature) return undefined
         prefetchGen.current += 1
-        setEvalByFen({})
-        setScoreByFen({})
-    }, [gameId])
+        const saved = loadWasmEvalCache({
+            gameId,
+            signature: lineSignature,
+            depth: prefetchDepth,
+        })
+        if (!saved) {
+            setEvalByFen({})
+            setScoreByFen({})
+            return undefined
+        }
+        const texts = {}
+        for (const [fen, score] of Object.entries(saved)) {
+            texts[fen] = formatStandardEval(score)
+        }
+        setEvalByFen(texts)
+        setScoreByFen(saved)
+        return undefined
+    }, [gameId, lineSignature, prefetchDepth])
+
+    useEffect(() => {
+        if (!lineSignature) return
+        saveWasmEvalCache({
+            gameId,
+            signature: lineSignature,
+            depth: prefetchDepth,
+            scoreByFen,
+        })
+    }, [gameId, lineSignature, prefetchDepth, scoreByFen])
 
     const setEvalForFen = useCallback((fen, playerScore) => {
         if (!fen || !playerScore) return
