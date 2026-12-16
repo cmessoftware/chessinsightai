@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
-- El tracker de UI queda ordenado del 135 al 1. FEAT-135 es la barra de evaluación junto al tablero. El 134 queda para el ritmo de Lichess (#329).
+- El tracker de UI queda ordenado del 1 al 135. FEAT-135 es la barra de evaluación junto al tablero. El 134 queda para el ritmo de Lichess (#329).
 - El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
 
 ### Fixed
@@ -136,7 +136,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
-| 2026-12-16 | [#329](https://github.com/cmessoftware/chessinsightai/pull/329) | En revisión | El tracker de UI queda ordenado del 135 al 1 y la importación de Lichess conserva el ritmo. BUG-134. FEAT-135. |
+| 2026-12-16 | [#329](https://github.com/cmessoftware/chessinsightai/pull/329) | En revisión | El tracker de UI queda ordenado del 1 al 135 y la importación de Lichess conserva el ritmo. BUG-134. FEAT-135. |
 | 2026-12-10 | [#323](https://github.com/cmessoftware/chessinsightai/pull/323) | En revisión | El listado de jugadas críticas dice «Sin puntaje» cuando falta el dato y conserva el cero explícito. BUG-118. |
 | 2026-12-10 | [#321](https://github.com/cmessoftware/chessinsightai/pull/321) | En revisión | Coach abre el análisis completo de la última partida. FEAT-116. |
 | 2026-12-10 | [#320](https://github.com/cmessoftware/chessinsightai/pull/320) | En revisión | El roadmap de Estudios recoge FEAT-088, FEAT-104 y FEAT-107…109 como Done, y FEAT-106 como Cancelado. |
