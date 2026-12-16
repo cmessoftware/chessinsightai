@@ -1,8 +1,8 @@
-# BUG-128 · Importación Lichess: ritmo incorrecto
+# BUG-134 · Importación Lichess: ritmo incorrecto
 
-**Estado:** ⬜ Todo  
+**Estado:** ✅ Done  
 **Tracker:** [issues-coach-move-classification-pedagogy-mini-plan.md](./issues-coach-move-classification-pedagogy-mini-plan.md)  
-**Antecedente:** PR [#274](https://github.com/cmessoftware/chessinsightai/pull/274) propuso **BUG-121** (colisión con **FEAT-121**).  
+**Antecedente:** PR [#274](https://github.com/cmessoftware/chessinsightai/pull/274) propuso **BUG-121** (colisión con **FEAT-121**). Un borrador lo llamó BUG-128, número que ya usa FEAT-128. El 129 es FEAT-129.  
 **Issues:** [#270](https://github.com/cmessoftware/chessinsightai/issues/270), [#269](https://github.com/cmessoftware/chessinsightai/issues/269) (cerrado).
 
 ## Síntomas reportados

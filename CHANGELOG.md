@@ -11,10 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- El tracker de UI queda ordenado del 135 al 1. FEAT-135 es la barra de evaluación junto al tablero. El 134 queda para el ritmo de Lichess.
 - El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
 
 ### Fixed
 
+- La importación de Lichess conserva el ritmo: la correspondencia no pasa a ultrabullet y una rápida no queda como correspondencia (BUG-134).
 - Si la jugada crítica no tiene puntaje, el listado dice «Sin puntaje». Un cero guardado sigue como «Puntaje 0.0» (BUG-118, #323).
 - El spinner del análisis profundo sigue el trabajo pedido: se cierra al terminar o fallar, también si no hay jugadas críticas o ya había resultados (BUG-117, #322).
 - Variantes del panel PGN: cada par blanca/negra va en la misma fila que la línea principal. El paréntesis abre en la primera jugada y cierra en la última. Una subvariante queda entre las dos jugadas.

@@ -59,6 +59,50 @@ def parse_time_control_base_seconds(tc: str) -> int | None:
         return None
 
 
+_SPEED_ALIASES = {
+    "ultrabullet": "ultrabullet",
+    "bullet": "bullet",
+    "lightning": "bullet",
+    "blitz": "blitz",
+    "rapid": "rapid",
+    "classical": "classical",
+    "correspondence": "daily",
+    "daily": "daily",
+}
+_LIVE_SPEEDS = frozenset({"ultrabullet", "bullet", "blitz", "rapid", "classical"})
+_DAILY_SPEEDS = frozenset({"daily"})
+
+
+def canonical_speed_class(value: str | None) -> str | None:
+    """Map a Lichess or Chess.com speed token onto ``SPEED_CLASSES``."""
+    text = (value or "").strip().lower().replace("_", "")
+    if not text or text == "unknown":
+        return None
+    return _SPEED_ALIASES.get(text)
+
+
+def _same_speed_family(left: str, right: str) -> bool:
+    if left in _DAILY_SPEEDS or right in _DAILY_SPEEDS:
+        return left in _DAILY_SPEEDS and right in _DAILY_SPEEDS
+    return left in _LIVE_SPEEDS and right in _LIVE_SPEEDS
+
+
+def choose_import_speed_class(api_speed: str | None, time_control: str | None) -> str:
+    """Keep the import speed when the clock would cross correspondence and a live rhythm.
+
+    Within live rhythms the PGN clock wins (5+0 stored as rapid stays blitz).
+    """
+    stored = canonical_speed_class(api_speed)
+    inferred = infer_speed_class_from_time_control(time_control)
+    if stored and inferred and not _same_speed_family(stored, inferred):
+        return stored
+    if inferred:
+        return inferred
+    if stored:
+        return stored
+    return "unknown"
+
+
 def infer_speed_class_from_time_control(tc: str | None) -> str | None:
     """Lichess-style speed from clock base time; ``None`` if missing or unparseable."""
     raw = (tc or "").strip()
@@ -84,10 +128,20 @@ def resolve_display_speed_class(
     speed_class: str | None,
     time_control: str | None,
 ) -> str | None:
-    """Prefer Lichess class from ``TimeControl``; fall back to stored ``speed_class``."""
+    """Prefer the PGN clock inside one family.
+
+    A correspondence import is not shown as ultrabullet, and a rapid import is
+    not shown as correspondence, when the clock and the stored speed disagree
+    across those families. Two live rhythms still follow the clock.
+    """
+    stored = canonical_speed_class(speed_class)
     inferred = infer_speed_class_from_time_control(time_control)
+    if stored and inferred and not _same_speed_family(stored, inferred):
+        return stored
     if inferred:
         return inferred
+    if stored:
+        return stored
     key = (speed_class or "").strip().lower()
     if not key or key == "unknown":
         return None

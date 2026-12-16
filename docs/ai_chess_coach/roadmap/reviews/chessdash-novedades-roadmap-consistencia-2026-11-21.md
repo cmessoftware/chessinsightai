@@ -260,7 +260,7 @@ Desde VS Code/Cursor: extensión **Markdown PDF** o `npx md-to-pdf` sobre este a
 | ID canónico en tracker | Origen | Contenido |
 |------------------------|--------|-----------|
 | **FEAT-120…122** | **#275** | Comentarios en análisis (UI + GitHub) — **⬜ Todo** hasta merge #275 |
-| **BUG-128** | Ex-**#274** «BUG-121» | Ritmos / clase de velocidad import Lichess |
+| **BUG-134** | Ex-**#274** «BUG-121» (un borrador usó BUG-128) | Ritmos / clase de velocidad import Lichess |
 | **FEAT-128** | Ex-**#274** «FEAT-122» | Historial de reportes (#271) |
 
 Ver [`roadmap-id-collisions-2026-11.md`](../designs/roadmap-id-collisions-2026-11.md).
@@ -275,6 +275,6 @@ Ver [`roadmap-id-collisions-2026-11.md`](../designs/roadmap-id-collisions-2026-1
 | SPAR duplicado en checklist | Dedupe por ID en el generador |
 | Specs FEAT-120+ / BUG-128 / FEAT-128 | Añadidas en `designs/` + índice |
 
-**Pendiente de código:** merge **#275**, **#278**; ritmos Lichess (**BUG-128**); historial reportes (**FEAT-128**).
+**Pendiente de código:** merge **#275**, **#278**; ritmos Lichess (**BUG-134**; el borrador BUG-128 chocaba con FEAT-128); historial reportes (**FEAT-128**). El 129 es FEAT-129.
 
 **Validación en producción:** no realizada en esta verificación.

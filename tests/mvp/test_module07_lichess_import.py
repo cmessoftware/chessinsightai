@@ -76,6 +76,43 @@ def test_missing_lichess_user_is_an_error(monkeypatch):
         raise AssertionError("expected ValueError")
 
 
+def test_correspondence_slice_drops_a_rapid_game(monkeypatch):
+    class _Client:
+        def ensure_user(self, username):
+            return None
+
+        def iter_user_games(self, *args, **kwargs):
+            assert kwargs["perf_type"] == "correspondence"
+            yield {
+                "id": "rapid1",
+                "speed": "rapid",
+                "pgn": PGN,
+            }
+            yield {
+                "id": "corr1",
+                "speed": "correspondence",
+                "pgn": PGN.replace("Rated Rapid", "Rated Correspondence"),
+            }
+
+    monkeypatch.setattr(
+        "modules.module07.lichess_coach_import.LichessClient",
+        lambda **kwargs: _Client(),
+    )
+    batch = fetch_lichess_batch(
+        lichess_username="AliceLichess",
+        since=None,
+        until=None,
+        perf_types=["correspondence"],
+        batch_size=20,
+        cursor=LichessImportCursor(),
+        api_token=None,
+        player_alias=None,
+    )
+    assert batch.fetched_from_lichess == 1
+    assert batch.provenance[0]["speed_class"] == "daily"
+    assert batch.provenance[0]["lichess_id"] == "corr1"
+
+
 def test_cursor_roundtrip():
     c = LichessImportCursor(perf_index=2, completed=False)
     restored = LichessImportCursor.from_json(c.to_json())

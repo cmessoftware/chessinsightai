@@ -2,13 +2,12 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 97
+**Actualizado:** 2026-12-16 (UTC) · **Ítems:** 96
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
 ## Coach UI (clasificación y catálogo)
 
-- **BUG-103** — La descripción editada desde la tabla Partidas se revierte a «Blancas vs Negras» al abrir la partida.
 - **DB-BUG-05** — Reintentar o volver a analizar una partida puede duplicar jugadas críticas y dejar resultados parciales.
 - **DB-FEAT-02** — cambiar tabla module07_decision_points por coach_decision_points
 - **DB-FEAT-03** — cambiar tabla module07_analysis_jobs por coach_analysis_jobs
@@ -16,8 +15,8 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **EST-BUG-02** — Fuente de evaluación se registra como lichess para cualquier PGN con evals completas.
 - **EST-FEAT-07** — Estado y errores accionables al calcular estadísticas.
 - **FEAT-101** — Distinguir categoría visual de fuente/corpus y registrar cambios manuales.
-- **FEAT-105** — En filtro avanzado agregar «Analisis manual».
-- **FEAT-119** — Móvil: mover piezas en el tablero eligiendo casilla inicial y casilla final (tap/clic). Hoy solo entra bien por drag&drop.
+- **FEAT-128** — Historial de reportes del usuario: listar los propios, con estado y detalle, y ampliar un reporte sin abrir un issue nuevo.
+- **FEAT-135** — En el tablero de análisis, barra lateral a la izquierda del tablero con la evaluación en cp de la posición. Se puede ocultar y empieza oculta.
 - **LOG-BUG-11** — Crear o editar un usuario puede guardar cambios aunque falle la asignación del grupo.
 - **LOG-BUG-12** — El filtro por fecha del registro de actividad no coincide con la fecha que muestra la tabla.
 - **LOG-FEAT-01** — Soporte para login con usuario de Google
