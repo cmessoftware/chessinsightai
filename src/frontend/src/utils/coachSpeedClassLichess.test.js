@@ -16,4 +16,11 @@ describe('coachSpeedClassLichess', () => {
     it('prefers clock over stored rapid label (5+0 → Blitz)', () => {
         expect(resolveDisplaySpeedClass('rapid', '300+0')).toBe('blitz')
     })
+
+    it('keeps correspondence when the clock looks like ultrabullet', () => {
+        expect(inferSpeedClassFromTimeControl('600+0')).toBe('rapid')
+        expect(inferSpeedClassFromTimeControl('600+5')).toBe('rapid')
+        expect(resolveDisplaySpeedClass('correspondence', '15+0')).toBe('daily')
+        expect(resolveDisplaySpeedClass('rapid', '1/86400')).toBe('rapid')
+    })
 })

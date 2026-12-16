@@ -8,6 +8,7 @@ from typing import Any
 
 from chess_statistics.client import LichessClient, LichessClientError
 from chess_statistics.game_id import lichess_id_from_ndjson
+from modules.game_import.metadata import canonical_speed_class
 from modules.module07.ingest import ParsedModule07Game, parse_games_from_pgn_text
 
 LICHESS_PERF_TYPES: tuple[str, ...] = (
@@ -64,7 +65,10 @@ def replace_lichess_username_in_pgn(pgn: str, lichess_username: str, alias: str)
 
 
 def _speed_from_ndjson(game: dict[str, Any]) -> str:
-    return str(game.get("speed") or game.get("perf") or "unknown").strip() or "unknown"
+    raw = game.get("speed") or game.get("perf") or ""
+    if not isinstance(raw, str):
+        raw = ""
+    return canonical_speed_class(raw) or "unknown"
 
 
 @dataclass(frozen=True)
@@ -165,6 +169,12 @@ def fetch_lichess_batch(
             if not pgn:
                 errors.append("skipped game without PGN")
                 continue
+            speed = _speed_from_ndjson(game)
+            wanted = canonical_speed_class(perf)
+            if wanted and speed != "unknown" and speed != wanted:
+                continue
+            if speed == "unknown" and wanted:
+                speed = wanted
             lichess_id = lichess_id_from_ndjson(game)
             if alias:
                 pgn = replace_lichess_username_in_pgn(pgn, name, alias)
@@ -175,7 +185,7 @@ def fetch_lichess_batch(
                     "lichess_username_original": name,
                     "player_alias": alias,
                     "perf_type": perf,
-                    "speed_class": _speed_from_ndjson(game),
+                    "speed_class": speed,
                 }
             )
     except LichessClientError as exc:

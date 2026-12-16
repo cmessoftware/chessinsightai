@@ -14,7 +14,7 @@ from modules.game_import.master_games import (
     _header_fields,
     upsert_master_game_from_coach_item,
 )
-from modules.game_import.metadata import infer_speed_class_from_time_control
+from modules.game_import.metadata import choose_import_speed_class
 from modules.module07.study_library import (
     chapter_name_from_pgn,
     group_study_chapters,
@@ -140,9 +140,7 @@ def create_games_from_ingest(
         if prov and prov.get("speed_class"):
             speed = str(prov["speed_class"])
         tc = _header_fields(item.pgn).get("time_control")
-        from_clock = infer_speed_class_from_time_control(tc)
-        if from_clock:
-            speed = from_clock
+        speed = choose_import_speed_class(speed, tc)
         keep_title = None
         if existing and isinstance(existing.import_provenance, dict):
             keep_title = str(existing.import_provenance.get("display_title") or "").strip() or None

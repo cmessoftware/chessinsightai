@@ -15,10 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- El tracker de UI queda ordenado del 1 al 135. FEAT-135 es la barra de evaluación junto al tablero. El 134 queda para el ritmo de Lichess (#329).
 - El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
 
 ### Fixed
 
+- La importación de Lichess conserva el ritmo: la correspondencia no pasa a ultrabullet y una rápida no queda como correspondencia (BUG-134, #329).
 - Al cambiar de capítulo o crear una partida nueva, el encabezado y el autoguardado no escriben las jugadas del capítulo anterior sobre la partida abierta (#328).
 - Si la jugada crítica no tiene puntaje, el listado dice «Sin puntaje». Un cero guardado sigue como «Puntaje 0.0» (BUG-118, #323).
 - El spinner del análisis profundo sigue el trabajo pedido: se cierra al terminar o fallar, también si no hay jugadas críticas o ya había resultados (BUG-117, #322).
@@ -141,6 +143,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-16 | [#329](https://github.com/cmessoftware/chessinsightai/pull/329) | En revisión | El tracker de UI queda ordenado del 1 al 135 y la importación de Lichess conserva el ritmo. BUG-134. FEAT-135. |
 | 2026-12-12 | [#325](https://github.com/cmessoftware/chessinsightai/pull/325) | En revisión | El gráfico del análisis liviano sobrevive a un refresco y, en pantalla completa, el panel PGN se oculta desde el propio panel. FEAT-132 y FEAT-133. |
 | 2026-12-11 | [#324](https://github.com/cmessoftware/chessinsightai/pull/324) | En revisión | El tablero jugable acepta origen y destino con un toque, además del arrastre. FEAT-119. El resumen de feats genéricos sigue hasta FEAT-131. |
 | 2026-12-10 | [#323](https://github.com/cmessoftware/chessinsightai/pull/323) | En revisión | El listado de jugadas críticas dice «Sin puntaje» cuando falta el dato y conserva el cero explícito. BUG-118. |
