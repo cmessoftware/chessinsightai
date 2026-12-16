@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Al cambiar de capítulo o crear una partida nueva, el encabezado y el autoguardado no escriben las jugadas del capítulo anterior sobre la partida abierta (#328).
 - Si la jugada crítica no tiene puntaje, el listado dice «Sin puntaje». Un cero guardado sigue como «Puntaje 0.0» (BUG-118, #323).
 - El spinner del análisis profundo sigue el trabajo pedido: se cierra al terminar o fallar, también si no hay jugadas críticas o ya había resultados (BUG-117, #322).
 - Variantes del panel PGN: cada par blanca/negra va en la misma fila que la línea principal. El paréntesis abre en la primera jugada y cierra en la última. Una subvariante queda entre las dos jugadas.

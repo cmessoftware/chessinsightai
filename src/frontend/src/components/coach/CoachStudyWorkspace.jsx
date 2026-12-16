@@ -101,6 +101,7 @@ import {
     parseApiDetail,
 } from '../../services/module07Service.js'
 import { useCoachStudyPersistence } from '../../hooks/useCoachStudyPersistence.js'
+import { flushCoachStudySave } from '../../utils/coachStudySaveGate.js'
 import { clearCoachStudyDraft } from '../../utils/coachStudyDraftSession.js'
 import { computeCapturedPiecesFromTree } from '../../utils/coachCapturedPieces.js'
 import {
@@ -274,14 +275,20 @@ export default function CoachStudyWorkspace({
 
     const handleSourcePgnChange = useCallback(
         async (nextPgn) => {
-            let pgnText =
-                treeRoot != null
-                    ? buildStudyPgnFromTree(treeRoot, nextPgn, {
-                          result: gameMeta?.result ?? null,
-                          plyUserByPathKey,
-                      })
-                    : nextPgn
-            pgnText = ensurePgnGameTerminator(pgnText)
+            const options = {
+                result: gameMeta?.result ?? null,
+                plyUserByPathKey,
+            }
+            const treeIsThisGame =
+                gameMeta?.id &&
+                String(gameMeta.id) === String(gameId) &&
+                gameMeta.pgn &&
+                studyPgnMatchesTree(gameMeta.pgn, treeRoot, gameMeta.pgn, options)
+            const pgnText = ensurePgnGameTerminator(
+                treeIsThisGame
+                    ? buildStudyPgnFromTree(treeRoot, nextPgn, options)
+                    : nextPgn,
+            )
             if (onGameMetaChange) {
                 onGameMetaChange({
                     ...(gameMeta || {}),
@@ -310,6 +317,11 @@ export default function CoachStudyWorkspace({
         setCreatingBlank(true)
         setBlankGameError(null)
         try {
+            const saved = await flushCoachStudySave()
+            if (!saved.ok) {
+                setBlankGameError(saved.error || 'No se pudo guardar el capítulo actual.')
+                return
+            }
             const game = await createBlankCoachGame()
             navigate(`/coach/games/${game.id}/analysis`)
         } catch (err) {

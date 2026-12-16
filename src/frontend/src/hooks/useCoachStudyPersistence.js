@@ -69,6 +69,10 @@ export function useCoachStudyPersistence({
             }
             return savePending()
         })
+        if (gameMeta?.id && String(gameMeta.id) !== String(gameId)) {
+            pendingRef.current = null
+            return unregister
+        }
         if (!gameId || !effectiveSourcePgn || !treeRoot?.children?.length) {
             pendingRef.current = null
             return unregister
