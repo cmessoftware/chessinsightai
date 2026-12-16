@@ -97,6 +97,15 @@ export default function CoachGameAnalysisPage({ fixedGameId = null, lastGame = f
     const [criterionOpen, setCriterionOpen] = useState(false)
     const [importBanner] = useState(() => location.state?.message || null)
     const [povUsername, setPovUsername] = useState('')
+    const seenGameId = useRef(gameId)
+    if (seenGameId.current !== gameId) {
+        seenGameId.current = gameId
+        setGameMeta(null)
+        setTreeRoot(createEmptyRoot())
+        setCursorPath([])
+        setStudy(null)
+        setPovUsername('')
+    }
 
     const loadDecisions = useCallback(async () => {
         const rows = await listDecisions(gameId)
