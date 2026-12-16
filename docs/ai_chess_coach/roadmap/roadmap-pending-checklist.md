@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-10 (UTC) · **Ítems:** 97
+**Actualizado:** 2026-12-12 (UTC) · **Ítems:** 94
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -21,7 +21,6 @@ Tracker: [`issues-coach-move-classification-pedagogy-mini-plan.md`](./designs/is
 
 ### Prioridad P1
 
-- [ ] **BUG-103** — La descripción editada desde la tabla Partidas se revierte a «Blancas vs Negras» al abrir la partida. _(deps: FEAT-048 / FEAT-055)_ — _Reportado por Sergio el 2026-11-08; pendiente de reproducción técnica. Pasos: 1) editar la descripción inline en Partidas, por ejemplo «Anderssen vs NN»; 2) guardar y comprobar que la tabla muestra Anderssen como blancas y NN como negras; 3) ingresar a la partida y esperar unos segundos. Obtenido: inicialmente se muestra el valor modificado, pero luego reaparece «Blancas vs Negras». Control: al modificar los nombres desde el formulario de edición de encabezados PGN, el cambio se aplica correctamente. Esperado: conservar los nombres editados en tabla y detalle, también tras terminar la carga, refrescar y reabrir. Causa no confirmada. Copiado desde el PR #236, que no se mergea._
 - [ ] **DB-BUG-05** — Reintentar o volver a analizar una partida puede duplicar jugadas críticas y dejar resultados parciales. _(deps: FEAT-112 / FEAT-115 / BUG-117)_ — _Cada solicitud crea un trabajo. El worker confirma las filas individualmente y el listado lee todas las filas de la partida. Aceptación: un doble envío o reintento de la misma solicitud no genera trabajo duplicado. Un reanálisis intencional publica de forma atómica un conjunto de hasta cinco jugadas, con puntaje y motivos. Si falla, conserva el último conjunto completo. Probar doble envío, reanálisis y fallo a mitad. [Código revisado](https://github.com/cmessoftware/chessinsightai/blob/488a72f6ea246d3110c1c8672b33488860763a82/src/modules/module07/repository.py#L169-L248)._
 - [ ] **EST-BUG-02** — Fuente de evaluación se registra como lichess para cualquier PGN con evals completas. _(deps: EST-FEAT-03)_ — _Código. `coach_game_statistics_compute.py`: SOURCE_EXPORT = lichess. Distinguir proveedor de importación, evaluación embebida y motor/version/profundidad cuando estén informados. Origen desconocido permanece desconocido; no inventar procedencia._
 - [ ] **EST-FEAT-07** — Estado y errores accionables al calcular estadísticas. _(deps: EST-BUG-01)_ — _Mostrar cálculo en curso, fallo y reintento; separar error de cálculo de ausencia de estadísticas. Si el tiempo de procesamiento requiere job, diseñarlo antes de asumir un timeout mayor. No presentar ceros como cálculo exitoso._
@@ -61,7 +60,6 @@ Tracker: [`issues-coach-move-classification-pedagogy-mini-plan.md`](./designs/is
 - [ ] **DB-FEAT-02** — cambiar tabla module07_decision_points por coach_decision_points — _Actualizar referencias en código Python_
 - [ ] **DB-FEAT-03** — cambiar tabla module07_analysis_jobs por coach_analysis_jobs — _Actualizar referencias en código Python_
 - [ ] **DB-FEAT-04** — cambiar tabla module07_ply_annotations por coach_ply_annotations — _Actualizar referencias en código Python_
-- [ ] **FEAT-105** — En filtro avanzado agregar «Analisis manual».
 - [ ] **LOG-FEAT-01** — Soporte para login con usuario de Google
 - [ ] **LOG-FEAT-02** — Soporte para login con usuario de Chess.com
 - [ ] **LOG-FEAT-03** — Soporte para login con usuario de Lichess
