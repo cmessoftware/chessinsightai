@@ -53,6 +53,7 @@ import CoachPromotionPicker from './CoachPromotionPicker.jsx'
 import { formatCoachGameDescription } from '../../utils/coachGameDisplay.js'
 import { promotionChoicesForMove } from '../../utils/coachPromotion.js'
 import { buildMainLineEvalCpSeries, mainLinePlyFromCursorPath } from '../../utils/coachEvalCpSeries.js'
+import { wasmEvalSeriesHasPoints } from '../../utils/coachWasmEvalCache.js'
 import { useLiveStockfishAnalysis } from '../../hooks/useLiveStockfishAnalysis.js'
 import { usePgnEvalCache } from '../../hooks/usePgnEvalCache.js'
 import { usePgnMoveClassification } from '../../hooks/usePgnMoveClassification.js'
@@ -801,6 +802,7 @@ export default function CoachStudyWorkspace({
         () => buildMainLineEvalCpSeries(treeRoot, scoreByFen),
         [treeRoot, scoreByFen],
     )
+    const showEvalChart = lightClassificationOn || wasmEvalSeriesHasPoints(evalCpSeries)
     const evalChartCursorPly = useMemo(() => mainLinePlyFromCursorPath(cursorPath), [cursorPath])
 
     const pgnResultLabel = useMemo(() => {
@@ -1332,19 +1334,19 @@ export default function CoachStudyWorkspace({
                                         </IconButton>
                                     </Tooltip>
                                 </Box>
+                                {showEvalChart && (
+                                    <CoachEvalChartCollapsible
+                                        series={evalCpSeries}
+                                        cursorPly={evalChartCursorPly}
+                                        onSelectPath={goToPath}
+                                    />
+                                )}
                                 {lightClassificationOn && (
-                                    <>
-                                        <CoachEvalChartCollapsible
-                                            series={evalCpSeries}
-                                            cursorPly={evalChartCursorPly}
-                                            onSelectPath={goToPath}
-                                        />
-                                        <LiveEnginePanel
-                                            liveState={liveEngine}
-                                            targetDepth={liveDepth}
-                                            multipv={liveMultipv}
-                                        />
-                                    </>
+                                    <LiveEnginePanel
+                                        liveState={liveEngine}
+                                        targetDepth={liveDepth}
+                                        multipv={liveMultipv}
+                                    />
                                 )}
                                 {pack && criticalMode && (
                                     <>
@@ -1479,7 +1481,10 @@ export default function CoachStudyWorkspace({
                                 />
                             </Box>
                         )}
-                        <CoachPgnMoveList {...pgnMoveListProps} />
+                        <CoachPgnMoveList
+                            {...pgnMoveListProps}
+                            onHidePgnPanel={() => setFullscreenPgnVisible(false)}
+                        />
                         <CoachChessStatisticsPanel gameId={gameId} />
                     </>
                 }
