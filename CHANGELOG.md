@@ -11,10 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- En el análisis, una barra a la izquierda del tablero muestra la evaluación en centipeones. Empieza oculta (FEAT-135, #331).
 - En un tablero jugable se puede mover tocando o haciendo clic en el origen y en un destino legal. La jugada es la misma que al arrastrar, coronación incluida (FEAT-119, #324).
 
 ### Documentation
 
+- La tabla de UI sigue hasta FEAT-135. Se quitaron las filas repetidas que la cerraban en FEAT-131 (#331).
 - El tracker de UI queda ordenado del 1 al 135. FEAT-135 es la barra de evaluación junto al tablero. El 134 queda para el ritmo de Lichess (#329).
 - El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
 
@@ -143,6 +145,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-17 | [#331](https://github.com/cmessoftware/chessinsightai/pull/331) | En revisión | La barra de evaluación queda a la izquierda del tablero de análisis y la tabla de UI sigue hasta FEAT-135. |
 | 2026-12-16 | [#329](https://github.com/cmessoftware/chessinsightai/pull/329) | En revisión | El tracker de UI queda ordenado del 1 al 135 y la importación de Lichess conserva el ritmo. BUG-134. FEAT-135. |
 | 2026-12-12 | [#325](https://github.com/cmessoftware/chessinsightai/pull/325) | En revisión | El gráfico del análisis liviano sobrevive a un refresco y, en pantalla completa, el panel PGN se oculta desde el propio panel. FEAT-132 y FEAT-133. |
 | 2026-12-11 | [#324](https://github.com/cmessoftware/chessinsightai/pull/324) | En revisión | El tablero jugable acepta origen y destino con un toque, además del arrastre. FEAT-119. El resumen de feats genéricos sigue hasta FEAT-131. |
