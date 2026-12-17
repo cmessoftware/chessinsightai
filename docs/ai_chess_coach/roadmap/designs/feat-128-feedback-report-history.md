@@ -1,13 +1,13 @@
 # FEAT-128 · Historial de reportes del usuario
 
-**Estado:** ⬜ Todo  
+**Estado:** ✅ Done  
 **Tracker:** [issues-coach-move-classification-pedagogy-mini-plan.md](./issues-coach-move-classification-pedagogy-mini-plan.md)  
 **Issue:** [#271](https://github.com/cmessoftware/chessinsightai/issues/271)  
 **Antecedente:** PR [#274](https://github.com/cmessoftware/chessinsightai/pull/274) usó **FEAT-122** (colisión con imágenes en GitHub, **FEAT-122** en #275).
 
 ## Objetivo
 
-Listar reportes del usuario, estado y detalle; ampliar un reporte existente sin duplicar issues. **Nota (2026-11):** el historial global y hilos ya cubren gran parte en **FEAT-123**; FEAT-128 queda para mejoras de filtro «solo míos» o metadatos extra si hace falta.
+Listar reportes del usuario, estado y detalle; ampliar un reporte existente sin duplicar issues. El historial y el hilo están en **FEAT-123**. FEAT-128 agrega el filtro «Solo míos»: `GET /api/feedback/issues?mine=true` deja los reportes cuyo `**Usuario:**` coincide con la sesión, sin distinguir mayúsculas. El detalle y el comentario siguen en el mismo hilo.
 
 ## Relación con otros ítems
 
