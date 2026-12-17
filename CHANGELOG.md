@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- En Historial de reportes, «Solo míos» deja los reportes del usuario de la sesión. El listado del equipo sigue disponible (FEAT-128, #330).
 - En un tablero jugable se puede mover tocando o haciendo clic en el origen y en un destino legal. La jugada es la misma que al arrastrar, coronación incluida (FEAT-119, #324).
 
 ### Documentation
@@ -143,6 +144,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-17 | [#330](https://github.com/cmessoftware/chessinsightai/pull/330) | En revisión | En el historial de Comentarios, «Solo míos» deja los reportes del usuario de la sesión. FEAT-128. |
 | 2026-12-16 | [#329](https://github.com/cmessoftware/chessinsightai/pull/329) | En revisión | El tracker de UI queda ordenado del 1 al 135 y la importación de Lichess conserva el ritmo. BUG-134. FEAT-135. |
 | 2026-12-12 | [#325](https://github.com/cmessoftware/chessinsightai/pull/325) | En revisión | El gráfico del análisis liviano sobrevive a un refresco y, en pantalla completa, el panel PGN se oculta desde el propio panel. FEAT-132 y FEAT-133. |
 | 2026-12-11 | [#324](https://github.com/cmessoftware/chessinsightai/pull/324) | En revisión | El tablero jugable acepta origen y destino con un toque, además del arrastre. FEAT-119. El resumen de feats genéricos sigue hasta FEAT-131. |
