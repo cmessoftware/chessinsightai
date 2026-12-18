@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-17 (UTC) · **Ítems:** 94
+**Actualizado:** 2026-12-17 (UTC) · **Ítems:** 96
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -15,6 +15,8 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **EST-BUG-02** — Fuente de evaluación se registra como lichess para cualquier PGN con evals completas.
 - **EST-FEAT-07** — Estado y errores accionables al calcular estadísticas.
 - **FEAT-101** — Distinguir categoría visual de fuente/corpus y registrar cambios manuales.
+- **FEAT-119** — Móvil: mover piezas en el tablero eligiendo casilla inicial y casilla final (tap/clic). Hoy solo entra bien por drag&drop.
+- **FEAT-135** — En el tablero de análisis, barra lateral a la izquierda del tablero con la evaluación en cp de la posición. Se puede ocultar y empieza oculta.
 - **LOG-BUG-11** — Crear o editar un usuario puede guardar cambios aunque falle la asignación del grupo.
 - **LOG-BUG-12** — El filtro por fecha del registro de actividad no coincide con la fecha que muestra la tabla.
 - **LOG-FEAT-01** — Soporte para login con usuario de Google

@@ -261,12 +261,23 @@ async def submit_feedback_json(body: FeedbackBody, request: Request):
 
 
 @router.get("/issues")
-def list_feedback_history(request: Request, page: int = 1, per_page: int = 30):
-    """FEAT-123: historial de reportes ChessDash (todos los usuarios autenticados)."""
-    _require_user(request)
+def list_feedback_history(
+    request: Request,
+    page: int = 1,
+    per_page: int = 30,
+    mine: bool = False,
+):
+    """FEAT-123: historial del equipo. FEAT-128: ``mine`` deja solo los del usuario."""
+    username, _ = _require_user(request)
     token, repo = _require_github()
     try:
-        return list_feedback_issues(repo=repo, token=token, page=page, per_page=per_page)
+        return list_feedback_issues(
+            repo=repo,
+            token=token,
+            page=page,
+            per_page=per_page,
+            reporter=username if mine else None,
+        )
     except FeedbackError as exc:
         raise _feedback_error_to_http(exc) from exc
 

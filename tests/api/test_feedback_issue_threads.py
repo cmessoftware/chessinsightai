@@ -48,6 +48,37 @@ def test_list_feedback_issues_includes_all_chessdash_reports():
     assert {item["number"] for item in result["items"]} == {1, 3}
     assert result["items"][0]["reporter"] == "ana"
 
+    mine = list_feedback_issues(repo="o/r", token="t", reporter="ANA", fetcher=fetcher)
+    assert [item["number"] for item in mine["items"]] == [1]
+
+
+def test_list_feedback_issues_mine_scans_later_pages():
+    pages = {
+        1: [
+            {"number": 1, "title": "[Bug] A", "state": "open", "body": "**Usuario:** luis\n", "created_at": "t", "updated_at": "t"},
+            {"number": 2, "title": "[Bug] B", "state": "open", "body": "**Usuario:** luis\n", "created_at": "t", "updated_at": "t"},
+        ],
+        2: [
+            {"number": 4, "title": "[Bug] C", "state": "open", "body": "**Usuario:** ana\n", "created_at": "t", "updated_at": "t"},
+        ],
+    }
+    seen = []
+
+    def fetcher(repo, token, page, per_page):
+        seen.append(page)
+        return pages.get(page, [])
+
+    result = list_feedback_issues(
+        repo="o/r",
+        token="t",
+        per_page=2,
+        reporter="ana",
+        fetcher=fetcher,
+    )
+    assert seen == [1, 2]
+    assert [item["number"] for item in result["items"]] == [4]
+    assert result["has_more"] is False
+
 
 def test_build_comment_body_includes_username():
     body = build_comment_body(username="ana", text="Gracias.")
