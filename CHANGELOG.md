@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- El resumen del backlog queda en un solo bloque y coincide con las filas hasta FEAT-135. FEAT-119 y FEAT-135 salen del checklist pendiente (#332).
 - La tabla de UI sigue hasta FEAT-135. Se quitaron las filas repetidas que la cerraban en FEAT-131 (#331).
 - El tracker de UI queda ordenado del 1 al 135. FEAT-135 es la barra de evaluación junto al tablero. El 134 queda para el ritmo de Lichess (#329).
 - El roadmap de la rama de Estudios recoge el cierre de las ramas anteriores: FEAT-088, FEAT-104 y FEAT-107…109 en Done, y FEAT-106 en Cancelado (#320).
@@ -145,6 +146,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-18 | [#332](https://github.com/cmessoftware/chessinsightai/pull/332) | En revisión | El resumen del backlog queda alineado con las filas hasta FEAT-135. |
 | 2026-12-17 | [#330](https://github.com/cmessoftware/chessinsightai/pull/330) | En revisión | En el historial de Comentarios, «Solo míos» deja los reportes del usuario de la sesión. FEAT-128. |
 | 2026-12-16 | [#329](https://github.com/cmessoftware/chessinsightai/pull/329) | En revisión | El tracker de UI queda ordenado del 1 al 135 y la importación de Lichess conserva el ritmo. BUG-134. FEAT-135. |
 | 2026-12-12 | [#325](https://github.com/cmessoftware/chessinsightai/pull/325) | En revisión | El gráfico del análisis liviano sobrevive a un refresco y, en pantalla completa, el panel PGN se oculta desde el propio panel. FEAT-132 y FEAT-133. |
