@@ -28,6 +28,7 @@ import {
     LastPage,
     NavigateBefore,
     NavigateNext,
+    BarChart,
     PowerSettingsNew,
     QueryStats,
 } from '@mui/icons-material'
@@ -45,6 +46,8 @@ import EngineMultipvPanel from './EngineMultipvPanel.jsx'
 import AdvancedMoveAnalysisPanel from './AdvancedMoveAnalysisPanel.jsx'
 import LiveEnginePanel from './LiveEnginePanel.jsx'
 import CoachEvalChartCollapsible from './CoachEvalChartCollapsible.jsx'
+import CoachEvalBar from './CoachEvalBar.jsx'
+import { EVAL_BAR_SLOT_PX } from '../../utils/coachEvalBar.js'
 import CoachPlyAnnotationPanel from './CoachPlyAnnotationPanel.jsx'
 import CoachManualAnalysisCheckbox from './CoachManualAnalysisCheckbox.jsx'
 import CoachExternalReferences from './CoachExternalReferences.jsx'
@@ -167,6 +170,7 @@ export default function CoachStudyWorkspace({
         : boardOrientationOverride ?? boardOrientation ?? playerColor
     const [tab, setTab] = useState(0)
     const [lightClassificationOn, setLightClassificationOn] = useState(false)
+    const [evalBarVisible, setEvalBarVisible] = useState(false)
     const boardColumnRef = useRef(null)
     const boardKeyboardRef = useRef(null)
     const [boardWidth, setBoardWidth] = useState(420)
@@ -430,7 +434,8 @@ export default function CoachStudyWorkspace({
             const vhCap =
                 typeof window !== 'undefined' ? Math.floor(window.innerHeight * 0.52) : 480
             const widthCap = 480
-            const w = Math.min(widthCap, columnW - 16, vhCap)
+            const barSlot = evalBarVisible && !pgmPlayShell ? EVAL_BAR_SLOT_PX : 0
+            const w = Math.min(widthCap, columnW - 16 - barSlot, vhCap)
             setBoardWidth(Math.max(280, w))
         }
         measure()
@@ -441,7 +446,7 @@ export default function CoachStudyWorkspace({
             observer.disconnect()
             window.removeEventListener('resize', measure)
         }
-    }, [])
+    }, [evalBarVisible, pgmPlayShell])
 
     const exitCritical = useCallback(() => {
         reviewCritical?.onExit?.()
@@ -787,7 +792,10 @@ export default function CoachStudyWorkspace({
     const liveMultipv = 2
 
     const liveEngine = useLiveStockfishAnalysis(boardFen, {
-        enabled: tab === 0 && Boolean(boardFen) && lightClassificationOn,
+        enabled:
+            tab === 0 &&
+            Boolean(boardFen) &&
+            (lightClassificationOn || (evalBarVisible && !pgmPlayShell)),
         depth: liveDepth,
         multipv: liveMultipv,
     })
@@ -942,40 +950,64 @@ export default function CoachStudyWorkspace({
         />
     )
 
-    const renderBoardAtWidth = (width) => (
-        <CoachCapturedPiecesStack
-            orientation={orientation}
-            capturedByWhite={capturedPieces.capturedByWhite}
-            capturedByBlack={capturedPieces.capturedByBlack}
-            boardWidth={width}
-        >
-            <Box sx={{ position: 'relative', width, maxWidth: '100%' }}>
-                <ChessinsightBoard
-                    fen={boardFen}
-                    orientation={orientation}
-                    lastMove={lastMove}
-                    viewOnly={boardViewOnly}
-                    onMove={handleBoardMove}
-                    boardWidth={width}
-                    boardId="chessinsight-board-fullscreen"
-                    enableSquareCircles={!criticalMode}
-                    squareCircles={squareCircles}
-                    onSquareCirclesChange={handleSquareCirclesChange}
-                />
-                {renderMoveGlyph(width)}
-                {pendingPromotion && !criticalMode && (
-                    <CoachPromotionPicker
-                        pending={pendingPromotion}
-                        boardWidth={width}
+    const showEvalBar = evalBarVisible && !pgmPlayShell
+    const currentEvalScore = boardFen ? scoreByFen?.[boardFen] ?? null : null
+
+    const renderEvalBarBesideBoard = (width, boardNode) => {
+        if (!showEvalBar) return boardNode
+        const boardW = Math.max(200, width - EVAL_BAR_SLOT_PX)
+        return (
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                <Box sx={{ pt: '22px', pb: '22px', mr: 0.75 }}>
+                    <CoachEvalBar
+                        score={currentEvalScore}
                         orientation={orientation}
-                        moverColor={boardFen.split(/\s+/)[1] === 'b' ? 'black' : 'white'}
-                        onSelect={handlePromotionSelect}
-                        onCancel={cancelPendingPromotion}
+                        height={boardW}
                     />
-                )}
+                </Box>
+                {typeof boardNode === 'function' ? boardNode(boardW) : boardNode}
             </Box>
-        </CoachCapturedPiecesStack>
-    )
+        )
+    }
+
+    const renderBoardAtWidth = (width) => {
+        const boardW = showEvalBar ? Math.max(200, width - EVAL_BAR_SLOT_PX) : width
+        return renderEvalBarBesideBoard(
+            width,
+            <CoachCapturedPiecesStack
+                orientation={orientation}
+                capturedByWhite={capturedPieces.capturedByWhite}
+                capturedByBlack={capturedPieces.capturedByBlack}
+                boardWidth={boardW}
+            >
+                <Box sx={{ position: 'relative', width: boardW, maxWidth: '100%' }}>
+                    <ChessinsightBoard
+                        fen={boardFen}
+                        orientation={orientation}
+                        lastMove={lastMove}
+                        viewOnly={boardViewOnly}
+                        onMove={handleBoardMove}
+                        boardWidth={boardW}
+                        boardId="chessinsight-board-fullscreen"
+                        enableSquareCircles={!criticalMode}
+                        squareCircles={squareCircles}
+                        onSquareCirclesChange={handleSquareCirclesChange}
+                    />
+                    {renderMoveGlyph(boardW)}
+                    {pendingPromotion && !criticalMode && (
+                        <CoachPromotionPicker
+                            pending={pendingPromotion}
+                            boardWidth={boardW}
+                            orientation={orientation}
+                            moverColor={boardFen.split(/\s+/)[1] === 'b' ? 'black' : 'white'}
+                            onSelect={handlePromotionSelect}
+                            onCancel={cancelPendingPromotion}
+                        />
+                    )}
+                </Box>
+            </CoachCapturedPiecesStack>,
+        )
+    }
 
     return (
         <Box>
@@ -1066,6 +1098,16 @@ export default function CoachStudyWorkspace({
                                 },
                             }}
                         >
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {showEvalBar && (
+                            <Box sx={{ pt: '22px', pb: '22px', mr: 0.75 }}>
+                                <CoachEvalBar
+                                    score={currentEvalScore}
+                                    orientation={orientation}
+                                    height={boardWidth}
+                                />
+                            </Box>
+                        )}
                         <CoachCapturedPiecesStack
                             orientation={orientation}
                             capturedByWhite={capturedPieces.capturedByWhite}
@@ -1106,9 +1148,10 @@ export default function CoachStudyWorkspace({
                                 )}
                             </Box>
                         </CoachCapturedPiecesStack>
+                        </Box>
                         <Box
                             sx={{
-                                width: boardWidth,
+                                width: showEvalBar ? boardWidth + EVAL_BAR_SLOT_PX : boardWidth,
                                 maxWidth: '100%',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -1143,6 +1186,29 @@ export default function CoachStudyWorkspace({
                                             )}
                                         </IconButton>
                                     </span>
+                                </Tooltip>
+                            )}
+                            {!pgmPlayShell && (
+                                <Tooltip
+                                    title={
+                                        evalBarVisible
+                                            ? 'Ocultar barra de evaluación'
+                                            : 'Mostrar barra de evaluación'
+                                    }
+                                >
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => setEvalBarVisible((v) => !v)}
+                                        aria-label={
+                                            evalBarVisible
+                                                ? 'Ocultar barra de evaluación'
+                                                : 'Mostrar barra de evaluación'
+                                        }
+                                        aria-pressed={evalBarVisible}
+                                        color={evalBarVisible ? 'primary' : 'default'}
+                                    >
+                                        <BarChart fontSize="small" />
+                                    </IconButton>
                                 </Tooltip>
                             )}
                             {!criticalMode && !pgmPlayShell && (
@@ -1489,7 +1555,14 @@ export default function CoachStudyWorkspace({
                     </>
                 }
                 gameTitle={gameMeta ? formatCoachGameDescription(gameMeta) : ''}
-                headerExtra={renderManualAnalysisCheckbox()}
+                headerExtra={
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        {renderManualAnalysisCheckbox()}
+                        <Button size="small" onClick={() => setEvalBarVisible((v) => !v)}>
+                            {evalBarVisible ? 'Ocultar barra' : 'Mostrar barra'}
+                        </Button>
+                    </Box>
+                }
                 chapterBar={fullscreenChapterBar}
                 chapterList={fullscreenChapterList}
                 annotationPanel={
