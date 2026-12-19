@@ -1,7 +1,7 @@
 # Issues · Clasificación de jugadas e importancia pedagógica
 
 **Estado:** Seguimiento activo (UI MVP liviano)
-**Actualizado:** 2026-12-18
+**Actualizado:** 2026-12-19
 
 > **Canónico.** No hay copia en `deep_analysis/`.
 
@@ -190,6 +190,7 @@ Ramas: `feature/11_11x_*` — un ítem por rama ([roadmap-branches.mdc](../../..
 <tr><td>FEAT-138</td><td>P1</td><td>FEAT-110</td><td>Permitir reordenar capítulos del estudio con drag and drop.</td><td>🔄 WIP</td><td>En la lista del estudio, el asa de cada capítulo lo mueve a otra posición. El orden queda guardado y lo siguen los botones de capítulo anterior y siguiente. <code>feature/11_138_study_chapter_reorder</code>.</td></tr>
 <tr><td>FEAT-139</td><td>P1</td><td>FEAT-110 / FEAT-138</td><td>En la vista de una partida de un estudio, Nueva partida crea por defecto un capítulo de ese mismo estudio.</td><td>🔄 WIP</td><td>Si la partida abierta pertenece a un estudio, «Nueva partida» guarda un capítulo vacío con el mismo StudyName y abre ese capítulo. Fuera de un estudio, el botón sigue creando una partida suelta. <code>feature/11_139_study_new_chapter</code>.</td></tr>
 <tr><td>FEAT-140</td><td>P1</td><td>FEAT-061 / FEAT-091</td><td>Poner los símbolos dentro del PGN con los mismos colores definidos para indicarlos en el tablero.</td><td>✅ Done</td><td>El símbolo junto a la jugada (`!`, `?`, `!!`, `??`, `!?`, `?!`, `+-`, `-+`, `==`) usa el mismo color que el glifo del tablero. <code>feature/11_140_pgn_nag_colors</code>.</td></tr>
+<tr><td>FEAT-141</td><td>P1</td><td>FEAT-110</td><td>Paginar la lista de capítulos del estudio, 5 por página.</td><td>✅ Done</td><td>La lista muestra 5 capítulos por página. Con más de 5 aparecen los controles de página y el capítulo abierto queda en la suya. <code>feature/11_141_study_chapter_pages</code>. <a href="./feat-141-study-chapter-pages.md">diseño</a>.</td></tr>
 </tbody>
 </table>
 
@@ -439,7 +440,7 @@ El cierre pedagógico exige casos tranquilos y críticos, ambos colores, causas 
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>✅ Done</td><td>FEAT-01…06, FEAT-08…11, FEAT-014, FEAT-017…033, FEAT-035…036, FEAT-039…043, FEAT-045…048, FEAT-050…059, FEAT-061…066, FEAT-068, FEAT-070…073, FEAT-075…076, FEAT-078…080, FEAT-082…083, FEAT-085…089, FEAT-091…097, FEAT-100, FEAT-103…105, FEAT-107…113, FEAT-115…116, FEAT-119…124, FEAT-127…133, FEAT-135…137, FEAT-140, BUG-02, BUG-04, BUG-07, BUG-10, BUG-013, BUG-015, BUG-016, BUG-037, BUG-044, BUG-049, BUG-060, BUG-067, BUG-074, BUG-077, BUG-081, BUG-084, BUG-090, BUG-098, BUG-099, BUG-103, BUG-114, BUG-117, BUG-118, BUG-125, BUG-131, BUG-134, BUG-136, LOG-FEAT-04…06, LOG-FEAT-09…10, LOG-FEAT-13, RPT-FEAT-01…05, MENT-BUG-01…07, MENT-FEAT-01…02, DB-FEAT-01, FEAT-093, EST-FEAT-01…06, EST-BUG-01, PGM-FEAT-00…09</td></tr>
+<tr><td>✅ Done</td><td>FEAT-01…06, FEAT-08…11, FEAT-014, FEAT-017…033, FEAT-035…036, FEAT-039…043, FEAT-045…048, FEAT-050…059, FEAT-061…066, FEAT-068, FEAT-070…073, FEAT-075…076, FEAT-078…080, FEAT-082…083, FEAT-085…089, FEAT-091…097, FEAT-100, FEAT-103…105, FEAT-107…113, FEAT-115…116, FEAT-119…124, FEAT-127…133, FEAT-135…137, FEAT-140, FEAT-141, BUG-02, BUG-04, BUG-07, BUG-10, BUG-013, BUG-015, BUG-016, BUG-037, BUG-044, BUG-049, BUG-060, BUG-067, BUG-074, BUG-077, BUG-081, BUG-084, BUG-090, BUG-098, BUG-099, BUG-103, BUG-114, BUG-117, BUG-118, BUG-125, BUG-131, BUG-134, BUG-136, LOG-FEAT-04…06, LOG-FEAT-09…10, LOG-FEAT-13, RPT-FEAT-01…05, MENT-BUG-01…07, MENT-FEAT-01…02, DB-FEAT-01, FEAT-093, EST-FEAT-01…06, EST-BUG-01, PGM-FEAT-00…09</td></tr>
 <tr><td>🔄 WIP</td><td>BUG-12, FEAT-07 (M-11 pendiente; nuevos hallazgos abiertos), FEAT-069, FEAT-138, FEAT-139, RPT-FEAT-10</td></tr>
 <tr><td>⬜ Todo</td><td>LOG-FEAT-01…03, LOG-FEAT-07…08, LOG-BUG-11, LOG-BUG-12, DB-FEAT-02…04, DB-BUG-05, RPT-FEAT-06…08, FEAT-101, FEAT-102 (candidata), EST-BUG-02, EST-FEAT-07, MENT-FEAT-03…26</td></tr>
 <tr><td>⏸ Suspendido</td><td>FEAT-038</td></tr>

@@ -9,6 +9,7 @@ import {
     IconButton,
     List,
     ListItemButton,
+    Pagination,
     TextField,
     Tooltip,
     Typography,
@@ -17,7 +18,14 @@ import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import DragIndicator from '@mui/icons-material/DragIndicator'
 import { NavigateBefore, NavigateNext } from '@mui/icons-material'
 import { flushCoachStudySave } from '../../utils/coachStudySaveGate.js'
-import { moveChapterIds } from '../../utils/coachStudyChapterOrder.js'
+import {
+    STUDY_CHAPTER_PAGE_SIZE,
+    chapterPageCount,
+    chapterPageForIndex,
+    chaptersForPage,
+    clampChapterPage,
+    moveChapterIds,
+} from '../../utils/coachStudyChapterOrder.js'
 
 export function chapterPositionLabel(index, total) {
     if (!total) return ''
@@ -162,6 +170,16 @@ export function CoachStudyChapterList({
     const [busyId, setBusyId] = useState('')
     const [listError, setListError] = useState('')
     const [dragOverId, setDragOverId] = useState('')
+    const [page, setPage] = useState(() => chapterPageForIndex(index))
+    const pageCount = chapterPageCount(chapters.length)
+    const safePage = clampChapterPage(page, chapters.length)
+    const visibleChapters = chaptersForPage(chapters, safePage)
+    const pageStart = visibleChapters[0]?.chapterIndex ?? 0
+    const pageEnd = visibleChapters.length ? visibleChapters[visibleChapters.length - 1].chapterIndex : 0
+
+    useEffect(() => {
+        setPage(chapterPageForIndex(index))
+    }, [index, chapters.length])
 
     const saveChapterName = async (chapter, chapterIndex) => {
         const current = chapter.chapter_name || ''
@@ -223,8 +241,13 @@ export function CoachStudyChapterList({
                     {listError}
                 </Typography>
             ) : null}
+            {chapters.length > STUDY_CHAPTER_PAGE_SIZE ? (
+                <Typography variant="caption" color="text.secondary">
+                    Capítulos {pageStart + 1}–{pageEnd + 1} de {chapters.length}
+                </Typography>
+            ) : null}
             <List dense sx={{ overflow: 'auto', py: 0 }}>
-                {chapters.map((chapter, chapterIndex) => {
+                {visibleChapters.map(({ chapter, chapterIndex }) => {
                     const label = chapter.chapter_name || `Capítulo ${chapterIndex + 1}`
                     const value = drafts[chapter.game_id] ?? chapter.chapter_name ?? ''
                     return (
@@ -321,6 +344,18 @@ export function CoachStudyChapterList({
                     )
                 })}
             </List>
+            {pageCount > 1 ? (
+                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
+                    <Pagination
+                        count={pageCount}
+                        page={safePage}
+                        onChange={(_event, nextPage) => setPage(nextPage)}
+                        color="primary"
+                        size="small"
+                        aria-label="Páginas de capítulos"
+                    />
+                </Box>
+            ) : null}
             <Dialog
                 open={Boolean(pendingDelete)}
                 onClose={() => setPendingDelete(null)}
