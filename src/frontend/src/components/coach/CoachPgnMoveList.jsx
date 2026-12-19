@@ -34,6 +34,7 @@ import {
     pairVariationSteps,
     tokenizeVariationChain,
 } from '../../utils/coachPgnDisplay.js'
+import { nagPgnColor } from '../../utils/coachMoveGlyph.js'
 import {
     getNodeAtPath,
     isMainLinePath,
@@ -270,7 +271,7 @@ function UserNagSuffix({ nag }) {
         <Typography
             component="span"
             variant="body2"
-            sx={{ mx: 0.1, fontWeight: 600, userSelect: 'none' }}
+            sx={{ mx: 0.1, fontWeight: 700, userSelect: 'none', color: nagPgnColor(nag) }}
         >
             {nag}
         </Typography>

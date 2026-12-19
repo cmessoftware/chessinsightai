@@ -1,3 +1,27 @@
+/** Board badge colors for PGN NAGs (FEAT-091). Same values tint the symbol in the move list. */
+export const NAG_BADGE = Object.freeze({
+    '!!': { bg: '#1baca6', fg: '#fff' },
+    '!': { bg: '#629924', fg: '#fff' },
+    '!?': { bg: '#5c8a2b', fg: '#fff' },
+    '?!': { bg: '#e69f00', fg: '#fff' },
+    '?': { bg: '#e69f00', fg: '#fff' },
+    '??': { bg: '#ca3431', fg: '#fff' },
+    '+-': { bg: '#f4f4f4', fg: '#222' },
+    '-+': { bg: '#222', fg: '#fff' },
+    '==': { bg: '#6b6b6b', fg: '#fff' },
+})
+
+export function nagBadgeColors(nag) {
+    const symbol = String(nag || '').trim()
+    return NAG_BADGE[symbol] || { bg: '#333', fg: '#fff' }
+}
+
+/** Text color for a NAG in the PGN list. Light badge fills use the badge ink so the mark stays visible. */
+export function nagPgnColor(nag) {
+    const colors = nagBadgeColors(nag)
+    return colors.bg === '#f4f4f4' ? colors.fg : colors.bg
+}
+
 /** Destination square of a UCI move (`e2e4` → `e4`, `e7e8q` → `e8`). */
 export function uciDestinationSquare(uci) {
     const text = String(uci || '')
