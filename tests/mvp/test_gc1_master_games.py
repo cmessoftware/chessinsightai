@@ -42,6 +42,34 @@ def test_source_analysis_constant():
     assert SOURCE_ANALYSIS == "ANALYSIS"
 
 
+def test_non_study_comments_keep_the_legacy_id():
+    bare = SAMPLE_PGN
+    noted = SAMPLE_PGN.replace("1. e4 e6", "1. e4 {nota} e6")
+    assert master_game_id_from_pgn(bare) == master_game_id_from_pgn(noted)
+
+
+def test_study_chapters_with_the_same_line_keep_distinct_ids():
+    first = """[Event "Estudio"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[StudyName "Grau"]
+
+{Capitulo uno} 1. e4 e5 *
+"""
+    second = """[Event "Estudio"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[StudyName "Grau"]
+
+{Capitulo dos} 1. e4 e5 *
+"""
+    varied = first.replace("1. e4 e5", "1. e4 e5 (1... c5)")
+    assert master_game_id_from_pgn(first) != master_game_id_from_pgn(second)
+    assert master_game_id_from_pgn(first) != master_game_id_from_pgn(varied)
+
+
 def _mock_db(*, existed: bool):
     db = MagicMock()
     select_result = MagicMock()

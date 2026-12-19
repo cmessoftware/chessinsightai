@@ -91,7 +91,7 @@ import {
     buildStudyPgnFromTree,
     studyPgnMatchesTree,
 } from '../../utils/coachPgnTreeParse.js'
-import { ensurePgnGameTerminator } from '../../utils/pgnHeaders.js'
+import { ensurePgnGameTerminator, nextStudyChapterName } from '../../utils/pgnHeaders.js'
 import {
     buildPositionStudyPgnFromTree,
     normalizePositionStudyName,
@@ -162,6 +162,9 @@ export default function CoachStudyWorkspace({
     studyRail = null,
     fullscreenChapterBar = null,
     fullscreenChapterList = null,
+    studyName = '',
+    studyChapterCount = 0,
+    blankGameDisabled = false,
 }) {
     const orientationLocked = pgmPlayShell || lockBoardOrientation
     const [boardOrientationOverride, setBoardOrientationOverride] = useState(null)
@@ -326,14 +329,24 @@ export default function CoachStudyWorkspace({
                 setBlankGameError(saved.error || 'No se pudo guardar el capítulo actual.')
                 return
             }
-            const game = await createBlankCoachGame()
-            navigate(`/coach/games/${game.id}/analysis`)
+            const currentStudy = String(studyName || '').trim()
+            const game = await createBlankCoachGame(
+                currentStudy
+                    ? {
+                          studyName: currentStudy,
+                          chapterName: nextStudyChapterName(studyChapterCount),
+                      }
+                    : {},
+            )
+            navigate(`/coach/games/${game.id}/analysis`, {
+                state: returnTo ? { returnTo } : undefined,
+            })
         } catch (err) {
             setBlankGameError(parseApiDetail(err))
         } finally {
             setCreatingBlank(false)
         }
-    }, [navigate])
+    }, [navigate, returnTo, studyName, studyChapterCount])
 
     useCoachStudyPersistence({
         gameId,
@@ -1033,7 +1046,7 @@ export default function CoachStudyWorkspace({
                         <Button
                             variant="contained"
                             size="small"
-                            disabled={creatingBlank}
+                            disabled={creatingBlank || blankGameDisabled}
                             onClick={startBlankGame}
                         >
                             {creatingBlank ? 'Creando…' : 'Nueva partida'}

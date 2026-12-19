@@ -11,11 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- En un estudio se puede editar el nombre del capítulo, eliminarlo con confirmación, reordenarlo arrastrándolo y crear una partida nueva que queda en ese mismo estudio (FEAT-136, FEAT-137, FEAT-138, FEAT-139, #333).
 - En Historial de reportes, «Solo míos» deja los reportes del usuario de la sesión. El listado del equipo sigue disponible (FEAT-128, #330).
 - En un tablero jugable se puede mover tocando o haciendo clic en el origen y en un destino legal. La jugada es la misma que al arrastrar, coronación incluida (FEAT-119, #324).
 
 ### Documentation
 
+- El tracker de UI registra BUG-136 y FEAT-136…139. FEAT-138 y FEAT-139 quedan en WIP (#333).
 - El resumen del backlog queda en un solo bloque y coincide con las filas hasta FEAT-135. FEAT-119 y FEAT-135 salen del checklist pendiente (#332).
 - La tabla de UI sigue hasta FEAT-135. Se quitaron las filas repetidas que la cerraban en FEAT-131 (#331).
 - El tracker de UI queda ordenado del 1 al 135. FEAT-135 es la barra de evaluación junto al tablero. El 134 queda para el ritmo de Lichess (#329).
@@ -23,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Guardar un capítulo de un estudio ya no copia ese PGN a los demás capítulos (BUG-136, #333).
 - La importación de Lichess conserva el ritmo: la correspondencia no pasa a ultrabullet y una rápida no queda como correspondencia (BUG-134, #329).
 - Al cambiar de capítulo o crear una partida nueva, el encabezado y el autoguardado no escriben las jugadas del capítulo anterior sobre la partida abierta (#328).
 - Si la jugada crítica no tiene puntaje, el listado dice «Sin puntaje». Un cero guardado sigue como «Puntaje 0.0» (BUG-118, #323).
@@ -146,6 +149,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-19 | [#333](https://github.com/cmessoftware/chessinsightai/pull/333) | En revisión | Los capítulos de un estudio conservan su PGN y se pueden editar, borrar, reordenar y ampliar. BUG-136. FEAT-136…139. |
 | 2026-12-18 | [#332](https://github.com/cmessoftware/chessinsightai/pull/332) | En revisión | El resumen del backlog queda alineado con las filas hasta FEAT-135. |
 | 2026-12-17 | [#330](https://github.com/cmessoftware/chessinsightai/pull/330) | En revisión | En el historial de Comentarios, «Solo míos» deja los reportes del usuario de la sesión. FEAT-128. |
 | 2026-12-16 | [#329](https://github.com/cmessoftware/chessinsightai/pull/329) | En revisión | El tracker de UI queda ordenado del 1 al 135 y la importación de Lichess conserva el ritmo. BUG-134. FEAT-135. |
