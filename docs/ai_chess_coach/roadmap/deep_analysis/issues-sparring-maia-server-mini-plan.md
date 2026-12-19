@@ -1,7 +1,7 @@
 # Issues · Sparring Maia servidor (CI-SPAR-01)
 
-**Estado:** Planificación activa. SPAR-01…03 y el status de FEAT-069 están en PRs de octubre, 453 commits detrás de `main`.  
-**Actualizado:** 2026-12-15  
+**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 se reaplica en `feature/07_203_spar_03_maia_reapply`.  
+**Actualizado:** 2026-12-18  
 
 **Spec origen:** [spec_sparring_maia_stockfish_unificado.md](../../spec_sparring_maia_stockfish_unificado.md) [§4 CI-SPAR-01 BASE](../../spec_sparring_maia_stockfish_unificado.md#4-ci-spar-01--sparring-base) · [mapa SPAR-*](../../spec_sparring_maia_stockfish_unificado.md#10-mapa-de-implementación-spar)  
 **Arquitectura:** [architecture-sparring-maia-module.md](./architecture-sparring-maia-module.md) · [architecture-shared-analysis-platform.md](./architecture-shared-analysis-platform.md)  
@@ -37,9 +37,9 @@
 <tr><th>Tipo-Id</th><th>IdRel</th><th>Descripción</th><th>Estado</th><th>Comentarios</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-01">SPAR-01</a></td><td></td><td>OpenSpec: binario Maia, pesos, licencias, variables <code>MAIA_*</code> / GPU opcional</td><td>🔄 WIP</td><td>Reaplicado desde #201 en <code>feature/07_201_spar_01_maia_reapply</code>. #201 cerrado sin merge. Runbook y <code>maia_settings.py</code></td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-02">SPAR-02</a></td><td></td><td>Migraciones <code>SparringSession</code>, <code>SparringMove</code>, <code>ModelPrediction</code> (<a href="../../spec_sparring_maia_stockfish_unificado.md#43-datos-y-api">§4.3</a>)</td><td>🔄 WIP</td><td>Reaplicado en <code>feature/07_200_sparring_schema_reapply</code>. La migración revisa <code>20261203_000001</code>. #202 cerrado sin merge</td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-03">SPAR-03</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-01">SPAR-01</a></td><td>Adaptador Maia-3: UCI (<code>maia3-5m</code> / <code>python -m maia3.uci</code>), opciones <code>Elo</code>/<code>SelfElo</code>/<code>OppoElo</code>, <code>--use-uci-history</code>, cache key con historial</td><td>🔄 WIP</td><td>Código en <a href="https://github.com/cmessoftware/chessinsightai/pull/205">#205</a>. Reaplicar después de SPAR-02</td></tr>
+<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-01">SPAR-01</a></td><td></td><td>OpenSpec: binario Maia, pesos, licencias, variables <code>MAIA_*</code> / GPU opcional</td><td>✅ Done</td><td>Mergeado en <a href="https://github.com/cmessoftware/chessinsightai/pull/326">#326</a>. Runbook y <code>maia_settings.py</code></td></tr>
+<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-02">SPAR-02</a></td><td></td><td>Migraciones <code>SparringSession</code>, <code>SparringMove</code>, <code>ModelPrediction</code> (<a href="../../spec_sparring_maia_stockfish_unificado.md#43-datos-y-api">§4.3</a>)</td><td>✅ Done</td><td>Mergeado en <a href="https://github.com/cmessoftware/chessinsightai/pull/327">#327</a>. La migración revisa <code>20261203_000001</code></td></tr>
+<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-03">SPAR-03</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-01">SPAR-01</a></td><td>Adaptador Maia-3: UCI (<code>maia3-5m</code> / <code>python -m maia3.uci</code>), opciones <code>Elo</code>/<code>SelfElo</code>/<code>OppoElo</code>, <code>--use-uci-history</code>, cache key con historial</td><td>🔄 WIP</td><td>Reaplicado desde #205 en <code>feature/07_203_spar_03_maia_reapply</code> sobre el <code>main</code> de #327. Adaptador UCI, presets −100/0/+100 y cache key con historial</td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-04">SPAR-04</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-02">SPAR-02</a></td><td>API: <code>POST/GET /sparring/sessions</code>, estados <code>created→active→finished</code></td><td>⬜ Todo</td><td>Auth owner; <a href="../../spec_sparring_maia_stockfish_unificado.md#43-datos-y-api">§4.3</a></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-05">SPAR-05</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-04">SPAR-04</a></td><td>API moves: <code>expected_ply</code> + <code>request_id</code>; unicidad <code>(session_id, ply)</code></td><td>⬜ Todo</td><td>Idempotencia <a href="../../spec_sparring_maia_stockfish_unificado.md#24-eventos-e-idempotencia">§2.4</a></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-06">SPAR-06</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-03">SPAR-03</a></td><td>Worker turno bot: latencia real, timeout, pausa si falla Maia (sin sustituto SF)</td><td>⬜ Todo</td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#45-aceptación-spar">Aceptación §4.5</a> #4; registrar <code>ModelPrediction.latency</code></td></tr>
@@ -102,12 +102,13 @@ La humanización del tiempo de Maia es SPAR-22…26. SPAR-21 sigue siendo el ree
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>🔄 WIP</td><td>SPAR-01, SPAR-02, SPAR-03</td></tr>
+<tr><td>✅ Done</td><td>SPAR-01, SPAR-02</td></tr>
+<tr><td>🔄 WIP</td><td>SPAR-03</td></tr>
 <tr><td>⬜ Todo</td><td>SPAR-04…15, SPAR-21…26, SPAR-A1, SPAR-A2</td></tr>
 </tbody>
 </table>
 
-**Orden sugerido (MVP sparring):** reaplicar SPAR-01 → SPAR-02 → SPAR-03 sobre `origin/main`, luego SPAR-04 → SPAR-05 → SPAR-06 → **SPAR-22 → SPAR-23 → SPAR-24** (humanización en la misma entrega UI que SPAR-08) → SPAR-07 → SPAR-08 → SPAR-09 → SPAR-10 → SPAR-11 → SPAR-12 → SPAR-25 (si hay reloj en MVP) → SPAR-13.
+**Orden sugerido (MVP sparring):** SPAR-01 y SPAR-02 ya en `main`. Seguir con SPAR-03 → SPAR-04 → SPAR-05 → SPAR-06 → **SPAR-22 → SPAR-23 → SPAR-24** (humanización en la misma entrega UI que SPAR-08) → SPAR-07 → SPAR-08 → SPAR-09 → SPAR-10 → SPAR-11 → SPAR-12 → SPAR-25 (si hay reloj en MVP) → SPAR-13.
 
 **Después del MVP:** SPAR-14 → SPAR-15 → SPAR-26. SPAR-21 puede seguir a SPAR-13/09/10 sin esperar la humanización ni el tutor.
 
