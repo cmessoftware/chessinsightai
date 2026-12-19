@@ -1,5 +1,5 @@
 /**
- * LOG-FEAT-10 + FEAT-120/129 + FEAT-123: reportes y hilo de comentarios.
+ * LOG-FEAT-10 + FEAT-120/129 + FEAT-123/128: reportes, hilo y filtro «solo míos».
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -10,7 +10,9 @@ import {
     Dialog,
     DialogContent,
     Divider,
+    Checkbox,
     FormControl,
+    FormControlLabel,
     IconButton,
     InputLabel,
     List,
@@ -164,7 +166,7 @@ function CommentBlock({ author, createdAt, body }) {
 }
 
 export default function FeedbackPage() {
-    const { token } = useAuth()
+    const { token, user } = useAuth()
     const [pageTab, setPageTab] = useState('new') // 'new' | 'history'
     const [kind, setKind] = useState('bug')
     const [title, setTitle] = useState('')
@@ -179,6 +181,7 @@ export default function FeedbackPage() {
     const [attachmentWarnings, setAttachmentWarnings] = useState([])
     const [lightboxSrc, setLightboxSrc] = useState(null)
 
+    const [mineOnly, setMineOnly] = useState(false)
     const [issues, setIssues] = useState([])
     const [issuesLoading, setIssuesLoading] = useState(false)
     const [issuesError, setIssuesError] = useState(null)
@@ -197,7 +200,8 @@ export default function FeedbackPage() {
         setIssuesLoading(true)
         setIssuesError(null)
         try {
-            const response = await fetch(`${API_BASE_URL}/api/feedback/issues`, {
+            const query = mineOnly ? '?mine=true' : ''
+            const response = await fetch(`${API_BASE_URL}/api/feedback/issues${query}`, {
                 headers: authHeaders(),
             })
             const body = await response.json().catch(() => ({}))
@@ -210,7 +214,7 @@ export default function FeedbackPage() {
         } finally {
             setIssuesLoading(false)
         }
-    }, [authHeaders])
+    }, [authHeaders, mineOnly])
 
     const loadThread = useCallback(
         async (number) => {
@@ -609,15 +613,28 @@ export default function FeedbackPage() {
             {!showConfirmation && pageTab === 'history' && !showThread && (
                 <Box>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                        Todos los reportes del equipo: podés leer y comentar en cualquiera con sesión iniciada.
+                        {mineOnly
+                            ? 'Solo tus reportes. Podés abrirlos y agregar un comentario.'
+                            : 'Todos los reportes del equipo: podés leer y comentar en cualquiera con sesión iniciada.'}
                     </Typography>
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                checked={mineOnly}
+                                onChange={(event) => setMineOnly(event.target.checked)}
+                            />
+                        }
+                        label="Solo míos"
+                    />
                     <Button size="small" onClick={loadIssues} disabled={issuesLoading} sx={{ mb: 1 }}>
                         Actualizar
                     </Button>
                     {issuesLoading && <Typography variant="body2">Cargando…</Typography>}
                     {!issuesLoading && issues.length === 0 && (
                         <Typography variant="body2" color="text.secondary">
-                            Todavía no hay reportes registrados.
+                            {mineOnly
+                                ? `Todavía no hay reportes de ${user?.username || 'tu usuario'}.`
+                                : 'Todavía no hay reportes registrados.'}
                         </Typography>
                     )}
                     <List dense>

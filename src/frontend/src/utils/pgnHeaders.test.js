@@ -7,6 +7,7 @@ import {
     blankStudyPgn,
     ensurePgnGameTerminator,
     listPgnHeaderRows,
+    nextStudyChapterName,
     replacePgnHeaders,
     upsertPgnHeaderBlock,
 } from './pgnHeaders.js'
@@ -138,5 +139,22 @@ describe('blankStudyPgn', () => {
             'UTCDate',
             'UTCTime',
         ])
+    })
+
+    it('adds StudyName and ChapterName when the new game belongs to a study', () => {
+        const pgn = blankStudyPgn(new Date(2026, 9, 31, 19, 22, 5), {
+            studyName: 'Grau II "Capítulo"',
+            chapterName: 'Capítulo 4',
+        })
+        expect(pgn).toContain('[StudyName "Grau II \\"Capítulo\\""]')
+        expect(pgn).toContain('[ChapterName "Capítulo 4"]')
+        expect(
+            listPgnHeaderRows(blankStudyPgn(new Date(2026, 9, 31, 19, 22, 5))).map((row) => row.tag),
+        ).not.toContain('StudyName')
+    })
+
+    it('names the next study chapter after the current count', () => {
+        expect(nextStudyChapterName(3)).toBe('Capítulo 4')
+        expect(nextStudyChapterName(0)).toBe('Capítulo 1')
     })
 })

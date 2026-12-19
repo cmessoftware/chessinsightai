@@ -34,6 +34,7 @@ import {
     pairVariationSteps,
     tokenizeVariationChain,
 } from '../../utils/coachPgnDisplay.js'
+import { nagPgnColor } from '../../utils/coachMoveGlyph.js'
 import {
     getNodeAtPath,
     isMainLinePath,
@@ -270,7 +271,7 @@ function UserNagSuffix({ nag }) {
         <Typography
             component="span"
             variant="body2"
-            sx={{ mx: 0.1, fontWeight: 600, userSelect: 'none' }}
+            sx={{ mx: 0.1, fontWeight: 700, userSelect: 'none', color: nagPgnColor(nag) }}
         >
             {nag}
         </Typography>
@@ -612,6 +613,7 @@ export default function CoachPgnMoveList({
     sourcePgn = null,
     plyUserByPathKey = null,
     onSaveStudy = null,
+    onHidePgnPanel = null,
     onForkPositionToCatalog = null,
     forkPositionBusy = false,
     studyDirty = false,
@@ -809,6 +811,16 @@ export default function CoachPgnMoveList({
                                     </Button>
                                 </span>
                             </Tooltip>
+                        )}
+                        {onHidePgnPanel && (
+                            <Button
+                                size="small"
+                                variant="text"
+                                onClick={onHidePgnPanel}
+                                aria-label="Ocultar panel PGN"
+                            >
+                                Ocultar panel PGN
+                            </Button>
                         )}
                         {onSaveStudy && (
                             <Button

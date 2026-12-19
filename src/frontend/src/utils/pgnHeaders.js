@@ -118,7 +118,7 @@ function pad2(value) {
 }
 
 /** Starting position, no moves. Date and UTC time keep each new game distinct. */
-export function blankStudyPgn(now = new Date()) {
+export function blankStudyPgn(now = new Date(), options = {}) {
     const date = `${now.getFullYear()}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())}`
     const time = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`
     const rows = BLANK_STUDY_HEADER_ROWS.map((row) =>
@@ -127,7 +127,18 @@ export function blankStudyPgn(now = new Date()) {
         { tag: 'UTCDate', value: date },
         { tag: 'UTCTime', value: time },
     ])
+    const studyName = String(options.studyName || '').trim()
+    const chapterName = String(options.chapterName || '').trim()
+    if (studyName) rows.push({ tag: 'StudyName', value: studyName })
+    if (studyName && chapterName) rows.push({ tag: 'ChapterName', value: chapterName })
     return `${formatPgnHeaderBlock(rows)}\n\n*`
+}
+
+/** Next chapter label when a study already has `chapterCount` chapters. */
+export function nextStudyChapterName(chapterCount) {
+    const count = Number(chapterCount)
+    const next = Number.isFinite(count) && count > 0 ? Math.floor(count) + 1 : 1
+    return `Capítulo ${next}`
 }
 
 /** A header-only PGN needs a result token so the parser accepts the game. */

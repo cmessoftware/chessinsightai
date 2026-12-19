@@ -28,6 +28,7 @@ import {
     LastPage,
     NavigateBefore,
     NavigateNext,
+    BarChart,
     PowerSettingsNew,
     QueryStats,
 } from '@mui/icons-material'
@@ -45,6 +46,8 @@ import EngineMultipvPanel from './EngineMultipvPanel.jsx'
 import AdvancedMoveAnalysisPanel from './AdvancedMoveAnalysisPanel.jsx'
 import LiveEnginePanel from './LiveEnginePanel.jsx'
 import CoachEvalChartCollapsible from './CoachEvalChartCollapsible.jsx'
+import CoachEvalBar from './CoachEvalBar.jsx'
+import { EVAL_BAR_SLOT_PX } from '../../utils/coachEvalBar.js'
 import CoachPlyAnnotationPanel from './CoachPlyAnnotationPanel.jsx'
 import CoachManualAnalysisCheckbox from './CoachManualAnalysisCheckbox.jsx'
 import CoachExternalReferences from './CoachExternalReferences.jsx'
@@ -53,6 +56,7 @@ import CoachPromotionPicker from './CoachPromotionPicker.jsx'
 import { formatCoachGameDescription } from '../../utils/coachGameDisplay.js'
 import { promotionChoicesForMove } from '../../utils/coachPromotion.js'
 import { buildMainLineEvalCpSeries, mainLinePlyFromCursorPath } from '../../utils/coachEvalCpSeries.js'
+import { wasmEvalSeriesHasPoints } from '../../utils/coachWasmEvalCache.js'
 import { useLiveStockfishAnalysis } from '../../hooks/useLiveStockfishAnalysis.js'
 import { usePgnEvalCache } from '../../hooks/usePgnEvalCache.js'
 import { usePgnMoveClassification } from '../../hooks/usePgnMoveClassification.js'
@@ -87,7 +91,7 @@ import {
     buildStudyPgnFromTree,
     studyPgnMatchesTree,
 } from '../../utils/coachPgnTreeParse.js'
-import { ensurePgnGameTerminator } from '../../utils/pgnHeaders.js'
+import { ensurePgnGameTerminator, nextStudyChapterName } from '../../utils/pgnHeaders.js'
 import {
     buildPositionStudyPgnFromTree,
     normalizePositionStudyName,
@@ -100,6 +104,7 @@ import {
     parseApiDetail,
 } from '../../services/module07Service.js'
 import { useCoachStudyPersistence } from '../../hooks/useCoachStudyPersistence.js'
+import { flushCoachStudySave } from '../../utils/coachStudySaveGate.js'
 import { clearCoachStudyDraft } from '../../utils/coachStudyDraftSession.js'
 import { computeCapturedPiecesFromTree } from '../../utils/coachCapturedPieces.js'
 import {
@@ -157,6 +162,9 @@ export default function CoachStudyWorkspace({
     studyRail = null,
     fullscreenChapterBar = null,
     fullscreenChapterList = null,
+    studyName = '',
+    studyChapterCount = 0,
+    blankGameDisabled = false,
 }) {
     const orientationLocked = pgmPlayShell || lockBoardOrientation
     const [boardOrientationOverride, setBoardOrientationOverride] = useState(null)
@@ -165,6 +173,7 @@ export default function CoachStudyWorkspace({
         : boardOrientationOverride ?? boardOrientation ?? playerColor
     const [tab, setTab] = useState(0)
     const [lightClassificationOn, setLightClassificationOn] = useState(false)
+    const [evalBarVisible, setEvalBarVisible] = useState(false)
     const boardColumnRef = useRef(null)
     const boardKeyboardRef = useRef(null)
     const [boardWidth, setBoardWidth] = useState(420)
@@ -273,14 +282,20 @@ export default function CoachStudyWorkspace({
 
     const handleSourcePgnChange = useCallback(
         async (nextPgn) => {
-            let pgnText =
-                treeRoot != null
-                    ? buildStudyPgnFromTree(treeRoot, nextPgn, {
-                          result: gameMeta?.result ?? null,
-                          plyUserByPathKey,
-                      })
-                    : nextPgn
-            pgnText = ensurePgnGameTerminator(pgnText)
+            const options = {
+                result: gameMeta?.result ?? null,
+                plyUserByPathKey,
+            }
+            const treeIsThisGame =
+                gameMeta?.id &&
+                String(gameMeta.id) === String(gameId) &&
+                gameMeta.pgn &&
+                studyPgnMatchesTree(gameMeta.pgn, treeRoot, gameMeta.pgn, options)
+            const pgnText = ensurePgnGameTerminator(
+                treeIsThisGame
+                    ? buildStudyPgnFromTree(treeRoot, nextPgn, options)
+                    : nextPgn,
+            )
             if (onGameMetaChange) {
                 onGameMetaChange({
                     ...(gameMeta || {}),
@@ -309,14 +324,29 @@ export default function CoachStudyWorkspace({
         setCreatingBlank(true)
         setBlankGameError(null)
         try {
-            const game = await createBlankCoachGame()
-            navigate(`/coach/games/${game.id}/analysis`)
+            const saved = await flushCoachStudySave()
+            if (!saved.ok) {
+                setBlankGameError(saved.error || 'No se pudo guardar el capítulo actual.')
+                return
+            }
+            const currentStudy = String(studyName || '').trim()
+            const game = await createBlankCoachGame(
+                currentStudy
+                    ? {
+                          studyName: currentStudy,
+                          chapterName: nextStudyChapterName(studyChapterCount),
+                      }
+                    : {},
+            )
+            navigate(`/coach/games/${game.id}/analysis`, {
+                state: returnTo ? { returnTo } : undefined,
+            })
         } catch (err) {
             setBlankGameError(parseApiDetail(err))
         } finally {
             setCreatingBlank(false)
         }
-    }, [navigate])
+    }, [navigate, returnTo, studyName, studyChapterCount])
 
     useCoachStudyPersistence({
         gameId,
@@ -417,7 +447,8 @@ export default function CoachStudyWorkspace({
             const vhCap =
                 typeof window !== 'undefined' ? Math.floor(window.innerHeight * 0.52) : 480
             const widthCap = 480
-            const w = Math.min(widthCap, columnW - 16, vhCap)
+            const barSlot = evalBarVisible && !pgmPlayShell ? EVAL_BAR_SLOT_PX : 0
+            const w = Math.min(widthCap, columnW - 16 - barSlot, vhCap)
             setBoardWidth(Math.max(280, w))
         }
         measure()
@@ -428,7 +459,7 @@ export default function CoachStudyWorkspace({
             observer.disconnect()
             window.removeEventListener('resize', measure)
         }
-    }, [])
+    }, [evalBarVisible, pgmPlayShell])
 
     const exitCritical = useCallback(() => {
         reviewCritical?.onExit?.()
@@ -774,7 +805,10 @@ export default function CoachStudyWorkspace({
     const liveMultipv = 2
 
     const liveEngine = useLiveStockfishAnalysis(boardFen, {
-        enabled: tab === 0 && Boolean(boardFen) && lightClassificationOn,
+        enabled:
+            tab === 0 &&
+            Boolean(boardFen) &&
+            (lightClassificationOn || (evalBarVisible && !pgmPlayShell)),
         depth: liveDepth,
         multipv: liveMultipv,
     })
@@ -789,6 +823,7 @@ export default function CoachStudyWorkspace({
         () => buildMainLineEvalCpSeries(treeRoot, scoreByFen),
         [treeRoot, scoreByFen],
     )
+    const showEvalChart = lightClassificationOn || wasmEvalSeriesHasPoints(evalCpSeries)
     const evalChartCursorPly = useMemo(() => mainLinePlyFromCursorPath(cursorPath), [cursorPath])
 
     const pgnResultLabel = useMemo(() => {
@@ -928,40 +963,64 @@ export default function CoachStudyWorkspace({
         />
     )
 
-    const renderBoardAtWidth = (width) => (
-        <CoachCapturedPiecesStack
-            orientation={orientation}
-            capturedByWhite={capturedPieces.capturedByWhite}
-            capturedByBlack={capturedPieces.capturedByBlack}
-            boardWidth={width}
-        >
-            <Box sx={{ position: 'relative', width, maxWidth: '100%' }}>
-                <ChessinsightBoard
-                    fen={boardFen}
-                    orientation={orientation}
-                    lastMove={lastMove}
-                    viewOnly={boardViewOnly}
-                    onMove={handleBoardMove}
-                    boardWidth={width}
-                    boardId="chessinsight-board-fullscreen"
-                    enableSquareCircles={!criticalMode}
-                    squareCircles={squareCircles}
-                    onSquareCirclesChange={handleSquareCirclesChange}
-                />
-                {renderMoveGlyph(width)}
-                {pendingPromotion && !criticalMode && (
-                    <CoachPromotionPicker
-                        pending={pendingPromotion}
-                        boardWidth={width}
+    const showEvalBar = evalBarVisible && !pgmPlayShell
+    const currentEvalScore = boardFen ? scoreByFen?.[boardFen] ?? null : null
+
+    const renderEvalBarBesideBoard = (width, boardNode) => {
+        if (!showEvalBar) return boardNode
+        const boardW = Math.max(200, width - EVAL_BAR_SLOT_PX)
+        return (
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                <Box sx={{ pt: '22px', pb: '22px', mr: 0.75 }}>
+                    <CoachEvalBar
+                        score={currentEvalScore}
                         orientation={orientation}
-                        moverColor={boardFen.split(/\s+/)[1] === 'b' ? 'black' : 'white'}
-                        onSelect={handlePromotionSelect}
-                        onCancel={cancelPendingPromotion}
+                        height={boardW}
                     />
-                )}
+                </Box>
+                {typeof boardNode === 'function' ? boardNode(boardW) : boardNode}
             </Box>
-        </CoachCapturedPiecesStack>
-    )
+        )
+    }
+
+    const renderBoardAtWidth = (width) => {
+        const boardW = showEvalBar ? Math.max(200, width - EVAL_BAR_SLOT_PX) : width
+        return renderEvalBarBesideBoard(
+            width,
+            <CoachCapturedPiecesStack
+                orientation={orientation}
+                capturedByWhite={capturedPieces.capturedByWhite}
+                capturedByBlack={capturedPieces.capturedByBlack}
+                boardWidth={boardW}
+            >
+                <Box sx={{ position: 'relative', width: boardW, maxWidth: '100%' }}>
+                    <ChessinsightBoard
+                        fen={boardFen}
+                        orientation={orientation}
+                        lastMove={lastMove}
+                        viewOnly={boardViewOnly}
+                        onMove={handleBoardMove}
+                        boardWidth={boardW}
+                        boardId="chessinsight-board-fullscreen"
+                        enableSquareCircles={!criticalMode}
+                        squareCircles={squareCircles}
+                        onSquareCirclesChange={handleSquareCirclesChange}
+                    />
+                    {renderMoveGlyph(boardW)}
+                    {pendingPromotion && !criticalMode && (
+                        <CoachPromotionPicker
+                            pending={pendingPromotion}
+                            boardWidth={boardW}
+                            orientation={orientation}
+                            moverColor={boardFen.split(/\s+/)[1] === 'b' ? 'black' : 'white'}
+                            onSelect={handlePromotionSelect}
+                            onCancel={cancelPendingPromotion}
+                        />
+                    )}
+                </Box>
+            </CoachCapturedPiecesStack>,
+        )
+    }
 
     return (
         <Box>
@@ -987,7 +1046,7 @@ export default function CoachStudyWorkspace({
                         <Button
                             variant="contained"
                             size="small"
-                            disabled={creatingBlank}
+                            disabled={creatingBlank || blankGameDisabled}
                             onClick={startBlankGame}
                         >
                             {creatingBlank ? 'Creando…' : 'Nueva partida'}
@@ -1052,6 +1111,16 @@ export default function CoachStudyWorkspace({
                                 },
                             }}
                         >
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {showEvalBar && (
+                            <Box sx={{ pt: '22px', pb: '22px', mr: 0.75 }}>
+                                <CoachEvalBar
+                                    score={currentEvalScore}
+                                    orientation={orientation}
+                                    height={boardWidth}
+                                />
+                            </Box>
+                        )}
                         <CoachCapturedPiecesStack
                             orientation={orientation}
                             capturedByWhite={capturedPieces.capturedByWhite}
@@ -1092,9 +1161,10 @@ export default function CoachStudyWorkspace({
                                 )}
                             </Box>
                         </CoachCapturedPiecesStack>
+                        </Box>
                         <Box
                             sx={{
-                                width: boardWidth,
+                                width: showEvalBar ? boardWidth + EVAL_BAR_SLOT_PX : boardWidth,
                                 maxWidth: '100%',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -1129,6 +1199,29 @@ export default function CoachStudyWorkspace({
                                             )}
                                         </IconButton>
                                     </span>
+                                </Tooltip>
+                            )}
+                            {!pgmPlayShell && (
+                                <Tooltip
+                                    title={
+                                        evalBarVisible
+                                            ? 'Ocultar barra de evaluación'
+                                            : 'Mostrar barra de evaluación'
+                                    }
+                                >
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => setEvalBarVisible((v) => !v)}
+                                        aria-label={
+                                            evalBarVisible
+                                                ? 'Ocultar barra de evaluación'
+                                                : 'Mostrar barra de evaluación'
+                                        }
+                                        aria-pressed={evalBarVisible}
+                                        color={evalBarVisible ? 'primary' : 'default'}
+                                    >
+                                        <BarChart fontSize="small" />
+                                    </IconButton>
                                 </Tooltip>
                             )}
                             {!criticalMode && !pgmPlayShell && (
@@ -1320,19 +1413,19 @@ export default function CoachStudyWorkspace({
                                         </IconButton>
                                     </Tooltip>
                                 </Box>
+                                {showEvalChart && (
+                                    <CoachEvalChartCollapsible
+                                        series={evalCpSeries}
+                                        cursorPly={evalChartCursorPly}
+                                        onSelectPath={goToPath}
+                                    />
+                                )}
                                 {lightClassificationOn && (
-                                    <>
-                                        <CoachEvalChartCollapsible
-                                            series={evalCpSeries}
-                                            cursorPly={evalChartCursorPly}
-                                            onSelectPath={goToPath}
-                                        />
-                                        <LiveEnginePanel
-                                            liveState={liveEngine}
-                                            targetDepth={liveDepth}
-                                            multipv={liveMultipv}
-                                        />
-                                    </>
+                                    <LiveEnginePanel
+                                        liveState={liveEngine}
+                                        targetDepth={liveDepth}
+                                        multipv={liveMultipv}
+                                    />
                                 )}
                                 {pack && criticalMode && (
                                     <>
@@ -1467,12 +1560,22 @@ export default function CoachStudyWorkspace({
                                 />
                             </Box>
                         )}
-                        <CoachPgnMoveList {...pgnMoveListProps} />
+                        <CoachPgnMoveList
+                            {...pgnMoveListProps}
+                            onHidePgnPanel={() => setFullscreenPgnVisible(false)}
+                        />
                         <CoachChessStatisticsPanel gameId={gameId} />
                     </>
                 }
                 gameTitle={gameMeta ? formatCoachGameDescription(gameMeta) : ''}
-                headerExtra={renderManualAnalysisCheckbox()}
+                headerExtra={
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        {renderManualAnalysisCheckbox()}
+                        <Button size="small" onClick={() => setEvalBarVisible((v) => !v)}>
+                            {evalBarVisible ? 'Ocultar barra' : 'Mostrar barra'}
+                        </Button>
+                    </Box>
+                }
                 chapterBar={fullscreenChapterBar}
                 chapterList={fullscreenChapterList}
                 annotationPanel={

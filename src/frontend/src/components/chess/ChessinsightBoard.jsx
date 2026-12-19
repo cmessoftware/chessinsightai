@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Box } from '@mui/material'
 import { Chessboard } from 'react-chessboard'
 import {
@@ -8,12 +8,15 @@ import {
     squareCircleMarksToStyles,
     toggleSquareCircleMark,
 } from '../../utils/coachBoardSquareCircles.js'
+import { applyTapToMove, tapSelectionStyles } from '../../utils/coachTapToMove.js'
 
 /**
  * Vite/React board aligned with docs/ai_chess_coach_course/ui/chessinsight_board/CONTRACT.md
  * Jupyter uses the same props via Chessground (vanilla JS).
  *
- * FEAT-075: squareCircles + onSquareCirclesChange — right-click rings; left-click clears mark.
+ * FEAT-075: squareCircles + onSquareCirclesChange — right-click rings; left-click clears mark
+ * when no piece is selected.
+ * FEAT-119: tap or click origin, then a legal destination. Same onMove as drag and drop.
  */
 export default function ChessinsightBoard({
     fen,
@@ -28,26 +31,57 @@ export default function ChessinsightBoard({
     enableSquareCircles = false,
 }) {
     const circleMode = enableSquareCircles || typeof onSquareCirclesChange === 'function'
+    const tapToMove = !viewOnly && typeof onMove === 'function'
+    const [selectedSquare, setSelectedSquare] = useState(null)
+    const dragActiveRef = useRef(false)
+    const dragMovedRef = useRef(false)
+
+    useEffect(() => {
+        setSelectedSquare(null)
+    }, [fen, viewOnly])
 
     const lastMoveStyles = useMemo(() => squaresFromUci(lastMove), [lastMove])
+    const tapStyles = useMemo(
+        () => (tapToMove ? tapSelectionStyles(fen, selectedSquare) : {}),
+        [tapToMove, fen, selectedSquare],
+    )
     const circleStyles = useMemo(
         () => squareCircleMarksToStyles(squareCircles),
         [squareCircles],
     )
     const squareStyles = useMemo(
-        () => mergeSquareStyles(lastMoveStyles, circleStyles),
-        [lastMoveStyles, circleStyles],
+        () => mergeSquareStyles(mergeSquareStyles(lastMoveStyles, tapStyles), circleStyles),
+        [lastMoveStyles, tapStyles, circleStyles],
+    )
+
+    const handleSquareClick = useCallback(
+        ({ square }) => {
+            if (!tapToMove) return
+            if (dragActiveRef.current || dragMovedRef.current) {
+                dragMovedRef.current = false
+                return
+            }
+            const step = applyTapToMove({
+                fen,
+                selected: selectedSquare,
+                square,
+                circleMarked: Boolean(squareCircles?.[square]),
+            })
+            setSelectedSquare(step.selected)
+            if (step.clearCircle) {
+                onSquareCirclesChange?.(removeSquareCircleMark(squareCircles, square))
+            }
+            if (step.move) {
+                onMove({ from: step.move.from, to: step.move.to, fen })
+            }
+        },
+        [tapToMove, fen, selectedSquare, squareCircles, onSquareCirclesChange, onMove],
     )
 
     const handleSquareMouseDown = useCallback(
         ({ square }, e) => {
             if (!circleMode || viewOnly) return
-            if (e.button === 0) {
-                if (squareCircles?.[square]) {
-                    onSquareCirclesChange?.(removeSquareCircleMark(squareCircles, square))
-                }
-                return
-            }
+            if (e.button === 0) return
             const colorKey = squareCircleColorFromMouseEvent(e)
             if (!colorKey) return
             e.preventDefault()
@@ -64,6 +98,7 @@ export default function ChessinsightBoard({
             position: fen,
             boardOrientation: orientation === 'black' ? 'black' : 'white',
             allowDragging: !viewOnly,
+            dragActivationDistance: 8,
             animationDurationInMs: 200,
             squareStyles,
             squareStyle: {
@@ -80,15 +115,26 @@ export default function ChessinsightBoard({
                 height: '100%',
                 maxWidth: '100%',
             },
+            onPieceDrag: () => {
+                dragActiveRef.current = true
+            },
             onPieceDrop: ({ sourceSquare, targetSquare }) => {
-                if (viewOnly) {
-                    return false
+                const realDrop = Boolean(targetSquare && targetSquare !== sourceSquare)
+                dragActiveRef.current = false
+                if (realDrop) {
+                    dragMovedRef.current = true
+                    setTimeout(() => {
+                        dragMovedRef.current = false
+                    }, 0)
+                    setSelectedSquare(null)
                 }
+                if (viewOnly || !realDrop) return false
                 if (onMove) {
                     return onMove({ from: sourceSquare, to: targetSquare, fen }) === true
                 }
                 return true
             },
+            ...(tapToMove ? { onSquareClick: handleSquareClick } : {}),
             ...(circleMode
                 ? {
                       onSquareMouseDown: handleSquareMouseDown,
@@ -102,6 +148,8 @@ export default function ChessinsightBoard({
             viewOnly,
             squareStyles,
             onMove,
+            tapToMove,
+            handleSquareClick,
             circleMode,
             handleSquareMouseDown,
         ],

@@ -12,8 +12,10 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from modules.game_import.metadata import (
+    choose_import_speed_class,
     infer_speed_class_from_headers,
     resolve_corpus_type,
+    resolve_display_speed_class,
 )
 
 
@@ -73,3 +75,25 @@ def test_infer_speed_daily_from_correspondence_time_control():
         infer_speed_class_from_headers({"TimeControl": "1/86400"})
         == "daily"
     )
+
+
+def test_lichess_acceptance_clocks_are_rapid():
+    assert infer_speed_class_from_headers({"TimeControl": "600+0"}) == "rapid"
+    assert infer_speed_class_from_headers({"TimeControl": "600+5"}) == "rapid"
+    assert infer_speed_class_from_headers({"TimeControl": "900+10"}) == "rapid"
+
+
+def test_correspondence_import_is_not_ultrabullet():
+    assert choose_import_speed_class("correspondence", "15+0") == "daily"
+    assert choose_import_speed_class("ultraBullet", "15+0") == "ultrabullet"
+    assert resolve_display_speed_class("correspondence", "15+0") == "daily"
+
+
+def test_rapid_import_is_not_correspondence():
+    assert choose_import_speed_class("rapid", "1/86400") == "rapid"
+    assert resolve_display_speed_class("rapid", "1/86400") == "rapid"
+
+
+def test_live_clock_still_wins_inside_live_family():
+    assert choose_import_speed_class("rapid", "300+0") == "blitz"
+    assert resolve_display_speed_class("rapid", "300+0") == "blitz"

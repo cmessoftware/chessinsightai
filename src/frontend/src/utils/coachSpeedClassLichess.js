@@ -56,9 +56,38 @@ export function inferSpeedClassFromTimeControl(raw) {
     return lichessSpeedFromBaseSeconds(initial)
 }
 
+const SPEED_ALIASES = {
+    ultrabullet: 'ultrabullet',
+    bullet: 'bullet',
+    lightning: 'bullet',
+    blitz: 'blitz',
+    rapid: 'rapid',
+    classical: 'classical',
+    correspondence: 'daily',
+    daily: 'daily',
+}
+const LIVE_SPEEDS = new Set(['ultrabullet', 'bullet', 'blitz', 'rapid', 'classical'])
+const DAILY_SPEEDS = new Set(['daily'])
+
+export function canonicalSpeedClass(value) {
+    const text = String(value || '').trim().toLowerCase().replace(/_/g, '')
+    if (!text || text === 'unknown') return null
+    return SPEED_ALIASES[text] || null
+}
+
+function sameSpeedFamily(left, right) {
+    if (DAILY_SPEEDS.has(left) || DAILY_SPEEDS.has(right)) {
+        return DAILY_SPEEDS.has(left) && DAILY_SPEEDS.has(right)
+    }
+    return LIVE_SPEEDS.has(left) && LIVE_SPEEDS.has(right)
+}
+
 export function resolveDisplaySpeedClass(storedSpeedClass, timeControl) {
+    const stored = canonicalSpeedClass(storedSpeedClass)
     const inferred = inferSpeedClassFromTimeControl(timeControl)
+    if (stored && inferred && !sameSpeedFamily(stored, inferred)) return stored
     if (inferred) return inferred
+    if (stored) return stored
     const key = String(storedSpeedClass || '').trim().toLowerCase()
     if (!key || key === 'unknown') return null
     return key
