@@ -15,6 +15,10 @@ _STUDY_LINE = re.compile(
     r'^\[StudyName\s+"(?:\\.|[^"\\])*"\][ \t]*$',
     re.MULTILINE,
 )
+_CHAPTER_LINE = re.compile(
+    r'^\[ChapterName\s+"(?:\\.|[^"\\])*"\][ \t]*$',
+    re.MULTILINE,
+)
 
 STUDY_NAME_MAX = 200
 
@@ -58,6 +62,40 @@ def initial_comment(pgn_text: str) -> str:
 def study_order_key(when: datetime, index: int) -> str:
     stamp = when.strftime("%Y%m%dT%H%M%S%f")
     return f"{stamp}:{int(index):04d}"
+
+
+def replace_chapter_name(pgn_text: str, new_name: str) -> str:
+    """Rewrite only the ChapterName tag. Movetext and the other headers stay put."""
+    name = str(new_name or "").strip()
+    if not name:
+        raise ValueError("Ingresá un nombre de capítulo.")
+    if len(name) > STUDY_NAME_MAX:
+        raise ValueError(
+            f"El nombre del capítulo es demasiado largo (máx. {STUDY_NAME_MAX} caracteres)."
+        )
+    text = str(pgn_text or "")
+    line = f'[ChapterName "{escape_pgn_string(name)}"]'
+    if _CHAPTER_LINE.search(text):
+        return _CHAPTER_LINE.sub(line, text, count=1)
+    headers: list[str] = []
+    rest_start = 0
+    lines = text.splitlines(keepends=True)
+    offset = 0
+    for raw in lines:
+        stripped = raw.strip()
+        if _TAG_LINE.match(stripped):
+            headers.append(raw)
+            offset += len(raw)
+            rest_start = offset
+            continue
+        if not stripped and headers:
+            offset += len(raw)
+            rest_start = offset
+            continue
+        break
+    if not headers:
+        return f"{line}\n\n{text.lstrip()}"
+    return f"{text[:rest_start].rstrip()}\n{line}\n{text[rest_start:].lstrip()}"
 
 
 def replace_study_name(pgn_text: str, new_name: str) -> str:

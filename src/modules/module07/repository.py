@@ -19,8 +19,10 @@ from modules.module07.study_library import (
     chapter_name_from_pgn,
     group_study_chapters,
     initial_comment,
+    replace_chapter_name,
     replace_study_name,
     study_for_game,
+    sort_chapters,
     study_name_from_pgn,
     study_order_key,
 )
@@ -418,6 +420,31 @@ def update_coach_game_study_pgn(
     master = game.master_game
     if master is None:
         raise ValueError("game has no master row")
+    new_master_id = item.content_game_id
+    if new_master_id != game.master_game_id:
+        clash = (
+            db.query(CoachGame)
+            .filter(
+                CoachGame.owner_user_id == owner_user_id,
+                CoachGame.content_game_id == new_master_id,
+                CoachGame.id != game.id,
+            )
+            .first()
+        )
+        if clash is not None:
+            raise ValueError(
+                "Ese capítulo quedó igual a otra partida. Cambiá el nombre del capítulo o el contenido."
+            )
+        upsert_master_game_from_coach_item(
+            db,
+            item,
+            imported_by=str(owner_user_id),
+            corpus_type=game.corpus_type or "personal",
+        )
+        game.master_game_id = new_master_id
+        game.content_game_id = new_master_id
+        db.flush()
+        master = db.query(Games).filter(Games.game_id == new_master_id).one()
     old_default = _default_display_title(game)
     master.pgn = item.pgn
     master.white_player = item.white_player
@@ -800,23 +827,50 @@ def rename_coach_study(
         if game is None or game.master_game is None:
             continue
         new_pgn = replace_study_name(game.master_game.pgn or "", new_name)
-        parsed = parse_games_from_pgn_text(new_pgn, max_games=1)
-        if not parsed.games:
-            raise ValueError("El PGN del capítulo quedó inválido.")
-        content_id = parsed.games[0].content_game_id
-        clash = (
-            db.query(CoachGame)
-            .filter(
-                CoachGame.owner_user_id == owner_user_id,
-                CoachGame.content_game_id == content_id,
-                CoachGame.id != game.id,
-            )
-            .first()
-        )
-        if clash is not None:
-            raise ValueError("Ese nombre deja dos capítulos con el mismo contenido.")
-        game.master_game.pgn = new_pgn
-        game.content_game_id = content_id
+        saved = update_coach_game_study_pgn(db, game_id, owner_user_id, new_pgn)
+        if saved is None:
+            continue
         updated += 1
-    db.commit()
     return {"updated": updated, "study_name": str(new_name).strip()}
+
+
+def reorder_coach_study_chapters(
+    db: Session,
+    owner_user_id: int,
+    study_name: str,
+    game_ids: list[str],
+) -> dict[str, Any]:
+    """Persist a new chapter order for one study. The PGN of each chapter stays put."""
+    current = str(study_name or "").strip()
+    if not current:
+        raise ValueError("Ingresá el estudio cuyos capítulos querés reordenar.")
+    rows = [row for row in _owned_study_rows(db, owner_user_id) if row["study_name"] == current]
+    if not rows:
+        raise ValueError("No hay un estudio con ese nombre.")
+    expected = [row["game_id"] for row in sort_chapters(rows)]
+    wanted = [str(game_id or "").strip() for game_id in game_ids]
+    if len(wanted) != len(expected) or set(wanted) != set(expected) or len(set(wanted)) != len(wanted):
+        raise ValueError("El orden tiene que incluir cada capítulo del estudio una sola vez.")
+    for index, game_id in enumerate(wanted):
+        game = get_game(db, game_id, owner_user_id)
+        if game is None:
+            raise ValueError("No hay un estudio con ese nombre.")
+        prov = dict(game.import_provenance or {})
+        prov["study_order"] = f"{index:04d}"
+        game.import_provenance = prov
+        flag_modified(game, "import_provenance")
+    db.commit()
+    return {"study_name": current, "game_ids": wanted}
+
+
+def rename_coach_chapter(
+    db: Session,
+    owner_user_id: int,
+    game_id: str,
+    chapter_name: str,
+) -> CoachGame | None:
+    game = get_game(db, game_id, owner_user_id)
+    if game is None or game.master_game is None:
+        return None
+    new_pgn = replace_chapter_name(game.master_game.pgn or "", chapter_name)
+    return update_coach_game_study_pgn(db, game_id, owner_user_id, new_pgn)

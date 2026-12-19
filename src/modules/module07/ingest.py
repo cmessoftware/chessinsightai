@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import io
 import re
 from dataclasses import dataclass
@@ -35,9 +34,9 @@ def ensure_fen_setup_headers(game: chess.pgn.Game) -> None:
 
 def _content_game_id(game: chess.pgn.Game) -> str:
     ensure_fen_setup_headers(game)
-    exporter = chess.pgn.StringExporter(headers=True, variations=False, comments=False)
-    pgn_str = game.accept(exporter)
-    return hashlib.sha256(pgn_str.encode("utf-8")).hexdigest()
+    from modules.game_import.master_games import master_game_id_from_pgn
+
+    return master_game_id_from_pgn(_export_game_pgn(game))
 
 
 def _export_game_pgn(game: chess.pgn.Game) -> str:

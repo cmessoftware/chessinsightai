@@ -70,7 +70,9 @@ from modules.module07.repository import (
     update_coach_game_study_pgn,
     list_coach_studies,
     coach_study_for_game,
+    rename_coach_chapter,
     rename_coach_study,
+    reorder_coach_study_chapters,
 )
 from modules.module07.pov_bulk import (
     apply_bulk_pov,
@@ -577,6 +579,11 @@ class StudyRenameBody(BaseModel):
     new_name: str = Field(min_length=1, max_length=200)
 
 
+class StudyChapterOrderBody(BaseModel):
+    study_name: str = Field(min_length=1, max_length=200)
+    game_ids: list[str] = Field(min_length=1)
+
+
 @router.get("/studies")
 def get_studies(request: Request, db: Session = Depends(get_db)):
     owner = _owner_id(request)
@@ -596,6 +603,19 @@ def patch_study_name(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@router.patch("/studies/chapters/order")
+def patch_study_chapter_order(
+    body: StudyChapterOrderBody,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner = _owner_id(request)
+    try:
+        return reorder_coach_study_chapters(db, owner, body.study_name, body.game_ids)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @router.get("/games/{game_id}/study")
 def get_game_study(game_id: str, request: Request, db: Session = Depends(get_db)):
     owner = _owner_id(request)
@@ -611,6 +631,7 @@ class GameDisplayPatchBody(BaseModel):
     pgn_text: Optional[str] = Field(default=None, max_length=400_000)
     manual_analysis: Optional[bool] = None
     external_references: Optional[str] = Field(default=None, max_length=8000)
+    chapter_name: Optional[str] = Field(default=None, max_length=200)
 
     @field_validator("display_title")
     @classmethod
@@ -620,6 +641,16 @@ class GameDisplayPatchBody(BaseModel):
         text = value.strip()
         if not text:
             raise ValueError("display_title cannot be blank")
+        return text
+
+    @field_validator("chapter_name")
+    @classmethod
+    def strip_chapter_name(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        text = value.strip()
+        if not text:
+            raise ValueError("Ingresá un nombre de capítulo.")
         return text
 
     @field_validator("pgn_text")
@@ -647,6 +678,7 @@ def patch_game_by_id(
         and body.pgn_text is None
         and body.manual_analysis is None
         and body.external_references is None
+        and body.chapter_name is None
     ):
         raise HTTPException(status_code=400, detail="Nada para actualizar")
     try:
@@ -669,11 +701,16 @@ def patch_game_by_id(
             row = update_coach_game_external_references(
                 db, game_id, owner, body.external_references
             )
+        if body.chapter_name is not None:
+            row = rename_coach_chapter(db, owner, game_id, body.chapter_name)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if row is None:
         raise HTTPException(status_code=404, detail="Game not found")
-    return _game_json(row, include_pgn=body.pgn_text is not None)
+    return _game_json(
+        row,
+        include_pgn=body.pgn_text is not None or body.chapter_name is not None,
+    )
 
 
 @router.get("/games/{game_id}")

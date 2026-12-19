@@ -10,7 +10,9 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from modules.module07.study_library import (
+    chapter_name_from_pgn,
     group_study_chapters,
+    replace_chapter_name,
     replace_study_name,
     study_for_game,
     study_name_from_pgn,
@@ -111,6 +113,17 @@ def test_equal_titles_of_different_names_stay_apart():
         ]
     )
     assert {row["study_name"] for row in spaced} == {"Final A", "Final B"}
+
+
+def test_rename_chapter_rewrites_only_chapter_name():
+    renamed = replace_chapter_name(PGN_A, 'Nuevo "capítulo"')
+    assert '[ChapterName "Nuevo \\"capítulo\\""]' in renamed
+    assert '[StudyName "Táctica \\"final\\""]' in renamed
+    assert "{Nota común}" in renamed
+    assert chapter_name_from_pgn(renamed) == 'Nuevo "capítulo"'
+    inserted = replace_chapter_name(PGN_B, "Final")
+    assert chapter_name_from_pgn(inserted) == "Final"
+    assert "[FEN " in inserted
 
 
 def test_rename_rewrites_only_study_name():
