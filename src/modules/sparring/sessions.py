@@ -1,0 +1,160 @@
+"""Sesiones de sparring: alta, lectura y paso a activa (SPAR-04)."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+
+import chess
+from sqlalchemy.orm import Session
+
+from models.sparring_models import (
+    SESSION_STATUS_ACTIVE,
+    SESSION_STATUS_CREATED,
+    SparringSession,
+)
+
+START_FEN = chess.STARTING_FEN
+ALLOWED_COLORS = frozenset({"white", "black"})
+ALLOWED_MODES = frozenset({"normal"})
+RATING_MIN = 1000
+RATING_MAX = 1900
+DEFAULT_ELO = 1500
+
+
+class SparringSessionError(ValueError):
+    """Pedido de sesión inválido."""
+
+
+class SparringSessionNotFound(LookupError):
+    """La sesión no existe o no es del usuario."""
+
+
+class SparringSessionStateError(RuntimeError):
+    """La transición de estado no corresponde."""
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _clamp_elo(value: int) -> int:
+    return max(RATING_MIN, min(RATING_MAX, int(value)))
+
+
+def _replay(initial_fen: str, prior_moves: list[str]) -> str:
+    try:
+        board = chess.Board(initial_fen)
+    except ValueError as exc:
+        raise SparringSessionError("FEN inicial inválida") from exc
+    if not board.is_valid():
+        raise SparringSessionError("FEN inicial inválida")
+    for uci in prior_moves:
+        try:
+            move = chess.Move.from_uci(uci)
+        except ValueError as exc:
+            raise SparringSessionError(f"Jugada previa inválida: {uci}") from exc
+        if move not in board.legal_moves:
+            raise SparringSessionError(f"Jugada previa ilegal: {uci}")
+        board.push(move)
+    return board.fen()
+
+
+def session_to_dict(row: SparringSession) -> dict:
+    prior = list(row.prior_moves or [])
+    return {
+        "id": row.id,
+        "owner_user_id": row.owner_user_id,
+        "initial_fen": row.initial_fen,
+        "prior_moves": prior,
+        "history_complete": bool(row.history_complete),
+        "current_fen": _replay(row.initial_fen, prior),
+        "human_color": row.human_color,
+        "mode": row.mode,
+        "time_control": row.time_control,
+        "model_config_snapshot": row.model_config_snapshot,
+        "plan_version_id": row.plan_version_id,
+        "exercise_version_id": row.exercise_version_id,
+        "status": row.status,
+        "result": row.result,
+        "termination_reason": row.termination_reason,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "started_at": row.started_at.isoformat() if row.started_at else None,
+        "finished_at": row.finished_at.isoformat() if row.finished_at else None,
+    }
+
+
+def create_session(
+    db: Session,
+    *,
+    owner_user_id: int,
+    human_color: str,
+    initial_fen: str | None = None,
+    prior_moves: list[str] | None = None,
+    history_complete: bool = True,
+    mode: str = "normal",
+    time_control: dict | None = None,
+    bot_elo: int = DEFAULT_ELO,
+    human_elo: int = DEFAULT_ELO,
+    plan_version_id: str | None = None,
+    exercise_version_id: str | None = None,
+) -> SparringSession:
+    color = (human_color or "").strip().lower()
+    if color not in ALLOWED_COLORS:
+        raise SparringSessionError("human_color debe ser white o black")
+    mode_name = (mode or "normal").strip().lower()
+    if mode_name not in ALLOWED_MODES:
+        raise SparringSessionError("En SPAR-04 el modo es normal")
+    fen = (initial_fen or START_FEN).strip()
+    moves = [str(item).strip() for item in (prior_moves or []) if str(item).strip()]
+    _replay(fen, moves)
+    snapshot = {
+        "provider": "maia3",
+        "bot_elo": _clamp_elo(bot_elo),
+        "human_elo": _clamp_elo(human_elo),
+    }
+    now = _now()
+    row = SparringSession(
+        id=str(uuid.uuid4()),
+        owner_user_id=owner_user_id,
+        initial_fen=fen,
+        prior_moves=moves,
+        history_complete=bool(history_complete),
+        human_color=color,
+        mode=mode_name,
+        time_control=time_control,
+        model_config_snapshot=snapshot,
+        plan_version_id=plan_version_id,
+        exercise_version_id=exercise_version_id,
+        status=SESSION_STATUS_CREATED,
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+def get_owned_session(db: Session, session_id: str, owner_user_id: int) -> SparringSession:
+    row = db.get(SparringSession, session_id)
+    if row is None or row.owner_user_id != owner_user_id:
+        raise SparringSessionNotFound(session_id)
+    return row
+
+
+def start_session(db: Session, session_id: str, owner_user_id: int) -> SparringSession:
+    row = get_owned_session(db, session_id, owner_user_id)
+    if row.status == SESSION_STATUS_ACTIVE:
+        return row
+    if row.status != SESSION_STATUS_CREATED:
+        raise SparringSessionStateError(
+            f"No se puede activar una sesión en estado {row.status}"
+        )
+    row.status = SESSION_STATUS_ACTIVE
+    row.started_at = _now()
+    row.updated_at = row.started_at
+    db.commit()
+    db.refresh(row)
+    return row
+

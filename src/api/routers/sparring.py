@@ -1,0 +1,108 @@
+"""SPAR-04 — alta y lectura de sesiones de sparring."""
+
+from __future__ import annotations
+
+from typing import Any, Literal, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from database import get_db
+from modules.sparring.sessions import (
+    SparringSessionError,
+    SparringSessionNotFound,
+    SparringSessionStateError,
+    create_session,
+    get_owned_session,
+    session_to_dict,
+    start_session,
+)
+
+router = APIRouter(prefix="/api/v1/sparring", tags=["sparring"])
+
+
+class SparringSessionCreate(BaseModel):
+    human_color: Literal["white", "black"]
+    initial_fen: Optional[str] = None
+    prior_moves: list[str] = Field(default_factory=list)
+    history_complete: bool = True
+    mode: str = "normal"
+    time_control: Optional[dict[str, Any]] = None
+    bot_elo: int = Field(default=1500, ge=1000, le=1900)
+    human_elo: int = Field(default=1500, ge=1000, le=1900)
+    plan_version_id: Optional[str] = None
+    exercise_version_id: Optional[str] = None
+
+
+def _require_user_id(request: Request) -> int:
+    user = getattr(request.state, "user", None) or {}
+    uid = user.get("user_id")
+    if uid is None:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return int(uid)
+
+
+def _http_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, SparringSessionNotFound):
+        return HTTPException(status_code=404, detail="Sesión no encontrada")
+    if isinstance(exc, SparringSessionStateError):
+        return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, SparringSessionError):
+        return HTTPException(status_code=422, detail=str(exc))
+    raise exc
+
+
+@router.post("/sessions")
+def post_sparring_session(
+    body: SparringSessionCreate,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner_id = _require_user_id(request)
+    try:
+        row = create_session(
+            db,
+            owner_user_id=owner_id,
+            human_color=body.human_color,
+            initial_fen=body.initial_fen,
+            prior_moves=body.prior_moves,
+            history_complete=body.history_complete,
+            mode=body.mode,
+            time_control=body.time_control,
+            bot_elo=body.bot_elo,
+            human_elo=body.human_elo,
+            plan_version_id=body.plan_version_id,
+            exercise_version_id=body.exercise_version_id,
+        )
+    except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
+        raise _http_error(exc) from exc
+    return session_to_dict(row)
+
+
+@router.get("/sessions/{session_id}")
+def get_sparring_session(
+    session_id: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner_id = _require_user_id(request)
+    try:
+        row = get_owned_session(db, session_id, owner_id)
+    except SparringSessionNotFound as exc:
+        raise _http_error(exc) from exc
+    return session_to_dict(row)
+
+
+@router.post("/sessions/{session_id}/start")
+def post_sparring_session_start(
+    session_id: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner_id = _require_user_id(request)
+    try:
+        row = start_session(db, session_id, owner_id)
+    except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
+        raise _http_error(exc) from exc
+    return session_to_dict(row)
