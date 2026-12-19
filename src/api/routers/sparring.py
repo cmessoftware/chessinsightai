@@ -1,4 +1,4 @@
-"""SPAR-04/05 — sesiones de sparring y jugadas idempotentes."""
+"""SPAR-04/05/06 — sesiones, jugadas y turno del bot."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from database import get_db
+from modules.sparring.bot_turn import maybe_play_bot_turn
 from modules.sparring.moves import (
     SparringMoveConflict,
     commit_human_move,
@@ -116,6 +117,7 @@ def post_sparring_session_start(
     owner_id = _require_user_id(request)
     try:
         row = start_session(db, session_id, owner_id)
+        row = maybe_play_bot_turn(db, row.id, owner_id)
     except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
         raise _http_error(exc) from exc
     return session_to_dict(row)
@@ -140,6 +142,7 @@ def post_sparring_session_move(
             elapsed_ms=body.elapsed_ms,
             clock_state=body.clock_state,
         )
+        row = maybe_play_bot_turn(db, row.id, owner_id)
     except (
         SparringSessionError,
         SparringSessionNotFound,
@@ -148,5 +151,5 @@ def post_sparring_session_move(
     ) as exc:
         raise _http_error(exc) from exc
     payload = session_to_dict(row)
-    payload["last_move"] = move_to_dict(move)
+    payload["last_move"] = move_to_dict(row.moves[-1] if row.moves else move)
     return payload

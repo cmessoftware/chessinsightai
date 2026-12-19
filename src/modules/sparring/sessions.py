@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from models.sparring_models import (
     SESSION_STATUS_ACTIVE,
     SESSION_STATUS_CREATED,
+    SESSION_STATUS_PAUSED,
     SparringSession,
 )
 
@@ -84,6 +85,7 @@ def session_to_dict(row: SparringSession) -> dict:
         "mode": row.mode,
         "time_control": row.time_control,
         "model_config_snapshot": row.model_config_snapshot,
+        "pause_reason": (row.model_config_snapshot or {}).get("pause_reason"),
         "plan_version_id": row.plan_version_id,
         "exercise_version_id": row.exercise_version_id,
         "status": row.status,
@@ -157,6 +159,15 @@ def get_owned_session(db: Session, session_id: str, owner_user_id: int) -> Sparr
 def start_session(db: Session, session_id: str, owner_user_id: int) -> SparringSession:
     row = get_owned_session(db, session_id, owner_user_id)
     if row.status == SESSION_STATUS_ACTIVE:
+        return row
+    if row.status == SESSION_STATUS_PAUSED:
+        snapshot = dict(row.model_config_snapshot or {})
+        snapshot.pop("pause_reason", None)
+        row.model_config_snapshot = snapshot
+        row.status = SESSION_STATUS_ACTIVE
+        row.updated_at = _now()
+        db.commit()
+        db.refresh(row)
         return row
     if row.status != SESSION_STATUS_CREATED:
         raise SparringSessionStateError(

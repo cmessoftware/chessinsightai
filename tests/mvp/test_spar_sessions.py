@@ -20,7 +20,13 @@ for path in (str(SRC), str(API)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-from models.sparring_models import SESSION_STATUS_FINISHED, SparringMove, SparringSession  # noqa: E402
+from models.sparring_models import (  # noqa: E402
+    SESSION_STATUS_FINISHED,
+    SparringModelPrediction,
+    SparringMove,
+    SparringSession,
+)
+from modules.sparring.simulated_adapter import SimulatedHumanMoveModel  # noqa: E402
 from routers.sparring import (  # noqa: E402
     SparringSessionCreate,
     get_sparring_session,
@@ -37,12 +43,21 @@ def db():
         poolclass=StaticPool,
     )
     SparringSession.__table__.create(engine)
+    SparringModelPrediction.__table__.create(engine)
     SparringMove.__table__.create(engine)
     session = sessionmaker(bind=engine)()
     try:
         yield session
     finally:
         session.close()
+
+
+@pytest.fixture(autouse=True)
+def _simulated_maia(monkeypatch):
+    monkeypatch.setattr(
+        "modules.sparring.bot_turn.get_sparring_model",
+        lambda: SimulatedHumanMoveModel(),
+    )
 
 
 def _request(user_id: int | None):

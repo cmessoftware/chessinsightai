@@ -20,7 +20,8 @@ for path in (str(SRC), str(API)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-from models.sparring_models import SparringMove, SparringSession  # noqa: E402
+from models.sparring_models import SparringModelPrediction, SparringMove, SparringSession  # noqa: E402
+from modules.sparring.simulated_adapter import SimulatedHumanMoveModel  # noqa: E402
 from routers.sparring import (  # noqa: E402
     SparringMoveCreate,
     SparringSessionCreate,
@@ -39,12 +40,21 @@ def db():
         poolclass=StaticPool,
     )
     SparringSession.__table__.create(engine)
+    SparringModelPrediction.__table__.create(engine)
     SparringMove.__table__.create(engine)
     session = sessionmaker(bind=engine)()
     try:
         yield session
     finally:
         session.close()
+
+
+@pytest.fixture(autouse=True)
+def _simulated_maia(monkeypatch):
+    monkeypatch.setattr(
+        "modules.sparring.bot_turn.get_sparring_model",
+        lambda: SimulatedHumanMoveModel(),
+    )
 
 
 def _request(user_id: int | None):
@@ -71,14 +81,13 @@ def test_human_move_advances_fen(db):
         _request(7),
         db,
     )
-    board = chess.Board()
-    board.push_uci("e2e4")
-    assert played["current_fen"] == board.fen()
-    assert played["last_move"]["ply"] == 1
-    assert played["last_move"]["actor"] == "human"
-    assert len(played["moves"]) == 1
+    assert played["moves"][0]["uci"] == "e2e4"
+    assert played["moves"][0]["actor"] == "human"
+    assert played["moves"][1]["actor"] == "bot"
+    assert len(played["moves"]) == 2
     read = get_sparring_session(started["id"], _request(7), db)
-    assert read["current_fen"] == board.fen()
+    assert read["current_fen"] == played["current_fen"]
+    assert read["current_fen"] != chess.STARTING_FEN
 
 
 def test_same_request_id_is_idempotent(db):
@@ -87,7 +96,7 @@ def test_same_request_id_is_idempotent(db):
     first = post_sparring_session_move(started["id"], body, _request(7), db)
     second = post_sparring_session_move(started["id"], body, _request(7), db)
     assert second["last_move"]["id"] == first["last_move"]["id"]
-    assert len(second["moves"]) == 1
+    assert len(second["moves"]) == 2
 
 
 def test_same_request_id_with_other_move_conflicts(db):
@@ -107,7 +116,7 @@ def test_same_request_id_with_other_move_conflicts(db):
         )
     assert caught.value.status_code == 409
     read = get_sparring_session(started["id"], _request(7), db)
-    assert len(read["moves"]) == 1
+    assert len(read["moves"]) == 2
     assert read["moves"][0]["uci"] == "e2e4"
 
 
@@ -128,7 +137,7 @@ def test_late_expected_ply_does_not_add_move(db):
         )
     assert caught.value.status_code == 409
     read = get_sparring_session(started["id"], _request(7), db)
-    assert len(read["moves"]) == 1
+    assert len(read["moves"]) == 2
 
 
 def test_illegal_move_is_rejected(db):
@@ -166,6 +175,7 @@ def test_black_human_cannot_move_first(db):
         db,
     )
     started = post_sparring_session_start(created["id"], _request(7), db)
+    assert started["moves"][0]["actor"] == "bot"
     with pytest.raises(HTTPException) as caught:
         post_sparring_session_move(
             started["id"],

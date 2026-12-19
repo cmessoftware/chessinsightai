@@ -1,6 +1,6 @@
 # Issues · Sparring Maia servidor (CI-SPAR-01)
 
-**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04 está en `feature/07_204_spar_04_sessions`. SPAR-05 se reaplica en `feature/07_205_spar_05_session_moves`.  
+**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04 está en `feature/07_204_spar_04_sessions`. SPAR-05 está en `feature/07_205_spar_05_session_moves`. SPAR-06 se reaplica en `feature/07_206_spar_06_bot_turn`.  
 **Actualizado:** 2026-12-19  
 
 **Spec origen:** [spec_sparring_maia_stockfish_unificado.md](../../spec_sparring_maia_stockfish_unificado.md) [§4 CI-SPAR-01 BASE](../../spec_sparring_maia_stockfish_unificado.md#4-ci-spar-01--sparring-base) · [mapa SPAR-*](../../spec_sparring_maia_stockfish_unificado.md#10-mapa-de-implementación-spar)  
@@ -42,7 +42,7 @@
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-03">SPAR-03</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-01">SPAR-01</a></td><td>Adaptador Maia-3: UCI (<code>maia3-5m</code> / <code>python -m maia3.uci</code>), opciones <code>Elo</code>/<code>SelfElo</code>/<code>OppoElo</code>, <code>--use-uci-history</code>, cache key con historial</td><td>🔄 WIP</td><td>Reaplicado desde #205 en <code>feature/07_203_spar_03_maia_reapply</code> sobre el <code>main</code> de #327. Adaptador UCI, presets −100/0/+100 y cache key con historial</td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-04">SPAR-04</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-02">SPAR-02</a></td><td>API: <code>POST/GET /sparring/sessions</code>, estados <code>created→active→finished</code></td><td>🔄 WIP</td><td><code>POST/GET /api/v1/sparring/sessions</code> y <code>POST .../start</code> pasan de created a active. Solo el dueño lee la sesión. El cierre queda en SPAR-07. <code>feature/07_204_spar_04_sessions</code></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-05">SPAR-05</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-04">SPAR-04</a></td><td>API moves: <code>expected_ply</code> + <code>request_id</code>; unicidad <code>(session_id, ply)</code></td><td>🔄 WIP</td><td><code>POST /api/v1/sparring/sessions/{id}/moves</code>. Reintento con el mismo <code>request_id</code> no duplica el ply. Un ply tardío responde 409. El turno del bot queda en SPAR-06. <code>feature/07_205_spar_05_session_moves</code></td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-06">SPAR-06</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-03">SPAR-03</a></td><td>Worker turno bot: latencia real, timeout, pausa si falla Maia (sin sustituto SF)</td><td>⬜ Todo</td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#45-aceptación-spar">Aceptación §4.5</a> #4; registrar <code>ModelPrediction.latency</code></td></tr>
+<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-06">SPAR-06</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-03">SPAR-03</a></td><td>Worker turno bot: latencia real, timeout, pausa si falla Maia (sin sustituto SF)</td><td>🔄 WIP</td><td>Tras el start o la jugada humana, el bot responde y guarda <code>ModelPrediction.latency_ms</code>. Si Maia falla o supera el timeout, la sesión pasa a paused. <code>feature/07_206_spar_06_bot_turn</code></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-07">SPAR-07</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-05">SPAR-05</a></td><td><code>finish</code> / abandono / reloj: reglas chess.js + terminación registrada</td><td>⬜ Todo</td><td>Modo normal MVP; <a href="../../spec_sparring_maia_stockfish_unificado.md#42-flujo">§4.2</a></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-08">SPAR-08</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-07">SPAR-07</a></td><td>UI: configuración (color, nivel, modo, ritmo opcional); tablero = <strong>reutilizar Coach</strong> (<code>ChessinsightBoard</code>, layout <code>CoachStudyWorkspace</code>, sin eval en vivo; <a href="../../spec_sparring_maia_stockfish_unificado.md#441-paridad-visual-con-coach-tablero-compartido">§4.4.1</a>)</td><td>⬜ Todo</td><td><code>feature/11_200_sparring_board_ui</code>; FEAT-069 subnav + home</td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-09">SPAR-09</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-07">SPAR-07</a></td><td>Job post-sesión Stockfish: <code>POST .../analysis</code> idempotente, procedencia sparring</td><td>⬜ Todo</td><td>DEEP-03 / module07; perfil liviano MVP</td></tr>
@@ -103,8 +103,8 @@ La humanización del tiempo de Maia es SPAR-22…26. SPAR-21 sigue siendo el ree
 </thead>
 <tbody>
 <tr><td>✅ Done</td><td>SPAR-01, SPAR-02</td></tr>
-<tr><td>🔄 WIP</td><td>SPAR-03, SPAR-04, SPAR-05</td></tr>
-<tr><td>⬜ Todo</td><td>SPAR-06…15, SPAR-21…26, SPAR-A1, SPAR-A2</td></tr>
+<tr><td>🔄 WIP</td><td>SPAR-03, SPAR-04, SPAR-05, SPAR-06</td></tr>
+<tr><td>⬜ Todo</td><td>SPAR-07…15, SPAR-21…26, SPAR-A1, SPAR-A2</td></tr>
 </tbody>
 </table>
 

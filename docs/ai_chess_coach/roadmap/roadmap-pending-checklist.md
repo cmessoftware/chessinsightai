@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-19 (UTC) · **Ítems:** 87
+**Actualizado:** 2026-12-19 (UTC) · **Ítems:** 85
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -100,7 +100,6 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 
 Tracker: [`issues-plan-implementacion-sparring-maia.md`](./deep_analysis/issues-plan-implementacion-sparring-maia.md)
 
-- [ ] **SPAR-06** ⬜ Todo — Worker turno bot: latencia, timeout, pausa si falla Maia (sin sustituto SF)
 - [ ] **SPAR-07** ⬜ Todo — `finish` / abandono / reloj: reglas chess.js + terminación registrada
 - [ ] **SPAR-08** ⬜ Todo — UI: configuración (color, nivel, modo), tablero juego sin eval en vivo
 - [ ] **SPAR-09** ⬜ Todo — Job post-sesión Stockfish: `POST .../analysis` idempotente, procedencia sparring
