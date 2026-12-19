@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { glyphBadgeBox, uciDestinationSquare } from './coachMoveGlyph.js'
+import { glyphBadgeBox, nagBadgeColors, nagPgnColor, uciDestinationSquare } from './coachMoveGlyph.js'
 
 describe('coachMoveGlyph', () => {
     it('reads the destination square from UCI', () => {
@@ -14,5 +14,13 @@ describe('coachMoveGlyph', () => {
         const blackH8 = glyphBadgeBox('h8', 'black', width)
         expect(whiteH8.top).toBeLessThan(blackH8.top)
         expect(whiteH8.left).toBeGreaterThan(glyphBadgeBox('a8', 'white', width).left)
+    })
+
+    it('uses the board badge colors for PGN symbols', () => {
+        expect(nagBadgeColors('!!').bg).toBe('#1baca6')
+        expect(nagPgnColor('!!')).toBe('#1baca6')
+        expect(nagPgnColor('?')).toBe('#e69f00')
+        expect(nagPgnColor('??')).toBe('#ca3431')
+        expect(nagPgnColor('+-')).toBe('#222')
     })
 })

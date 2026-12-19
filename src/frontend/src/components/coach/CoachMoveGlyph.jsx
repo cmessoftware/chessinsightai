@@ -1,25 +1,13 @@
 import React from 'react'
 import { Box } from '@mui/material'
-import { glyphBadgeBox } from '../../utils/coachMoveGlyph.js'
-
-const NAG_BADGE = {
-    '!!': { bg: '#1baca6', fg: '#fff' },
-    '!': { bg: '#629924', fg: '#fff' },
-    '!?': { bg: '#5c8a2b', fg: '#fff' },
-    '?!': { bg: '#e69f00', fg: '#fff' },
-    '?': { bg: '#e69f00', fg: '#fff' },
-    '??': { bg: '#ca3431', fg: '#fff' },
-    '+-': { bg: '#f4f4f4', fg: '#222' },
-    '-+': { bg: '#222', fg: '#fff' },
-    '==': { bg: '#6b6b6b', fg: '#fff' },
-}
+import { glyphBadgeBox, nagBadgeColors } from '../../utils/coachMoveGlyph.js'
 
 /** FEAT-091: NAG glyph on the top-right of the piece that just moved. */
 export default function CoachMoveGlyph({ square, nag, orientation = 'white', boardWidth }) {
     const symbol = String(nag || '').trim()
     if (!square || !symbol || !boardWidth) return null
     const box = glyphBadgeBox(square, orientation, boardWidth)
-    const colors = NAG_BADGE[symbol] || { bg: '#333', fg: '#fff' }
+    const colors = nagBadgeColors(symbol)
     return (
         <Box
             aria-label={`Símbolo ${symbol}`}
