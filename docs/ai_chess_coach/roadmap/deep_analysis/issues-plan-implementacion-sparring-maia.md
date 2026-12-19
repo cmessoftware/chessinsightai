@@ -1,7 +1,7 @@
 # Issues · Plan de implementación — Sparring Maia (CI-SPAR-01)
 
-**Estado:** Planificación activa. El núcleo Maia servidor está escrito en PRs de octubre y no está en `main`.  
-**Actualizado:** 2026-12-15
+**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 se reaplica en su propia rama.  
+**Actualizado:** 2026-12-18
 **Spec:** [spec_sparring_maia_stockfish_unificado.md](../../spec_sparring_maia_stockfish_unificado.md) §4 (BASE sparring)  
 **Arquitectura:** [architecture-sparring-maia-module.md](./architecture-sparring-maia-module.md) · [architecture-shared-analysis-platform.md](./architecture-shared-analysis-platform.md)
 
@@ -11,9 +11,9 @@
 
 **Precondiciones:** Auth estable; tablero Coach reutilizable (`ChessinsightBoard`, `CoachStudyWorkspace`); worker Stockfish de partidas ya en `module07`; decisión deploy Maia-3 documentada en SPAR-01.
 
-## Estado frente a `main` (2026-12-15)
+## Estado frente a `main` (2026-12-18)
 
-`origin/main` es `4924b71`. En `main` no hay router, modelos ni UI de sparring. Los cinco PRs se cerraron sin merge el 2026-12-15; las ramas viejas siguen en el remoto. Esta rama, `feature/07_201_spar_01_maia_reapply`, reaplica SPAR-01 sobre el `main` actual.
+`origin/main` incluye SPAR-01 (#326) y SPAR-02 (#327): OpenSpec Maia-3, `maia_settings.py`, modelos y migración `20261028_000001`. Todavía no hay router de sesiones ni UI de sparring. Esta rama, `feature/07_203_spar_03_maia_reapply`, reaplica SPAR-03 sobre ese `main`.
 
 | PR | Rama | Base del PR | Commits detrás de `main` | Qué aporta |
 | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@
 
 Los PRs se cerraron sin merge. La retoma trae solo el código de producto, sin `VERSION`, `README.md` ni el tracker de pedagogía de octubre que arrastraba #206. La migración de SPAR-02 tiene que revisar `20261203_000001` (`mental_reviews`), no `20261019_000001`. Los puntos calientes al reaplicar son `database_models.py`, `main.py`, `App.tsx` y `CoachSubNav.jsx`.
 
-**Siguiente entrega:** SPAR-02 en su propia rama, desde esta. Después SPAR-03 y el status de FEAT-069. #200 queda cerrado; el borrador de ejercicios no bloquea la API de sesiones.
+**Siguiente entrega:** SPAR-03 en `feature/07_203_spar_03_maia_reapply`. Después SPAR-04. El status de FEAT-069 sigue aparte. #200 queda cerrado; el borrador de ejercicios no bloquea la API de sesiones.
 
 Los IDs SPAR-16…21 de este plan son los de la spec (§4.7 tutor, §4.8 antiimpulsividad, §4.9 conceptos, §4.10 reentrenamiento). La humanización del tiempo de Maia vive en el [mini plan servidor](./issues-sparring-maia-server-mini-plan.md) como SPAR-22…26.
 
@@ -38,9 +38,9 @@ Los IDs SPAR-16…21 de este plan son los de la spec (§4.7 tutor, §4.8 antiimp
 <tr><th>Tipo-Id</th><th>IdRel</th><th>Descripción</th><th>Estado</th><th>Comentarios</th></tr>
 </thead>
 <tbody>
-<tr><td>SPAR-01</td><td></td><td>OpenSpec: binario Maia, pesos, licencias, variables <code>MAIA_*</code> / GPU opcional</td><td>🔄 WIP</td><td>Reaplicado desde #201 en <code>feature/07_201_spar_01_maia_reapply</code>. #201 cerrado sin merge</td></tr>
-<tr><td>SPAR-02</td><td></td><td>Migraciones <code>SparringSession</code>, <code>SparringMove</code>, <code>ModelPrediction</code> (campos spec §4.3)</td><td>🔄 WIP</td><td>Reaplicado en <code>feature/07_200_sparring_schema_reapply</code>. <code>down_revision</code> es <code>20261203_000001</code>. #202 cerrado sin merge</td></tr>
-<tr><td>SPAR-03</td><td>SPAR-01</td><td>Adaptador Maia servidor: UCI, presets nivel (−100/0/+100), cache key con historial</td><td>⬜ Todo</td><td>Código en #205 (<code>maia_adapter.py</code>, <code>simulated_adapter.py</code>). Reaplicar sobre el SPAR-02 ya reencadenado</td></tr>
+<tr><td>SPAR-01</td><td></td><td>OpenSpec: binario Maia, pesos, licencias, variables <code>MAIA_*</code> / GPU opcional</td><td>✅ Done</td><td>Mergeado en #326. Runbook y <code>maia_settings.py</code></td></tr>
+<tr><td>SPAR-02</td><td></td><td>Migraciones <code>SparringSession</code>, <code>SparringMove</code>, <code>ModelPrediction</code> (campos spec §4.3)</td><td>✅ Done</td><td>Mergeado en #327. <code>down_revision</code> es <code>20261203_000001</code></td></tr>
+<tr><td>SPAR-03</td><td>SPAR-01</td><td>Adaptador Maia servidor: UCI, presets nivel (−100/0/+100), cache key con historial</td><td>🔄 WIP</td><td>Reaplicado en <code>feature/07_203_spar_03_maia_reapply</code>: <code>maia_adapter.py</code>, simulado, presets y cache key con historial</td></tr>
 <tr><td>SPAR-04</td><td>SPAR-02</td><td>API: <code>POST/GET /sparring/sessions</code>, estados <code>created→active→finished</code></td><td>⬜ Todo</td><td>Spec §4.3; auth owner</td></tr>
 <tr><td>SPAR-05</td><td>SPAR-04</td><td>API moves: <code>expected_ply</code> + <code>request_id</code>, unicidad <code>(session_id, ply)</code></td><td>⬜ Todo</td><td>Idempotencia spec §2.4</td></tr>
 <tr><td>SPAR-06</td><td>SPAR-03</td><td>Worker turno bot: latencia, timeout, pausa si falla Maia (sin sustituto SF)</td><td>⬜ Todo</td><td>Aceptación SPAR #4</td></tr>
@@ -84,12 +84,13 @@ SPAR-21 amplía SPAR-13 después del núcleo MVP. Reutiliza contexto PGN/FEN, re
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>🔄 WIP</td><td>SPAR-01, SPAR-02</td></tr>
-<tr><td>⬜ Todo</td><td>SPAR-03…19, SPAR-21</td></tr>
+<tr><td>✅ Done</td><td>SPAR-01, SPAR-02</td></tr>
+<tr><td>🔄 WIP</td><td>SPAR-03</td></tr>
+<tr><td>⬜ Todo</td><td>SPAR-04…19, SPAR-21</td></tr>
 </tbody>
 </table>
 
-**Orden sugerido (MVP):** SPAR-01 en `feature/07_201_spar_01_maia_reapply` → SPAR-02 (migración reencadenada a `20261203_000001`) → SPAR-03 → status FEAT-069 → SPAR-04 → SPAR-05 → SPAR-06 → SPAR-07 → SPAR-08 → SPAR-09 → SPAR-10 → SPAR-11 → SPAR-12 → SPAR-13.
+**Orden sugerido (MVP):** SPAR-01 y SPAR-02 ya en `main`. Seguir con SPAR-03 → status FEAT-069 → SPAR-04 → SPAR-05 → SPAR-06 → SPAR-07 → SPAR-08 → SPAR-09 → SPAR-10 → SPAR-11 → SPAR-12 → SPAR-13.
 
 **Después del MVP:** SPAR-16 → SPAR-17 → SPAR-19 (con SPAR-13 y análisis posterior). SPAR-18 es independiente de la pausa. SPAR-20 queda en backlog futuro tras validar casos concretos. SPAR-14 (modos avanzados), integración STRAT/INST (spec §5–6) y SPAR-15 (si DEEP **C** está en prod) conservan sus dependencias propias.
 
