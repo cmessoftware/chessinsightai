@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- SPAR-02 vuelve a partir de SPAR-01: tablas de sesión, jugada y predicción. La migración queda detrás de `20261203_000001` (#327).
 - SPAR-01 vuelve a partir del main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook de Windows (#326). Los PRs #200, #201, #202, #205 y #206 se cerraron sin merge.
 - El tracker de UI marca FEAT-140 como Done (#334).
 - El tracker de UI registra BUG-136 y FEAT-136…139. FEAT-138 y FEAT-139 quedan en WIP (#333).
@@ -152,6 +153,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-15 | [#327](https://github.com/cmessoftware/chessinsightai/pull/327) | En revisión | SPAR-02 reaplica las tablas de sesión, jugada y predicción. La migración queda detrás de `20261203_000001`. |
 | 2026-12-15 | [#326](https://github.com/cmessoftware/chessinsightai/pull/326) | En revisión | SPAR-01 se reaplica sobre el main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook. #200, #201, #202, #205 y #206 quedan cerrados sin merge. |
 | 2026-12-19 | [#334](https://github.com/cmessoftware/chessinsightai/pull/334) | En revisión | Los símbolos del listado PGN usan los mismos colores que el glifo del tablero. FEAT-140. |
 | 2026-12-19 | [#333](https://github.com/cmessoftware/chessinsightai/pull/333) | En revisión | Los capítulos de un estudio conservan su PGN y se pueden editar, borrar, reordenar y ampliar. BUG-136. FEAT-136…139. |
