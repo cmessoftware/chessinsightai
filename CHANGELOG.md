@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- SPAR-03 vuelve a partir del main actual: adaptador Maia UCI, proveedor simulado, presets de nivel y cache key con historial (#335).
 - En el listado PGN, los símbolos de la jugada usan los mismos colores que el glifo del tablero (FEAT-140, #334).
 - En un estudio se puede editar el nombre del capítulo, eliminarlo con confirmación, reordenarlo arrastrándolo y crear una partida nueva que queda en ese mismo estudio (FEAT-136, FEAT-137, FEAT-138, FEAT-139, #333).
 - En Historial de reportes, «Solo míos» deja los reportes del usuario de la sesión. El listado del equipo sigue disponible (FEAT-128, #330).
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- El tracker de sparring marca SPAR-01 y SPAR-02 como Done y SPAR-03 como WIP (#335).
 - SPAR-02 vuelve a partir de SPAR-01: tablas de sesión, jugada y predicción. La migración queda detrás de `20261203_000001` (#327).
 - SPAR-01 vuelve a partir del main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook de Windows (#326). Los PRs #200, #201, #202, #205 y #206 se cerraron sin merge.
 - El tracker de UI marca FEAT-140 como Done (#334).
@@ -153,6 +155,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-19 | [#335](https://github.com/cmessoftware/chessinsightai/pull/335) | En revisión | SPAR-03 reaplica el adaptador Maia UCI, los presets de nivel y la cache con historial. |
 | 2026-12-15 | [#327](https://github.com/cmessoftware/chessinsightai/pull/327) | En revisión | SPAR-02 reaplica las tablas de sesión, jugada y predicción. La migración queda detrás de `20261203_000001`. |
 | 2026-12-15 | [#326](https://github.com/cmessoftware/chessinsightai/pull/326) | En revisión | SPAR-01 se reaplica sobre el main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook. #200, #201, #202, #205 y #206 quedan cerrados sin merge. |
 | 2026-12-19 | [#334](https://github.com/cmessoftware/chessinsightai/pull/334) | En revisión | Los símbolos del listado PGN usan los mismos colores que el glifo del tablero. FEAT-140. |
