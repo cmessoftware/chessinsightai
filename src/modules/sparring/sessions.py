@@ -62,13 +62,24 @@ def _replay(initial_fen: str, prior_moves: list[str]) -> str:
 
 def session_to_dict(row: SparringSession) -> dict:
     prior = list(row.prior_moves or [])
+    played = [move.uci for move in list(row.moves or [])]
     return {
         "id": row.id,
         "owner_user_id": row.owner_user_id,
         "initial_fen": row.initial_fen,
         "prior_moves": prior,
         "history_complete": bool(row.history_complete),
-        "current_fen": _replay(row.initial_fen, prior),
+        "current_fen": _replay(row.initial_fen, prior + played),
+        "moves": [
+            {
+                "ply": move.ply,
+                "uci": move.uci,
+                "actor": move.actor,
+                "resulting_fen": move.resulting_fen,
+                "request_id": move.request_id,
+            }
+            for move in list(row.moves or [])
+        ],
         "human_color": row.human_color,
         "mode": row.mode,
         "time_control": row.time_control,

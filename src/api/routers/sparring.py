@@ -1,4 +1,4 @@
-"""SPAR-04 — alta y lectura de sesiones de sparring."""
+"""SPAR-04/05 — sesiones de sparring y jugadas idempotentes."""
 
 from __future__ import annotations
 
@@ -9,6 +9,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from database import get_db
+from modules.sparring.moves import (
+    SparringMoveConflict,
+    commit_human_move,
+    move_to_dict,
+)
 from modules.sparring.sessions import (
     SparringSessionError,
     SparringSessionNotFound,
@@ -35,6 +40,14 @@ class SparringSessionCreate(BaseModel):
     exercise_version_id: Optional[str] = None
 
 
+class SparringMoveCreate(BaseModel):
+    uci: str
+    expected_ply: int = Field(ge=1)
+    request_id: str = Field(min_length=1, max_length=64)
+    elapsed_ms: Optional[int] = Field(default=None, ge=0)
+    clock_state: Optional[dict[str, Any]] = None
+
+
 def _require_user_id(request: Request) -> int:
     user = getattr(request.state, "user", None) or {}
     uid = user.get("user_id")
@@ -46,7 +59,7 @@ def _require_user_id(request: Request) -> int:
 def _http_error(exc: Exception) -> HTTPException:
     if isinstance(exc, SparringSessionNotFound):
         return HTTPException(status_code=404, detail="Sesión no encontrada")
-    if isinstance(exc, SparringSessionStateError):
+    if isinstance(exc, (SparringSessionStateError, SparringMoveConflict)):
         return HTTPException(status_code=409, detail=str(exc))
     if isinstance(exc, SparringSessionError):
         return HTTPException(status_code=422, detail=str(exc))
@@ -106,3 +119,34 @@ def post_sparring_session_start(
     except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
         raise _http_error(exc) from exc
     return session_to_dict(row)
+
+
+@router.post("/sessions/{session_id}/moves")
+def post_sparring_session_move(
+    session_id: str,
+    body: SparringMoveCreate,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner_id = _require_user_id(request)
+    try:
+        row, move = commit_human_move(
+            db,
+            session_id,
+            owner_id,
+            uci=body.uci,
+            expected_ply=body.expected_ply,
+            request_id=body.request_id,
+            elapsed_ms=body.elapsed_ms,
+            clock_state=body.clock_state,
+        )
+    except (
+        SparringSessionError,
+        SparringSessionNotFound,
+        SparringSessionStateError,
+        SparringMoveConflict,
+    ) as exc:
+        raise _http_error(exc) from exc
+    payload = session_to_dict(row)
+    payload["last_move"] = move_to_dict(move)
+    return payload

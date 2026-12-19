@@ -20,7 +20,7 @@ for path in (str(SRC), str(API)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-from models.sparring_models import SESSION_STATUS_FINISHED, SparringSession  # noqa: E402
+from models.sparring_models import SESSION_STATUS_FINISHED, SparringMove, SparringSession  # noqa: E402
 from routers.sparring import (  # noqa: E402
     SparringSessionCreate,
     get_sparring_session,
@@ -37,6 +37,7 @@ def db():
         poolclass=StaticPool,
     )
     SparringSession.__table__.create(engine)
+    SparringMove.__table__.create(engine)
     session = sessionmaker(bind=engine)()
     try:
         yield session
