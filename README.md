@@ -1,5 +1,5 @@
-# CHESS TRAINER - Versión: v0.1.1095-8ad1609
-# CHESS TRAINER - Versión: v0.1.1095-8ad1609
+# CHESS TRAINER - Versión: v0.1.1097-4a00dab
+# CHESS TRAINER - Versión: v0.1.1097-4a00dab
 
 # chessinsightai
 
