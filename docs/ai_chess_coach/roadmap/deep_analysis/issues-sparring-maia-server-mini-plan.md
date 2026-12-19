@@ -1,7 +1,7 @@
 # Issues · Sparring Maia servidor (CI-SPAR-01)
 
-**Estado:** Planificación activa (post Phase 2 mínimo)  
-**Actualizado:** 2026-10-28  
+**Estado:** Planificación activa. SPAR-01…03 y el status de FEAT-069 están en PRs de octubre, 453 commits detrás de `main`.  
+**Actualizado:** 2026-12-15  
 
 **Spec origen:** [spec_sparring_maia_stockfish_unificado.md](../../spec_sparring_maia_stockfish_unificado.md) [§4 CI-SPAR-01 BASE](../../spec_sparring_maia_stockfish_unificado.md#4-ci-spar-01--sparring-base) · [mapa SPAR-*](../../spec_sparring_maia_stockfish_unificado.md#10-mapa-de-implementación-spar)  
 **Arquitectura:** [architecture-sparring-maia-module.md](./architecture-sparring-maia-module.md) · [architecture-shared-analysis-platform.md](./architecture-shared-analysis-platform.md)  
@@ -24,7 +24,7 @@
 | **UI sparring** | Configuración, tablero, revisión; nivel solicitado/efectivo (§4.4) | Falta configuración **estilo Lucas Chess** (retardo fijo / aleatorio / presets) |
 | **Worker [SPAR-06](../../spec_sparring_maia_stockfish_unificado.md#spar-06)** | Latencia, timeout, pausa (plan previo) | Mide latencia real; **no** expone `think_delay_ms` al cliente ni en snapshot |
 
-**Conclusión:** la spec cubre **Maia servidor + idempotencia + SF posterior**; **no** incluye humanizar el tiempo de respuesta del bot. Referencia producto: en **Lucas Chess** (motor oponente) se configura tiempo de reflexión simulado (fijo o rango aleatorio), independiente de que el motor ya haya calculado. ChessInsight debe modelarlo en **[SPAR-16…SPAR-19](../../spec_sparring_maia_stockfish_unificado.md#10-mapa-de-implementación-spar)** (no mezclar delay de UX con latencia de infra ni descontar reloj humano por fallos Maia).
+**Conclusión:** la spec cubre **Maia servidor + idempotencia + SF posterior**; **no** incluye humanizar el tiempo de respuesta del bot. Referencia producto: en **Lucas Chess** (motor oponente) se configura tiempo de reflexión simulado (fijo o rango aleatorio), independiente de que el motor ya haya calculado. ChessInsight lo modela en **SPAR-22…SPAR-26** (esta tabla). Esos IDs no son los SPAR-16…21 del [plan de implementación](./issues-plan-implementacion-sparring-maia.md), que siguen siendo tutor, antiimpulsividad y reentrenamiento.
 
 ---
 
@@ -37,9 +37,9 @@
 <tr><th>Tipo-Id</th><th>IdRel</th><th>Descripción</th><th>Estado</th><th>Comentarios</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-01">SPAR-01</a></td><td></td><td>OpenSpec: binario Maia, pesos, licencias, variables <code>MAIA_*</code> / GPU opcional</td><td>✅ Done</td><td><a href="../../devops/spar-01-openspec-maia3.md">spar-01-openspec-maia3.md</a> · <a href="../../devops/spar-01-maia-local-windows.md">runbook</a> · <code>maia_settings.py</code> · <a href="./sources/maia_mocktest.md">smoke</a></td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-02">SPAR-02</a></td><td></td><td>Migraciones <code>SparringSession</code>, <code>SparringMove</code>, <code>ModelPrediction</code> (<a href="../../spec_sparring_maia_stockfish_unificado.md#43-datos-y-api">§4.3</a>)</td><td>✅ Done</td><td><code>feature/07_200_sparring_schema</code></td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-03">SPAR-03</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-01">SPAR-01</a></td><td>Adaptador Maia-3: UCI (<code>maia3-5m</code> / <code>python -m maia3.uci</code>), opciones <code>Elo</code>/<code>SelfElo</code>/<code>OppoElo</code>, <code>--use-uci-history</code>, cache key con historial</td><td>✅ Done</td><td><code>feature/07_203_spar_03_maia_adapter</code></td></tr>
+<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-01">SPAR-01</a></td><td></td><td>OpenSpec: binario Maia, pesos, licencias, variables <code>MAIA_*</code> / GPU opcional</td><td>🔄 WIP</td><td>Reaplicado desde #201 en <code>feature/07_201_spar_01_maia_reapply</code>. #201 cerrado sin merge. Runbook y <code>maia_settings.py</code></td></tr>
+<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-02">SPAR-02</a></td><td></td><td>Migraciones <code>SparringSession</code>, <code>SparringMove</code>, <code>ModelPrediction</code> (<a href="../../spec_sparring_maia_stockfish_unificado.md#43-datos-y-api">§4.3</a>)</td><td>🔄 WIP</td><td>Código en <a href="https://github.com/cmessoftware/chessinsightai/pull/202">#202</a>. Reencadenar la migración a <code>20261203_000001</code></td></tr>
+<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-03">SPAR-03</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-01">SPAR-01</a></td><td>Adaptador Maia-3: UCI (<code>maia3-5m</code> / <code>python -m maia3.uci</code>), opciones <code>Elo</code>/<code>SelfElo</code>/<code>OppoElo</code>, <code>--use-uci-history</code>, cache key con historial</td><td>🔄 WIP</td><td>Código en <a href="https://github.com/cmessoftware/chessinsightai/pull/205">#205</a>. Reaplicar después de SPAR-02</td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-04">SPAR-04</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-02">SPAR-02</a></td><td>API: <code>POST/GET /sparring/sessions</code>, estados <code>created→active→finished</code></td><td>⬜ Todo</td><td>Auth owner; <a href="../../spec_sparring_maia_stockfish_unificado.md#43-datos-y-api">§4.3</a></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-05">SPAR-05</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-04">SPAR-04</a></td><td>API moves: <code>expected_ply</code> + <code>request_id</code>; unicidad <code>(session_id, ply)</code></td><td>⬜ Todo</td><td>Idempotencia <a href="../../spec_sparring_maia_stockfish_unificado.md#24-eventos-e-idempotencia">§2.4</a></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-06">SPAR-06</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-03">SPAR-03</a></td><td>Worker turno bot: latencia real, timeout, pausa si falla Maia (sin sustituto SF)</td><td>⬜ Todo</td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#45-aceptación-spar">Aceptación §4.5</a> #4; registrar <code>ModelPrediction.latency</code></td></tr>
@@ -62,17 +62,17 @@
 <tr><th>Tipo-Id</th><th>IdRel</th><th>Descripción</th><th>Estado</th><th>Comentarios</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-16">SPAR-16</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-08">SPAR-08</a></td><td><strong>Config «tiempo de reflexión» del bot</strong> en UI nueva partida sparring: <code>instant</code> · <code>fixed_ms</code> · <code>random_ms</code> [min,max] · presets (p. ej. Rápido / Normal / Lento, equivalente Lucas Chess). Persistir en <code>model_config_snapshot</code> / JSON de sesión.</td><td>⬜ Todo</td><td>No confundir con nivel Elo Maia; copy UX «humanizar movimiento»</td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-17">SPAR-17</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-06">SPAR-06</a></td><td><strong>Orquestación servidor:</strong> calcular jugada Maia en cuanto toca al bot; responder API con UCI + <code>model_latency_ms</code>; aplicar <code>display_delay_ms = f(config, latency)</code> (p. ej. <code>max(config_min, latency + jitter)</code> con tope). Cliente recibe jugada solo tras ventana de presentación acordada o recibe ambos timestamps para animar localmente.</td><td>⬜ Todo</td><td>Fallo infra: sin delay artificial; <a href="../../spec_sparring_maia_stockfish_unificado.md#31-humanmovemodel-maia">§3.1</a> no consumir reloj humano</td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-18">SPAR-18</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-16">SPAR-16</a></td><td><strong>UI tablero:</strong> indicador «Maia está pensando…» durante delay; animación de pieza al expirar; opción desactivar humanización (torneo / análisis rápido). Tests: delay 0 vs 2–5 s no bloquea commit idempotente del ply.</td><td>⬜ Todo</td><td><code>feature/11_201_sparring_bot_think_delay</code></td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-19">SPAR-19</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-07">SPAR-07</a></td><td><strong>Reloj sparring:</strong> si hay <code>time_control</code>, descontar tiempo de reflexión del <strong>reloj del bot</strong> (no del humano); modo «práctica sin reloj» ignora descuento. Registrar en <code>SparringMove.elapsed_ms</code> tiempo visible + latencia modelo por separado si hace falta auditoría.</td><td>⬜ Todo</td><td>Alinear con Lucas Chess cuando hay reloj simétrico</td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-20">SPAR-20</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-17">SPAR-17</a></td><td><strong>Perfil avanzado (P2):</strong> delay proporcional al ritmo de sesión (blitz vs rapid) o a complejidad heurística (captura vs quiet move); documentar límites; default off en MVP.</td><td>⬜ Todo</td><td>Solo tras <a href="../../spec_sparring_maia_stockfish_unificado.md#spar-16">SPAR-16</a>–<a href="../../spec_sparring_maia_stockfish_unificado.md#spar-18">18</a> HITL</td></tr>
+<tr><td>SPAR-22</td><td>SPAR-08</td><td><strong>Config «tiempo de reflexión» del bot</strong> en UI nueva partida sparring: <code>instant</code> · <code>fixed_ms</code> · <code>random_ms</code> [min,max] · presets (p. ej. Rápido / Normal / Lento, equivalente Lucas Chess). Persistir en <code>model_config_snapshot</code> / JSON de sesión.</td><td>⬜ Todo</td><td>No confundir con nivel Elo Maia; copy UX «humanizar movimiento». Antes compartía el número SPAR-16 con el tutor de la spec</td></tr>
+<tr><td>SPAR-23</td><td>SPAR-06</td><td><strong>Orquestación servidor:</strong> calcular jugada Maia en cuanto toca al bot; responder API con UCI + <code>model_latency_ms</code>; aplicar <code>display_delay_ms = f(config, latency)</code> (p. ej. <code>max(config_min, latency + jitter)</code> con tope). Cliente recibe jugada solo tras ventana de presentación acordada o recibe ambos timestamps para animar localmente.</td><td>⬜ Todo</td><td>Fallo infra: sin delay artificial; <a href="../../spec_sparring_maia_stockfish_unificado.md#31-humanmovemodel-maia">§3.1</a> no consumir reloj humano</td></tr>
+<tr><td>SPAR-24</td><td>SPAR-22</td><td><strong>UI tablero:</strong> indicador «Maia está pensando…» durante delay; animación de pieza al expirar; opción desactivar humanización (torneo / análisis rápido). Tests: delay 0 vs 2–5 s no bloquea commit idempotente del ply.</td><td>⬜ Todo</td><td><code>feature/11_201_sparring_bot_think_delay</code></td></tr>
+<tr><td>SPAR-25</td><td>SPAR-07</td><td><strong>Reloj sparring:</strong> si hay <code>time_control</code>, descontar tiempo de reflexión del <strong>reloj del bot</strong> (no del humano); modo «práctica sin reloj» ignora descuento. Registrar en <code>SparringMove.elapsed_ms</code> tiempo visible + latencia modelo por separado si hace falta auditoría.</td><td>⬜ Todo</td><td>Alinear con Lucas Chess cuando hay reloj simétrico</td></tr>
+<tr><td>SPAR-26</td><td>SPAR-23</td><td><strong>Perfil avanzado (P2):</strong> delay proporcional al ritmo de sesión (blitz vs rapid) o a complejidad heurística (captura vs quiet move); documentar límites; default off en MVP.</td><td>⬜ Todo</td><td>Solo tras SPAR-22…24 con HITL</td></tr>
 </tbody>
 </table>
 
 ## Reentrenar errores propios con relojes originales
 
-SPAR-16…20 de este mini plan siguen siendo la humanización del tiempo de Maia. No se renumeran. El reentrenamiento entra como **SPAR-21**, el mismo ID de [§4.10](../../spec_sparring_maia_stockfish_unificado.md#410-reentrenar-errores-propios-con-maia-y-relojes-originales-base-posterior-al-mvp-core).
+La humanización del tiempo de Maia es SPAR-22…26. SPAR-21 sigue siendo el reentrenamiento de [§4.10](../../spec_sparring_maia_stockfish_unificado.md#410-reentrenar-errores-propios-con-maia-y-relojes-originales-base-posterior-al-mvp-core), el mismo ID que en el plan de implementación.
 
 <table>
 <thead>
@@ -102,14 +102,13 @@ SPAR-16…20 de este mini plan siguen siendo la humanización del tiempo de Maia
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>✅ Done</td><td>SPAR-01</td></tr>
-<tr><td>✅ Done</td><td>SPAR-01, SPAR-02, SPAR-03</td></tr>
-<tr><td>⬜ Todo</td><td>SPAR-04…21, SPAR-A1, SPAR-A2</td></tr>
+<tr><td>🔄 WIP</td><td>SPAR-01, SPAR-02, SPAR-03</td></tr>
+<tr><td>⬜ Todo</td><td>SPAR-04…15, SPAR-21…26, SPAR-A1, SPAR-A2</td></tr>
 </tbody>
 </table>
 
-**Orden sugerido (MVP sparring):** SPAR-01 → SPAR-02 → SPAR-03 → SPAR-04 → SPAR-05 → SPAR-06 → **SPAR-16 → SPAR-17 → SPAR-18** (humanización en la misma entrega UI que SPAR-08) → SPAR-07 → SPAR-08 → SPAR-09 → SPAR-10 → SPAR-11 → SPAR-12 → SPAR-19 (si hay reloj en MVP) → SPAR-13.
+**Orden sugerido (MVP sparring):** reaplicar SPAR-01 → SPAR-02 → SPAR-03 sobre `origin/main`, luego SPAR-04 → SPAR-05 → SPAR-06 → **SPAR-22 → SPAR-23 → SPAR-24** (humanización en la misma entrega UI que SPAR-08) → SPAR-07 → SPAR-08 → SPAR-09 → SPAR-10 → SPAR-11 → SPAR-12 → SPAR-25 (si hay reloj en MVP) → SPAR-13.
 
-**Después del MVP:** SPAR-14 → SPAR-15 → SPAR-20. SPAR-21 puede seguir a SPAR-13/09/10 sin esperar la humanización ni el tutor.
+**Después del MVP:** SPAR-14 → SPAR-15 → SPAR-26. SPAR-21 puede seguir a SPAR-13/09/10 sin esperar la humanización ni el tutor.
 
-**Nota Lucas Chess:** configuración de «tiempo por movimiento» del motor oponente es referencia UX; implementación ChessInsight vía **SPAR-16/17/18** (config + delay de presentación + tablero), sin usar Stockfish ni eval en vivo durante el sparring.
+**Nota Lucas Chess:** configuración de «tiempo por movimiento» del motor oponente es referencia UX; implementación ChessInsight vía **SPAR-22/23/24** (config + delay de presentación + tablero), sin usar Stockfish ni eval en vivo durante el sparring.
