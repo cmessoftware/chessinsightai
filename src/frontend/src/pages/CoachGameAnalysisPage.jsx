@@ -23,13 +23,16 @@ import { COACH_RETURN_PARTIDAS } from '../components/coach/CoachSubNav.jsx'
 import { formatCoachGameDescription } from '../utils/coachGameDisplay.js'
 import {
     createAnalysisJob,
+    deleteCoachGame,
     getAnalysisJob,
     getCoachGameStudy,
     getDecision,
     getGame,
     listDecisions,
     parseApiDetail,
+    patchCoachChapterName,
     renameCoachStudy,
+    reorderCoachStudyChapters,
 } from '../services/module07Service.js'
 import {
     CoachStudyChapterButtons,
@@ -51,6 +54,7 @@ import {
 } from '../utils/coachCriticalityReason.js'
 import { buildReplayFromPgn } from '../utils/coachPgnReplay.js'
 import { buildTreeFromPgn, extractMovetextFromPgn } from '../utils/coachPgnTreeParse.js'
+import { studyNameFromSingleGame } from '../utils/coachPgnStudyImport.js'
 import {
     COACH_DEEP_EMPTY,
     coachDeepAnalysisWait,
@@ -97,6 +101,15 @@ export default function CoachGameAnalysisPage({ fixedGameId = null, lastGame = f
     const [criterionOpen, setCriterionOpen] = useState(false)
     const [importBanner] = useState(() => location.state?.message || null)
     const [povUsername, setPovUsername] = useState('')
+    const seenGameId = useRef(gameId)
+    if (seenGameId.current !== gameId) {
+        seenGameId.current = gameId
+        setGameMeta(null)
+        setTreeRoot(createEmptyRoot())
+        setCursorPath([])
+        setStudy(null)
+        setPovUsername('')
+    }
 
     const loadDecisions = useCallback(async () => {
         const rows = await listDecisions(gameId)
@@ -230,6 +243,66 @@ export default function CoachGameAnalysisPage({ fixedGameId = null, lastGame = f
             }
         },
         [gameId, study],
+    )
+
+    const renameChapter = useCallback(
+        async (chapterGameId, nextName) => {
+            try {
+                await patchCoachChapterName(chapterGameId, nextName)
+                const found = await getCoachGameStudy(gameId)
+                setStudy(found)
+                if (String(chapterGameId) === String(gameId)) {
+                    const refreshed = await getGame(gameId)
+                    setGameMeta(refreshed)
+                }
+            } catch (err) {
+                throw new Error(parseApiDetail(err))
+            }
+        },
+        [gameId],
+    )
+
+    const reorderChapters = useCallback(
+        async (gameIds) => {
+            if (!study?.study_name) return
+            try {
+                await reorderCoachStudyChapters(study.study_name, gameIds)
+                const found = await getCoachGameStudy(gameId)
+                setStudy(found)
+            } catch (err) {
+                throw new Error(parseApiDetail(err) || 'No se pudo reordenar los capítulos.')
+            }
+        },
+        [gameId, study],
+    )
+
+    const deleteChapter = useCallback(
+        async (chapterGameId) => {
+            const chapters = study?.chapters || []
+            const index = chapters.findIndex(
+                (chapter) => String(chapter.game_id) === String(chapterGameId),
+            )
+            try {
+                await deleteCoachGame(chapterGameId)
+            } catch (err) {
+                setStudyError(parseApiDetail(err) || 'No se pudo eliminar el capítulo.')
+                throw err
+            }
+            if (String(chapterGameId) !== String(gameId)) {
+                const found = await getCoachGameStudy(gameId)
+                setStudy(found)
+                return
+            }
+            const neighbor = chapters[index + 1] || chapters[index - 1]
+            if (neighbor?.game_id) {
+                navigate(`/coach/games/${neighbor.game_id}/analysis`, {
+                    state: location.state || {},
+                })
+                return
+            }
+            navigate('/coach/estudios')
+        },
+        [gameId, location.state, navigate, study],
     )
 
     const cancelDeepWait = useCallback(() => {
@@ -473,6 +546,9 @@ export default function CoachGameAnalysisPage({ fixedGameId = null, lastGame = f
         study && study.index < study.chapters.length - 1
             ? study.chapters[study.index + 1]?.game_id
             : null
+    const analysisStudyName =
+        String(study?.study_name || '').trim() ||
+        String(studyNameFromSingleGame(gameMeta?.pgn) || '').trim()
     const studyRail = study ? (
         <Paper sx={{ p: 1.5 }}>
             {studyError ? (
@@ -480,7 +556,12 @@ export default function CoachGameAnalysisPage({ fixedGameId = null, lastGame = f
                     {studyError}
                 </Alert>
             ) : null}
-            <CoachStudyContext key={study.study_name} study={study} onRename={renameStudy} />
+            <CoachStudyContext
+                key={`${study.study_name}:${study.index}`}
+                study={study}
+                onRename={renameStudy}
+                onRenameChapter={renameChapter}
+            />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
                 <CoachStudyChapterButtons
                     study={study}
@@ -493,7 +574,14 @@ export default function CoachGameAnalysisPage({ fixedGameId = null, lastGame = f
                 </Button>
             </Box>
             <Collapse in={chaptersOpen}>
-                <CoachStudyChapterList study={study} disabled={navBusy} onOpen={openChapter} />
+                <CoachStudyChapterList
+                    study={study}
+                    disabled={navBusy}
+                    onOpen={openChapter}
+                    onRenameChapter={renameChapter}
+                    onDeleteChapter={deleteChapter}
+                    onReorderChapters={reorderChapters}
+                />
             </Collapse>
         </Paper>
     ) : null
@@ -559,10 +647,20 @@ export default function CoachGameAnalysisPage({ fixedGameId = null, lastGame = f
             topAlerts={topAlerts}
             decisionsPanel={decisionsPanel}
             studyRail={studyRail}
+            studyName={analysisStudyName}
+            studyChapterCount={study?.chapters?.length || 0}
+            blankGameDisabled={loading}
             fullscreenChapterBar={fullscreenChapterBar}
             fullscreenChapterList={
                 study && chaptersOpen ? (
-                    <CoachStudyChapterList study={study} disabled={navBusy} onOpen={openChapter} />
+                    <CoachStudyChapterList
+                        study={study}
+                        disabled={navBusy}
+                        onOpen={openChapter}
+                        onRenameChapter={renameChapter}
+                        onDeleteChapter={deleteChapter}
+                        onReorderChapters={reorderChapters}
+                    />
                 ) : null
             }
             deepAnalysis={{

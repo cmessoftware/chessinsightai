@@ -6,7 +6,7 @@
 
 | Número | PR #274 (cerrado sin merge) | PR #275 (abierto) | Resolución canónica |
 |--------|----------------------------|-------------------|---------------------|
-| **121** | BUG-121 — ritmos Lichess | FEAT-121 — confirmación post-envío Comentarios | **FEAT-121** = Comentarios (#275). Ritmo Lichess → **BUG-128**. |
+| **121** | BUG-121 — ritmos Lichess | FEAT-121 — confirmación post-envío Comentarios | **FEAT-121** = Comentarios (#275). Ritmo Lichess → **BUG-134** (el 128 es solo FEAT-128; el 129 es FEAT-129). |
 | **122** | FEAT-122 — historial de reportes (#271) | FEAT-122 — imágenes en issue GitHub | **FEAT-122** = Comentarios (#275). Historial → **FEAT-128** (parcialmente solapado con FEAT-123). |
 
 ## Referencias

@@ -42,10 +42,12 @@ export function missingImportUserMessage(platform, username, raw) {
 }
 
 /** Empty starting position saved as a personal game, ready for the analysis board. */
-export async function createBlankCoachGame() {
-    const data = await ingestPgn(blankStudyPgn(), {
+export async function createBlankCoachGame(options = {}) {
+    const studyName = String(options.studyName || '').trim()
+    const chapterName = String(options.chapterName || '').trim()
+    const data = await ingestPgn(blankStudyPgn(new Date(), { studyName, chapterName }), {
         corpusType: 'personal',
-        source: 'manual',
+        source: studyName ? 'estudio' : 'manual',
     })
     const game = data?.games?.[0]
     if (!game?.id) {
@@ -228,6 +230,13 @@ export async function patchCoachGameManualAnalysis(gameId, manualAnalysis) {
     return data
 }
 
+export async function patchCoachChapterName(gameId, chapterName) {
+    const { data } = await api.patch(`/api/v1/module07/games/${gameId}`, {
+        chapter_name: chapterName,
+    })
+    return data
+}
+
 export async function patchCoachGameStudyPgn(gameId, pgnText) {
     const { data } = await api.patch(`/api/v1/module07/games/${gameId}`, {
         pgn_text: pgnText,
@@ -359,6 +368,14 @@ export async function renameCoachStudy(studyName, newName) {
     const { data } = await api.patch('/api/v1/module07/studies', {
         study_name: studyName,
         new_name: newName,
+    })
+    return data
+}
+
+export async function reorderCoachStudyChapters(studyName, gameIds) {
+    const { data } = await api.patch('/api/v1/module07/studies/chapters/order', {
+        study_name: studyName,
+        game_ids: gameIds,
     })
     return data
 }

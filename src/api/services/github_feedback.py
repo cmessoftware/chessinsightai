@@ -181,11 +181,18 @@ def list_feedback_issues(
     token: str,
     page: int = 1,
     per_page: int = 30,
+    reporter: str | None = None,
+    max_scan_pages: int = 10,
     fetcher: Callable[..., list] | None = None,
 ) -> dict:
-    """All ChessDash feedback issues (body with **Usuario:**), newest activity first."""
+    """ChessDash feedback issues (body with **Usuario:**), newest activity first.
+
+    FEAT-128: ``reporter`` keeps only that user's reports. The scan walks later
+    GitHub pages so a busy team list does not hide them on the first page.
+    """
     page = max(1, page)
     per_page = min(max(1, per_page), 100)
+    want = (reporter or "").strip().casefold()
     get_page = fetcher or (
         lambda r, t, p, pp: _github_api_json(
             "GET",
@@ -194,18 +201,52 @@ def list_feedback_issues(
             query={"state": "all", "per_page": pp, "page": p, "sort": "updated", "direction": "desc"},
         )
     )
-    raw = get_page(repo, token, page, per_page)
-    if not isinstance(raw, list):
-        raise FeedbackError("Respuesta inesperada al listar reportes.")
-    filtered: list[dict] = []
-    for item in raw:
-        if is_chessdash_feedback_issue(item):
-            filtered.append(serialize_issue_summary(item))
+
+    def take(raw: list) -> list[dict]:
+        found: list[dict] = []
+        for item in raw:
+            if not is_chessdash_feedback_issue(item):
+                continue
+            summary = serialize_issue_summary(item)
+            if want and (summary.get("reporter") or "").casefold() != want:
+                continue
+            found.append(summary)
+        return found
+
+    if not want:
+        raw = get_page(repo, token, page, per_page)
+        if not isinstance(raw, list):
+            raise FeedbackError("Respuesta inesperada al listar reportes.")
+        return {
+            "items": take(raw),
+            "page": page,
+            "per_page": per_page,
+            "has_more": len(raw) >= per_page,
+        }
+
+    collected: list[dict] = []
+    scan_page = page
+    scanned = 0
+    last_full = False
+    while scanned < max(1, max_scan_pages) and len(collected) < per_page:
+        raw = get_page(repo, token, scan_page, per_page)
+        scanned += 1
+        if not isinstance(raw, list):
+            raise FeedbackError("Respuesta inesperada al listar reportes.")
+        last_full = len(raw) >= per_page
+        for summary in take(raw):
+            collected.append(summary)
+            if len(collected) >= per_page:
+                break
+        if not last_full:
+            break
+        scan_page += 1
+    has_more = last_full and (len(collected) >= per_page or scanned >= max(1, max_scan_pages))
     return {
-        "items": filtered,
+        "items": collected[:per_page],
         "page": page,
         "per_page": per_page,
-        "has_more": len(raw) >= per_page,
+        "has_more": has_more,
     }
 
 

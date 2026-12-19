@@ -9,6 +9,7 @@ SRC_DIR = Path(__file__).resolve().parents[2] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from modules.game_import.master_games import master_game_id_from_pgn
 from modules.module07.ingest import parse_games_from_pgn_text
 
 PGN_WITH_RAV = """
@@ -46,3 +47,19 @@ def test_parse_pgn_with_variations_for_study_save():
     pgn = result.games[0].pgn
     assert "c5" in pgn
     assert "e5" in pgn
+
+
+def test_study_parse_id_matches_master_id_and_keeps_comments():
+    pgn = """[Event "Estudio"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[StudyName "Grau"]
+
+{Uno} 1. e4 e5 *
+"""
+    other = pgn.replace("{Uno}", "{Dos}")
+    first = parse_games_from_pgn_text(pgn, max_games=1).games[0]
+    second = parse_games_from_pgn_text(other, max_games=1).games[0]
+    assert first.content_game_id == master_game_id_from_pgn(first.pgn)
+    assert first.content_game_id != second.content_game_id

@@ -57,11 +57,21 @@ _UPSERT_GAMES = text(
 
 
 def master_game_id_from_pgn(pgn_text: str) -> str:
-    """Stable id aligned with legacy ``get_game_id`` / module07 ``content_game_id`` (SHA-256)."""
+    """Stable id aligned with legacy ``get_game_id`` / module07 ``content_game_id`` (SHA-256).
+
+    A study chapter keeps variations and comments in the hash. ``ChapterName`` is
+    not what separates chapters: two chapters of the same study can share the
+    main line and still be different games.
+    """
     game = chess.pgn.read_game(io.StringIO(pgn_text or ""))
     if game is None:
         return hashlib.sha256((pgn_text or "").encode("utf-8")).hexdigest()
-    exporter = chess.pgn.StringExporter(headers=True, variations=False, comments=False)
+    study_chapter = bool((game.headers.get("StudyName") or "").strip())
+    exporter = chess.pgn.StringExporter(
+        headers=True,
+        variations=study_chapter,
+        comments=study_chapter,
+    )
     canonical = game.accept(exporter)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
