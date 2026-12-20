@@ -103,6 +103,12 @@ def commit_human_move(
             f"No se puede jugar una sesión en estado {row.status}"
         )
 
+    from modules.sparring.finish import complete_turn_clock, settle_timeout
+
+    row = settle_timeout(db, row)
+    if row.status != SESSION_STATUS_ACTIVE:
+        raise SparringSessionStateError("Se agotó el reloj")
+
     ply = next_ply(row)
     if int(expected_ply) != ply:
         raise SparringMoveConflict(
@@ -145,6 +151,18 @@ def commit_human_move(
             fresh = get_owned_session(db, session_id, owner_user_id)
             return fresh, replayed
         raise SparringMoveConflict("Ese ply ya está registrado") from exc
+    db.refresh(row)
+    db.refresh(recorded)
+    if complete_turn_clock(row):
+        db.commit()
+        settle_timeout(db, row)
+        db.refresh(row)
+    else:
+        db.commit()
+        db.refresh(row)
+    from modules.sparring.finish import settle_if_over
+
+    settle_if_over(db, row)
     db.refresh(row)
     db.refresh(recorded)
     return row, recorded

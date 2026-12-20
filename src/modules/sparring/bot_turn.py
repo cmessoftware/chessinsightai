@@ -71,12 +71,25 @@ def maybe_play_bot_turn(
     row = get_owned_session(db, session_id, owner_user_id)
     if row.status != SESSION_STATUS_ACTIVE:
         return row
+    from modules.sparring.finish import complete_turn_clock, remaining_ms, settle_if_over, settle_timeout
+
+    row = settle_timeout(db, row)
+    row = settle_if_over(db, row)
+    if row.status != SESSION_STATUS_ACTIVE:
+        return row
     if not _bot_to_move(row):
         return row
 
     board = chess.Board(current_fen(row))
     if board.is_game_over():
-        return row
+        return settle_if_over(db, row)
+    clock = remaining_ms(row)
+    bot_budget_ms = None
+    if clock is not None:
+        side = "white_ms" if board.turn == chess.WHITE else "black_ms"
+        bot_budget_ms = int(clock[side])
+        if bot_budget_ms <= 0:
+            return settle_timeout(db, row)
 
     snapshot = _snapshot(row)
     bot_elo = int(snapshot.get("bot_elo") or 1500)
@@ -111,6 +124,8 @@ def maybe_play_bot_turn(
     latency_ms = float(prediction.latency_ms or elapsed_ms)
     if elapsed_ms > limit * 1000.0 or latency_ms > limit * 1000.0:
         return _pause(db, row, PAUSE_MAIA_TIMEOUT)
+    if bot_budget_ms is not None and elapsed_ms > bot_budget_ms:
+        return settle_timeout(db, row)
 
     if chosen not in legal:
         return _pause(db, row, PAUSE_MAIA_ERROR)
@@ -152,4 +167,9 @@ def maybe_play_bot_turn(
         db.rollback()
         return get_owned_session(db, session_id, owner_user_id)
     db.refresh(row)
-    return row
+    if complete_turn_clock(row):
+        db.commit()
+        return settle_timeout(db, row)
+    db.commit()
+    db.refresh(row)
+    return settle_if_over(db, row)

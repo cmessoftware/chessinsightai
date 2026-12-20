@@ -1,4 +1,4 @@
-"""SPAR-04/05/06 — sesiones, jugadas y turno del bot."""
+"""SPAR-04…07 — sesiones, jugadas, turno del bot y cierre."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from modules.sparring.bot_turn import maybe_play_bot_turn
+from modules.sparring.finish import finish_session, settle_if_over, settle_timeout
 from modules.sparring.moves import (
     SparringMoveConflict,
     commit_human_move,
@@ -47,6 +48,10 @@ class SparringMoveCreate(BaseModel):
     request_id: str = Field(min_length=1, max_length=64)
     elapsed_ms: Optional[int] = Field(default=None, ge=0)
     clock_state: Optional[dict[str, Any]] = None
+
+
+class SparringFinishCreate(BaseModel):
+    reason: Literal["resign", "abandon"] = "resign"
 
 
 def _require_user_id(request: Request) -> int:
@@ -103,6 +108,8 @@ def get_sparring_session(
     owner_id = _require_user_id(request)
     try:
         row = get_owned_session(db, session_id, owner_id)
+        row = settle_timeout(db, row)
+        row = settle_if_over(db, row)
     except SparringSessionNotFound as exc:
         raise _http_error(exc) from exc
     return session_to_dict(row)
@@ -118,6 +125,7 @@ def post_sparring_session_start(
     try:
         row = start_session(db, session_id, owner_id)
         row = maybe_play_bot_turn(db, row.id, owner_id)
+        row = settle_if_over(db, row)
     except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
         raise _http_error(exc) from exc
     return session_to_dict(row)
@@ -153,3 +161,19 @@ def post_sparring_session_move(
     payload = session_to_dict(row)
     payload["last_move"] = move_to_dict(row.moves[-1] if row.moves else move)
     return payload
+
+
+@router.post("/sessions/{session_id}/finish")
+def post_sparring_session_finish(
+    session_id: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    body: SparringFinishCreate | None = None,
+):
+    owner_id = _require_user_id(request)
+    reason = body.reason if body is not None else "resign"
+    try:
+        row = finish_session(db, session_id, owner_id, reason=reason)
+    except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
+        raise _http_error(exc) from exc
+    return session_to_dict(row)

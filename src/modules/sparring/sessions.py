@@ -94,6 +94,7 @@ def session_to_dict(row: SparringSession) -> dict:
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "started_at": row.started_at.isoformat() if row.started_at else None,
         "finished_at": row.finished_at.isoformat() if row.finished_at else None,
+        "clock": (row.model_config_snapshot or {}).get("clock"),
     }
 
 
@@ -121,6 +122,10 @@ def create_session(
     fen = (initial_fen or START_FEN).strip()
     moves = [str(item).strip() for item in (prior_moves or []) if str(item).strip()]
     _replay(fen, moves)
+    if time_control is not None:
+        from modules.sparring.finish import _parse_time_control
+
+        _parse_time_control(time_control)
     snapshot = {
         "provider": "maia3",
         "bot_elo": _clamp_elo(bot_elo),
@@ -176,6 +181,9 @@ def start_session(db: Session, session_id: str, owner_user_id: int) -> SparringS
     row.status = SESSION_STATUS_ACTIVE
     row.started_at = _now()
     row.updated_at = row.started_at
+    from modules.sparring.finish import init_clock
+
+    init_clock(row)
     db.commit()
     db.refresh(row)
     return row

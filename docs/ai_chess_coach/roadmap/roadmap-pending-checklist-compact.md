@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-19 (UTC) · **Ítems:** 85
+**Actualizado:** 2026-12-20 (UTC) · **Ítems:** 83
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -77,7 +77,6 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 
 ## Sparring Maia (plan)
 
-- **SPAR-07** ⬜ Todo — `finish` / abandono / reloj: reglas chess.js + terminación registrada
 - **SPAR-08** ⬜ Todo — UI: configuración (color, nivel, modo), tablero juego sin eval en vivo
 - **SPAR-09** ⬜ Todo — Job post-sesión Stockfish: `POST .../analysis` idempotente, procedencia sparring
 - **SPAR-10** ⬜ Todo — UI revisión: enlace a análisis Coach / decisiones post-partida
