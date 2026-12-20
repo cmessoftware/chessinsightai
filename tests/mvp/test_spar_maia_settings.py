@@ -19,7 +19,7 @@ def test_maia3_default_argv(monkeypatch):
     monkeypatch.setenv("MAIA3_EXTRA_ARGS", "--no-use-amp")
     s = load_maia_settings()
     assert s.provider == "maia3"
-    assert s.build_uci_argv() == ["maia3-5m", "--no-use-amp"]
+    assert s.build_uci_argv() == ["maia3-5m", "--use-uci-history", "--no-use-amp"]
     assert s.default_elo == 1500
     assert s.use_uci_history is True
 
@@ -43,3 +43,13 @@ def test_lc0_fallback_argv(monkeypatch):
     monkeypatch.setenv("MAIA_ENGINE_PATH", r"C:\lc0\lc0.exe")
     s = load_maia_settings()
     assert s.build_uci_argv() == [r"C:\lc0\lc0.exe"]
+
+
+def test_lc0_maia1_weights_path(monkeypatch):
+    monkeypatch.setenv("MAIA_PROVIDER", "lc0_maia1")
+    monkeypatch.setenv("MAIA_ENGINE_PATH", r"C:\chessengines\lc0\lc0.exe")
+    monkeypatch.setenv("MAIA_WEIGHTS_DIR", r"C:\chessengines\maia")
+    s = load_maia_settings()
+    assert s.build_uci_argv() == [r"C:\chessengines\lc0\lc0.exe"]
+    assert s.maia1_weights_path(1600).endswith("maia-1600.pb.gz")
+    assert s.maia1_weights_path(1800).endswith("maia-1800.pb.gz")

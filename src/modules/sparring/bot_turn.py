@@ -117,7 +117,7 @@ def maybe_play_bot_turn(
         )
         legal = frozenset(move.uci() for move in board.legal_moves)
         chosen = engine.choose_move(prediction, SamplingConfig(mode="best"), legal)
-    except (MaiaEngineError, IllegalBotMoveError, ValueError, OSError):
+    except (MaiaEngineError, IllegalBotMoveError, ValueError, OSError, NotImplementedError, RuntimeError):
         return _pause(db, row, PAUSE_MAIA_ERROR)
 
     elapsed_ms = (time.perf_counter() - started) * 1000.0

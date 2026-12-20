@@ -11,4 +11,10 @@ describe('PGM coach shell', () => {
         expect(activeCoachNavPath('/coach/pgm')).toBe('/coach/pgm')
         expect(activeCoachNavPath('/coach/pgm/play/abc')).toBe('/coach/pgm')
     })
+
+    it('lists Sparring and keeps that route active', () => {
+        const item = COACH_SUB_NAV_ITEMS.find((entry) => entry.path === '/coach/sparring')
+        expect(item?.label).toBe('Sparring')
+        expect(activeCoachNavPath('/coach/sparring')).toBe('/coach/sparring')
+    })
 })

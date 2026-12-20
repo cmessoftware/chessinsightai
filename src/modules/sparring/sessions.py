@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 from datetime import datetime, timezone
 
@@ -18,9 +19,9 @@ from models.sparring_models import (
 START_FEN = chess.STARTING_FEN
 ALLOWED_COLORS = frozenset({"white", "black"})
 ALLOWED_MODES = frozenset({"normal"})
-RATING_MIN = 1000
+RATING_MIN = 1100
 RATING_MAX = 1900
-DEFAULT_ELO = 1500
+DEFAULT_ELO = 1600
 
 
 class SparringSessionError(ValueError):
@@ -127,7 +128,7 @@ def create_session(
 
         _parse_time_control(time_control)
     snapshot = {
-        "provider": "maia3",
+        "provider": (os.environ.get("MAIA_PROVIDER") or "maia3").strip().lower(),
         "bot_elo": _clamp_elo(bot_elo),
         "human_elo": _clamp_elo(human_elo),
     }

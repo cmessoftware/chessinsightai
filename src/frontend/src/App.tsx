@@ -28,6 +28,7 @@ import CoachPartidasPage from './pages/CoachPartidasPage.jsx'
 import CoachEstudiosPage from './pages/CoachEstudiosPage.jsx'
 import CoachPgmPage from './pages/CoachPgmPage.jsx'
 import CoachPgmPlayPage from './pages/CoachPgmPlayPage.jsx'
+import CoachSparringPage from './pages/CoachSparringPage.jsx'
 import CoachConfiguracionPage from './pages/CoachConfiguracionPage.jsx'
 import CoachReviewPage from './pages/CoachReviewPage.jsx'
 import CoachGameAnalysisPage from './pages/CoachGameAnalysisPage.jsx'
@@ -193,6 +194,14 @@ function App() {
                   element={
                     <ProtectedRoute>
                       <CoachPgmPlayPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/coach/sparring"
+                  element={
+                    <ProtectedRoute>
+                      <CoachSparringPage />
                     </ProtectedRoute>
                   }
                 />

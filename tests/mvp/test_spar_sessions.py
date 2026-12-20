@@ -79,6 +79,16 @@ def test_create_session_starts_created(db):
     assert body["model_config_snapshot"]["bot_elo"] == 1500
 
 
+def test_create_session_accepts_maia_net_1600(db):
+    body = post_sparring_session(
+        SparringSessionCreate(human_color="white", bot_elo=1600, human_elo=1500),
+        _request(7),
+        db,
+    )
+    assert body["model_config_snapshot"]["bot_elo"] == 1600
+    assert body["model_config_snapshot"]["human_elo"] == 1500
+
+
 def test_start_moves_created_to_active(db):
     created = post_sparring_session(
         SparringSessionCreate(human_color="black"),

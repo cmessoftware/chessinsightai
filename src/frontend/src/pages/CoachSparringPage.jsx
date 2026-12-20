@@ -1,0 +1,358 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+    Alert,
+    Box,
+    Button,
+    CircularProgress,
+    FormControl,
+    InputLabel,
+    MenuItem,
+    Select,
+    Stack,
+    Typography,
+} from '@mui/material'
+import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
+import { CoachPageLayout } from '../components/coach/CoachSubNav.jsx'
+import {
+    createSparringSession,
+    fetchSparringSession,
+    finishSparringSession,
+    playSparringMove,
+    startSparringSession,
+} from '../services/sparringService.js'
+import { Chess } from 'chess.js'
+import { createEmptyRoot } from '../utils/coachVariationTree.js'
+import {
+    SPARRING_LEVELS,
+    SPARRING_TIME_CONTROLS,
+    buildSparringPlayTree,
+    describeSparringResult,
+    formatSparringClock,
+    isSparringHumanTurn,
+    nextSparringPly,
+    sparringCursorPath,
+    sparringLevelById,
+    sparringTimeControlById,
+    uciFromBoardMove,
+} from '../utils/sparringPlayTree.js'
+
+const HUMAN_ELO = 1500
+
+function colorLabel(color) {
+    if (color === 'white') return 'blancas'
+    if (color === 'black') return 'negras'
+    return '—'
+}
+
+function pauseLabel(reason) {
+    if (reason === 'maia_timeout') return 'Maia tardó demasiado. La partida quedó en pausa.'
+    if (reason === 'maia_error') return 'Maia no pudo responder. La partida quedó en pausa.'
+    return 'La partida está en pausa.'
+}
+
+export default function CoachSparringPage() {
+    const [humanColor, setHumanColor] = useState('white')
+    const [levelId, setLevelId] = useState('1600')
+    const [mode, setMode] = useState('normal')
+    const [timeControlId, setTimeControlId] = useState('none')
+    const [session, setSession] = useState(null)
+    const [treeRoot, setTreeRoot] = useState(() => createEmptyRoot())
+    const [cursorPath, setCursorPath] = useState([])
+    const [busy, setBusy] = useState(false)
+    const [error, setError] = useState('')
+    const sessionRef = useRef(null)
+    sessionRef.current = session
+
+    const applySession = useCallback((next) => {
+        setSession(next)
+        const built = buildSparringPlayTree(next)
+        setTreeRoot(built.tree)
+        setCursorPath(sparringCursorPath(next))
+        if (built.error) setError(built.error)
+    }, [])
+
+    const startGame = useCallback(async () => {
+        setBusy(true)
+        setError('')
+        try {
+            const level = sparringLevelById(levelId)
+            const clock = sparringTimeControlById(timeControlId)
+            const created = await createSparringSession({
+                human_color: humanColor,
+                mode,
+                bot_elo: level.botElo,
+                human_elo: HUMAN_ELO,
+                time_control: clock.timeControl,
+            })
+            const started = await startSparringSession(created.id)
+            applySession(started)
+        } catch (err) {
+            setError(err.message || 'No se pudo empezar la partida.')
+        } finally {
+            setBusy(false)
+        }
+    }, [applySession, humanColor, levelId, mode, timeControlId])
+
+    const resumeGame = useCallback(async () => {
+        if (!session?.id) return
+        setBusy(true)
+        setError('')
+        try {
+            const resumed = await startSparringSession(session.id)
+            applySession(resumed)
+        } catch (err) {
+            setError(err.message || 'No se pudo reanudar la partida.')
+        } finally {
+            setBusy(false)
+        }
+    }, [applySession, session?.id])
+
+    const closeGame = useCallback(
+        async (reason) => {
+            if (!session?.id) return
+            setBusy(true)
+            setError('')
+            try {
+                const finished = await finishSparringSession(session.id, reason)
+                applySession(finished)
+            } catch (err) {
+                setError(err.message || 'No se pudo cerrar la partida.')
+            } finally {
+                setBusy(false)
+            }
+        },
+        [applySession, session?.id],
+    )
+
+    const onPgmBoardMove = useCallback(
+        ({ from, to, promotion }) => {
+            const current = sessionRef.current
+            if (!current || busy || !isSparringHumanTurn(current)) return false
+            const uci = uciFromBoardMove({ from, to, promotion })
+            if (!uci) return false
+            try {
+                const chess = new Chess(current.current_fen)
+                const played = chess.move({ from, to, promotion: promotion || undefined })
+                if (!played) return false
+                applySession({
+                    ...current,
+                    current_fen: chess.fen(),
+                    moves: [...(current.moves || []), { uci, actor: 'human' }],
+                })
+            } catch {
+                return false
+            }
+            const requestId = `ui-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`
+            setBusy(true)
+            setError('')
+            playSparringMove(current.id, {
+                uci,
+                expected_ply: nextSparringPly(current),
+                request_id: requestId,
+            })
+                .then((played) => {
+                    applySession(played)
+                })
+                .catch(async (err) => {
+                    setError(err.message || 'No se pudo jugar esa jugada.')
+                    try {
+                        const fresh = await fetchSparringSession(current.id)
+                        applySession(fresh)
+                    } catch {
+                        /* keep the last known session */
+                    }
+                })
+                .finally(() => {
+                    setBusy(false)
+                })
+            return true
+        },
+        [applySession, busy],
+    )
+
+    useEffect(() => {
+        if (!session?.id || session.status !== 'active' || !session.clock) return undefined
+        const timer = window.setInterval(() => {
+            fetchSparringSession(session.id)
+                .then((fresh) => {
+                    if (sessionRef.current?.id === fresh.id) applySession(fresh)
+                })
+                .catch(() => {})
+        }, 1000)
+        return () => window.clearInterval(timer)
+    }, [applySession, session?.clock, session?.id, session?.status])
+
+    const humanTurn = isSparringHumanTurn(session)
+    const boardLocked = busy || !humanTurn
+    const resultText = describeSparringResult(session)
+    const snapshot = session?.model_config_snapshot || {}
+    const clock = session?.clock
+
+    const subtitle = useMemo(() => {
+        if (!session) return null
+        return (
+            <Stack spacing={1} sx={{ mb: 1 }}>
+                <Typography variant="body2" color="text.secondary">
+                    Jugás con {colorLabel(session.human_color)}
+                    {snapshot.bot_elo ? ` · rival pedido ${snapshot.bot_elo}` : ''}
+                    {snapshot.human_elo ? ` · tu nivel ${snapshot.human_elo}` : ''}
+                    {` · modo ${session.mode}`}
+                    {session.status === 'paused' ? ' · en pausa' : ''}
+                    {busy ? ' · esperando al rival' : ''}
+                </Typography>
+                {clock ? (
+                    <Typography variant="body2">
+                        Reloj blancas {formatSparringClock(clock.white_ms)} · negras{' '}
+                        {formatSparringClock(clock.black_ms)}
+                    </Typography>
+                ) : null}
+                {session.status === 'paused' ? (
+                    <Alert severity="warning">{pauseLabel(session.pause_reason)}</Alert>
+                ) : null}
+                {resultText ? <Alert severity="info">{resultText}</Alert> : null}
+                {error ? <Alert severity="error">{error}</Alert> : null}
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    {session.status === 'paused' ? (
+                        <Button size="small" variant="contained" onClick={resumeGame} disabled={busy}>
+                            Reanudar
+                        </Button>
+                    ) : null}
+                    {session.status === 'active' || session.status === 'paused' ? (
+                        <>
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                onClick={() => closeGame('resign')}
+                                disabled={busy}
+                            >
+                                Rendirse
+                            </Button>
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                onClick={() => closeGame('abandon')}
+                                disabled={busy}
+                            >
+                                Abandonar
+                            </Button>
+                        </>
+                    ) : null}
+                    {session.status === 'finished' || session.status === 'cancelled' ? (
+                        <Button
+                            size="small"
+                            variant="contained"
+                            onClick={() => {
+                                setSession(null)
+                                setTreeRoot(createEmptyRoot())
+                                setCursorPath([])
+                                setError('')
+                            }}
+                        >
+                            Nueva partida
+                        </Button>
+                    ) : null}
+                </Stack>
+            </Stack>
+        )
+    }, [busy, clock, closeGame, error, resultText, resumeGame, session, snapshot.bot_elo, snapshot.human_elo])
+
+    if (!session) {
+        return (
+            <CoachPageLayout>
+                <Box sx={{ maxWidth: 480, mx: 'auto', mt: 3, px: 2 }}>
+                    <Typography variant="h5" sx={{ mb: 1 }}>
+                        Sparring
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                        Elegí color, nivel y ritmo. El tablero es el de análisis, sin evaluación en
+                        vivo. El nivel elige la red Maia de ese Elo, no un Elo certificado.
+                    </Typography>
+                    {error ? (
+                        <Alert severity="error" sx={{ mb: 2 }}>
+                            {error}
+                        </Alert>
+                    ) : null}
+                    <Stack spacing={2}>
+                        <FormControl fullWidth>
+                            <InputLabel id="sparring-color-label">Color</InputLabel>
+                            <Select
+                                labelId="sparring-color-label"
+                                label="Color"
+                                value={humanColor}
+                                onChange={(event) => setHumanColor(event.target.value)}
+                            >
+                                <MenuItem value="white">Blancas</MenuItem>
+                                <MenuItem value="black">Negras</MenuItem>
+                            </Select>
+                        </FormControl>
+                        <FormControl fullWidth>
+                            <InputLabel id="sparring-level-label">Nivel</InputLabel>
+                            <Select
+                                labelId="sparring-level-label"
+                                label="Nivel"
+                                value={levelId}
+                                onChange={(event) => setLevelId(event.target.value)}
+                            >
+                                {SPARRING_LEVELS.map((level) => (
+                                    <MenuItem key={level.id} value={level.id}>
+                                        {level.label}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                        <FormControl fullWidth>
+                            <InputLabel id="sparring-mode-label">Modo</InputLabel>
+                            <Select
+                                labelId="sparring-mode-label"
+                                label="Modo"
+                                value={mode}
+                                onChange={(event) => setMode(event.target.value)}
+                            >
+                                <MenuItem value="normal">Normal</MenuItem>
+                            </Select>
+                        </FormControl>
+                        <FormControl fullWidth>
+                            <InputLabel id="sparring-clock-label">Ritmo</InputLabel>
+                            <Select
+                                labelId="sparring-clock-label"
+                                label="Ritmo"
+                                value={timeControlId}
+                                onChange={(event) => setTimeControlId(event.target.value)}
+                            >
+                                {SPARRING_TIME_CONTROLS.map((item) => (
+                                    <MenuItem key={item.id} value={item.id}>
+                                        {item.label}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                        <Button variant="contained" onClick={startGame} disabled={busy}>
+                            {busy ? <CircularProgress size={20} /> : 'Empezar partida'}
+                        </Button>
+                    </Stack>
+                </Box>
+            </CoachPageLayout>
+        )
+    }
+
+    return (
+        <CoachStudyWorkspace
+            title="Sparring"
+            subtitle={subtitle}
+            treeRoot={treeRoot}
+            setTreeRoot={setTreeRoot}
+            cursorPath={cursorPath}
+            setCursorPath={setCursorPath}
+            playerColor={session.human_color}
+            boardOrientation={session.human_color}
+            returnTo="/coach"
+            backLabel="← Volver al Coach"
+            showCoachSubNav
+            pgmPlayShell
+            lockBoardOrientation
+            pgmBoardViewOnly={boardLocked}
+            onPgmBoardMove={onPgmBoardMove}
+            persistClassification={false}
+        />
+    )
+}

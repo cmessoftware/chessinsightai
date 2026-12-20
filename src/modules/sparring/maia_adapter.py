@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 import time
+from pathlib import Path
 from typing import Callable
 
 import chess
@@ -21,7 +22,7 @@ from modules.sparring.types import (
 
 EngineOpener = Callable[[], chess.engine.SimpleEngine]
 
-MAIA3_RATING_MIN = 1000
+MAIA3_RATING_MIN = 1100
 MAIA3_RATING_MAX = 1900
 DEFAULT_MULTIPV = 5
 
@@ -73,7 +74,10 @@ def _configure_maia_engine(
         "Elo": self_rating,
         "SelfElo": self_rating,
         "OppoElo": opponent_rating,
+        "Temperature": "0",
     }
+    if settings.provider == "lc0_maia1":
+        return
     if settings.provider == "lc0_maia2" and settings.lc0_weights_dir:
         options["WeightsPath"] = settings.lc0_weights_dir
     try:
@@ -95,9 +99,17 @@ class MaiaHumanMoveModel:
         self._engine_opener = engine_opener
 
     def capabilities(self) -> ModelCapabilities:
-        version = self._settings.maia3_model or self._settings.maia3_cmd
+        if self._settings.provider == "lc0_maia1":
+            model_name = "Maia1-Lc0"
+            version = "maia-1100..1900"
+        elif self._settings.provider == "maia3":
+            model_name = "Maia3"
+            version = self._settings.maia3_model or self._settings.maia3_cmd
+        else:
+            model_name = "Maia2-Lc0"
+            version = self._settings.maia3_model or self._settings.maia3_cmd
         return ModelCapabilities(
-            model_name="Maia3" if self._settings.provider == "maia3" else "Maia2-Lc0",
+            model_name=model_name,
             model_version=version,
             rating_min=MAIA3_RATING_MIN,
             rating_max=MAIA3_RATING_MAX,
@@ -106,13 +118,20 @@ class MaiaHumanMoveModel:
             sampling_support=True,
         )
 
-    def _open_engine(self) -> chess.engine.SimpleEngine:
+    def _open_engine(self, self_rating: int | None = None) -> chess.engine.SimpleEngine:
         if self._engine_opener is not None:
             return self._engine_opener()
         argv = self._settings.build_uci_argv()
+        if self._settings.provider == "lc0_maia1":
+            if self_rating is None:
+                raise MaiaEngineError("lc0_maia1 needs the requested Maia Elo")
+            weights = self._settings.maia1_weights_path(self_rating)
+            if not Path(weights).is_file():
+                raise MaiaEngineError(f"missing Maia weights: {weights}")
+            argv = [*argv, f"--weights={weights}"]
         try:
             return chess.engine.SimpleEngine.popen_uci(argv)
-        except (chess.engine.EngineError, OSError) as exc:
+        except (chess.engine.EngineError, OSError, NotImplementedError, RuntimeError) as exc:
             raise MaiaEngineError(str(exc)) from exc
 
     def predict(
@@ -133,12 +152,16 @@ class MaiaHumanMoveModel:
         )
         caps = self.capabilities()
         started = time.perf_counter()
-        engine = self._open_engine()
+        engine = self._open_engine(self_rating)
         try:
             _configure_maia_engine(
                 engine, self._settings, self_rating, opponent_rating
             )
-            limit = chess.engine.Limit(time=self._settings.move_timeout_sec)
+            limit = (
+                chess.engine.Limit(nodes=1)
+                if self._settings.provider == "lc0_maia1"
+                else chess.engine.Limit(time=self._settings.move_timeout_sec)
+            )
             try:
                 result = engine.play(board, limit)
             except chess.engine.EngineError as exc:

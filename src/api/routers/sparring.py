@@ -36,8 +36,8 @@ class SparringSessionCreate(BaseModel):
     history_complete: bool = True
     mode: str = "normal"
     time_control: Optional[dict[str, Any]] = None
-    bot_elo: int = Field(default=1500, ge=1000, le=1900)
-    human_elo: int = Field(default=1500, ge=1000, le=1900)
+    bot_elo: int = Field(default=1600, ge=1100, le=1900)
+    human_elo: int = Field(default=1500, ge=1100, le=1900)
     plan_version_id: Optional[str] = None
     exercise_version_id: Optional[str] = None
 
