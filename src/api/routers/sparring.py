@@ -1,14 +1,16 @@
-"""SPAR-04…07 — sesiones, jugadas, turno del bot y cierre."""
+"""SPAR-04…09 — sesiones, jugadas, turno del bot, cierre y análisis posterior."""
 
 from __future__ import annotations
 
 from typing import Any, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from database import get_db
+from modules.module07.worker import run_analysis_job
+from modules.sparring.analysis import get_session_analysis, request_session_analysis
 from modules.sparring.bot_turn import maybe_play_bot_turn
 from modules.sparring.finish import finish_session, settle_if_over, settle_timeout
 from modules.sparring.moves import (
@@ -177,3 +179,33 @@ def post_sparring_session_finish(
     except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
         raise _http_error(exc) from exc
     return session_to_dict(row)
+
+
+@router.post("/sessions/{session_id}/analysis")
+def post_sparring_session_analysis(
+    session_id: str,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
+    owner_id = _require_user_id(request)
+    try:
+        payload, created = request_session_analysis(db, session_id, owner_id)
+    except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
+        raise _http_error(exc) from exc
+    if created and payload.get("job_id"):
+        background_tasks.add_task(run_analysis_job, payload["job_id"], owner_id)
+    return payload
+
+
+@router.get("/sessions/{session_id}/analysis")
+def get_sparring_session_analysis(
+    session_id: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner_id = _require_user_id(request)
+    try:
+        return get_session_analysis(db, session_id, owner_id)
+    except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
+        raise _http_error(exc) from exc

@@ -1,7 +1,7 @@
 # Issues · Plan de implementación — Sparring Maia (CI-SPAR-01)
 
-**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04, SPAR-05 y SPAR-06 están en sus ramas. SPAR-07 quedó verificado en `feature/07_207_spar_07_finish`. SPAR-08 quedó verificado en `feature/11_200_sparring_board_ui`.  
-**Actualizado:** 2026-12-19
+**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04, SPAR-05 y SPAR-06 están en sus ramas. SPAR-07 quedó verificado en `feature/07_207_spar_07_finish`. SPAR-08 quedó verificado en `feature/11_200_sparring_board_ui`. SPAR-09 quedó verificado en `feature/07_208_spar_09_post_analysis`.  
+**Actualizado:** 2026-12-20
 **Spec:** [spec_sparring_maia_stockfish_unificado.md](../../spec_sparring_maia_stockfish_unificado.md) §4 (BASE sparring)  
 **Arquitectura:** [architecture-sparring-maia-module.md](./architecture-sparring-maia-module.md) · [architecture-shared-analysis-platform.md](./architecture-shared-analysis-platform.md)
 
@@ -25,7 +25,7 @@
 
 Los PRs se cerraron sin merge. La retoma trae solo el código de producto, sin `VERSION`, `README.md` ni el tracker de pedagogía de octubre que arrastraba #206. La migración de SPAR-02 tiene que revisar `20261203_000001` (`mental_reviews`), no `20261019_000001`. Los puntos calientes al reaplicar son `database_models.py`, `main.py`, `App.tsx` y `CoachSubNav.jsx`.
 
-**Siguiente entrega:** SPAR-09, análisis Stockfish posterior. El status de FEAT-069 sigue aparte. #200 queda cerrado.
+**Siguiente entrega:** SPAR-10, revisión post-partida. El status de FEAT-069 sigue aparte. #200 queda cerrado.
 
 Los IDs SPAR-16…21 de este plan son los de la spec (§4.7 tutor, §4.8 antiimpulsividad, §4.9 conceptos, §4.10 reentrenamiento). La humanización del tiempo de Maia vive en el [mini plan servidor](./issues-sparring-maia-server-mini-plan.md) como SPAR-22…26.
 
@@ -46,7 +46,7 @@ Los IDs SPAR-16…21 de este plan son los de la spec (§4.7 tutor, §4.8 antiimp
 <tr><td>SPAR-06</td><td>SPAR-03</td><td>Worker turno bot: latencia, timeout, pausa si falla Maia (sin sustituto SF)</td><td>🔄 WIP</td><td>Tras el start o la jugada humana, el bot responde y guarda la latencia. Si Maia falla o supera el timeout, la sesión pasa a paused. <code>feature/07_206_spar_06_bot_turn</code></td></tr>
 <tr><td>SPAR-07</td><td>SPAR-05</td><td><code>finish</code> / abandono / reloj: reglas chess.js + terminación registrada</td><td>✅ Done</td><td><code>POST .../finish</code> cierra por resignación o abandono. Mate, tablas y reloj de servidor quedan registrados. Verificado en vivo. <code>feature/07_207_spar_07_finish</code></td></tr>
 <tr><td>SPAR-08</td><td>SPAR-07</td><td>UI: configuración (color, nivel, modo), tablero juego sin eval en vivo</td><td>✅ Done</td><td><code>/coach/sparring</code> configura color, red Maia 1600 o 1800, modo y ritmo. El rango previsto es 1100–1900 de 100 en 100. Reutiliza <code>CoachStudyWorkspace</code> sin evaluación en vivo. Verificado en vivo. <code>feature/11_200_sparring_board_ui</code></td></tr>
-<tr><td>SPAR-09</td><td>SPAR-07</td><td>Job post-sesión Stockfish: <code>POST .../analysis</code> idempotente, procedencia sparring</td><td>⬜ Todo</td><td>Reutilizar DEEP-03/ module07; perfil liviano MVP</td></tr>
+<tr><td>SPAR-09</td><td>SPAR-07</td><td>Job post-sesión Stockfish: <code>POST .../analysis</code> idempotente, procedencia sparring</td><td>✅ Done</td><td><code>POST/GET .../analysis</code> reusa el job y marca la partida como <code>sparring</code>. Perfil liviano depth 8 / multipv 1. Verificado en vivo. <code>feature/07_208_spar_09_post_analysis</code></td></tr>
 <tr><td>SPAR-10</td><td>SPAR-09</td><td>UI revisión: enlace a análisis Coach / decisiones post-partida</td><td>⬜ Todo</td><td>Layout [coach-game-analysis-layout-pgn.md](../designs/coach-game-analysis-layout-pgn.md)</td></tr>
 <tr><td>SPAR-11</td><td>SPAR-04</td><td>Eventos outbox: <code>sparring.session_*</code>, <code>analysis.completed</code></td><td>⬜ Todo</td><td>Spec §4.3; schema versionado</td></tr>
 <tr><td>SPAR-12</td><td>SPAR-06</td><td>Proveedor simulado + smoke test Maia real; medir latencia/memoria</td><td>⬜ Todo</td><td>Aceptación SPAR #10–11</td></tr>
@@ -84,9 +84,9 @@ SPAR-21 amplía SPAR-13 después del núcleo MVP. Reutiliza contexto PGN/FEN, re
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>✅ Done</td><td>SPAR-01, SPAR-02, SPAR-07, SPAR-08</td></tr>
+<tr><td>✅ Done</td><td>SPAR-01, SPAR-02, SPAR-07, SPAR-08, SPAR-09</td></tr>
 <tr><td>🔄 WIP</td><td>SPAR-03, SPAR-04, SPAR-05, SPAR-06</td></tr>
-<tr><td>⬜ Todo</td><td>SPAR-09…19, SPAR-21</td></tr>
+<tr><td>⬜ Todo</td><td>SPAR-10…19, SPAR-21</td></tr>
 </tbody>
 </table>
 
