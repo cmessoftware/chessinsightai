@@ -68,7 +68,12 @@ export function buildSparringPlayTree(session) {
         const fens = [chess.fen()]
         const ucis = []
         const moves = []
-        for (const item of session.moves || []) {
+        const prior = Array.isArray(session.prior_moves) ? session.prior_moves : []
+        const playedMoves = [
+            ...prior.map((uci) => ({ uci })),
+            ...(session.moves || []),
+        ]
+        for (const item of playedMoves) {
             const uci = String(item?.uci || '')
             const played = chess.move({
                 from: uci.slice(0, 2),
@@ -89,7 +94,22 @@ export function buildSparringPlayTree(session) {
 }
 
 export function sparringCursorPath(session) {
-    return mainLinePathForPlyCount((session?.moves || []).length)
+    const prior = Array.isArray(session?.prior_moves) ? session.prior_moves.length : 0
+    const played = Array.isArray(session?.moves) ? session.moves.length : 0
+    return mainLinePathForPlyCount(prior + played)
+}
+
+export function describeSparringOrigin(session) {
+    const origin = session?.origin || session?.model_config_snapshot?.origin
+    if (!origin?.kind || origin.kind === 'start') return ''
+    if (origin.kind === 'fen') {
+        return origin.history_complete ? 'Continúa desde FEN' : 'Continúa desde FEN · historia incompleta'
+    }
+    if (origin.kind === 'pgn') {
+        return origin.pgn_ply != null ? `Continúa desde PGN · ply ${origin.pgn_ply}` : 'Continúa desde PGN'
+    }
+    if (origin.kind === 'exercise') return 'Continúa desde ejercicio'
+    return ''
 }
 
 export function sparringCoachAnalysisPath(coachGameId) {

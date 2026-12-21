@@ -1,4 +1,4 @@
-"""SPAR-04…11 — sesiones, jugadas, turno del bot, cierre, análisis y outbox."""
+"""SPAR-04…13 — sesiones, jugadas, turno del bot, cierre, análisis, outbox y origen."""
 
 from __future__ import annotations
 
@@ -43,6 +43,8 @@ class SparringSessionCreate(BaseModel):
     human_elo: int = Field(default=1500, ge=1100, le=1900)
     plan_version_id: Optional[str] = None
     exercise_version_id: Optional[str] = None
+    pgn: Optional[str] = None
+    pgn_ply: Optional[int] = Field(default=None, ge=0)
 
 
 class SparringMoveCreate(BaseModel):
@@ -96,6 +98,8 @@ def post_sparring_session(
             human_elo=body.human_elo,
             plan_version_id=body.plan_version_id,
             exercise_version_id=body.exercise_version_id,
+            pgn=body.pgn,
+            pgn_ply=body.pgn_ply,
         )
     except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
         raise _http_error(exc) from exc

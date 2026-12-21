@@ -9,6 +9,7 @@ import {
     MenuItem,
     Select,
     Stack,
+    TextField,
     Typography,
 } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
@@ -30,6 +31,7 @@ import {
     SPARRING_TIME_CONTROLS,
     buildSparringPlayTree,
     describeSparringAnalysis,
+    describeSparringOrigin,
     describeSparringResult,
     formatSparringClock,
     sparringCoachAnalysisPath,
@@ -60,6 +62,10 @@ export default function CoachSparringPage() {
     const [levelId, setLevelId] = useState('1600')
     const [mode, setMode] = useState('normal')
     const [timeControlId, setTimeControlId] = useState('none')
+    const [startFen, setStartFen] = useState('')
+    const [startPgn, setStartPgn] = useState('')
+    const [startPly, setStartPly] = useState('')
+    const [exerciseId, setExerciseId] = useState('')
     const [session, setSession] = useState(null)
     const [treeRoot, setTreeRoot] = useState(() => createEmptyRoot())
     const [cursorPath, setCursorPath] = useState([])
@@ -84,12 +90,17 @@ export default function CoachSparringPage() {
         try {
             const level = sparringLevelById(levelId)
             const clock = sparringTimeControlById(timeControlId)
+            const plyText = startPly.trim()
             const created = await createSparringSession({
                 human_color: humanColor,
                 mode,
                 bot_elo: level.botElo,
                 human_elo: HUMAN_ELO,
                 time_control: clock.timeControl,
+                initial_fen: startFen.trim() || undefined,
+                pgn: startPgn.trim() || undefined,
+                pgn_ply: plyText === '' ? undefined : Number(plyText),
+                exercise_version_id: exerciseId.trim() || undefined,
             })
             const started = await startSparringSession(created.id)
             applySession(started)
@@ -98,7 +109,7 @@ export default function CoachSparringPage() {
         } finally {
             setBusy(false)
         }
-    }, [applySession, humanColor, levelId, mode, timeControlId])
+    }, [applySession, exerciseId, humanColor, levelId, mode, startFen, startPgn, startPly, timeControlId])
 
     const resumeGame = useCallback(async () => {
         if (!session?.id) return
@@ -196,7 +207,8 @@ export default function CoachSparringPage() {
             return undefined
         }
         const terminal = session.status === 'finished' || session.status === 'cancelled'
-        if (!terminal || !(session.moves || []).length) return undefined
+        const hasMoves = (session.moves || []).length || (session.prior_moves || []).length
+        if (!terminal || !hasMoves) return undefined
         if (analysisRequested.current === session.id) return undefined
         analysisRequested.current = session.id
         let cancelled = false
@@ -231,6 +243,7 @@ export default function CoachSparringPage() {
     const resultText = describeSparringResult(session)
     const analysisText = describeSparringAnalysis(analysis)
     const analysisPath = sparringCoachAnalysisPath(analysis?.coach_game_id)
+    const originText = describeSparringOrigin(session)
     const snapshot = session?.model_config_snapshot || {}
     const clock = session?.clock
 
@@ -245,6 +258,7 @@ export default function CoachSparringPage() {
                     {` · modo ${session.mode}`}
                     {session.status === 'paused' ? ' · en pausa' : ''}
                     {busy ? ' · esperando al rival' : ''}
+                    {originText ? ` · ${originText}` : ''}
                 </Typography>
                 {clock ? (
                     <Typography variant="body2">
@@ -331,6 +345,7 @@ export default function CoachSparringPage() {
         resultText,
         resumeGame,
         session,
+        originText,
         snapshot.bot_elo,
         snapshot.human_elo,
     ])
@@ -343,8 +358,9 @@ export default function CoachSparringPage() {
                         Sparring
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        Elegí color, nivel y ritmo. El tablero es el de análisis, sin evaluación en
-                        vivo. El nivel elige la red Maia de ese Elo, no un Elo certificado.
+                        Elegí color, nivel y ritmo. Podés continuar desde una FEN, un PGN o un
+                        ejercicio. El tablero es el de análisis, sin evaluación en vivo. El nivel
+                        elige la red Maia de ese Elo, no un Elo certificado.
                     </Typography>
                     {error ? (
                         <Alert severity="error" sx={{ mb: 2 }}>
@@ -405,6 +421,35 @@ export default function CoachSparringPage() {
                                 ))}
                             </Select>
                         </FormControl>
+                        <TextField
+                            label="FEN inicial"
+                            value={startFen}
+                            onChange={(event) => setStartFen(event.target.value)}
+                            fullWidth
+                            helperText="Si solo cargás FEN, la historia queda incompleta."
+                        />
+                        <TextField
+                            label="PGN"
+                            value={startPgn}
+                            onChange={(event) => setStartPgn(event.target.value)}
+                            fullWidth
+                            multiline
+                            minRows={3}
+                        />
+                        <TextField
+                            label="Ply del PGN"
+                            value={startPly}
+                            onChange={(event) => setStartPly(event.target.value)}
+                            fullWidth
+                            helperText="Vacío usa todas las jugadas del PGN."
+                        />
+                        <TextField
+                            label="Ejercicio"
+                            value={exerciseId}
+                            onChange={(event) => setExerciseId(event.target.value)}
+                            fullWidth
+                            helperText="Identificador de la versión del ejercicio, junto con FEN o PGN."
+                        />
                         <Button variant="contained" onClick={startGame} disabled={busy}>
                             {busy ? <CircularProgress size={20} /> : 'Empezar partida'}
                         </Button>

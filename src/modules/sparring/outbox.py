@@ -90,6 +90,7 @@ def enqueue_session_started(db: Session, row: SparringSession) -> None:
             "human_color": row.human_color,
             "mode": row.mode,
             "bot_elo": snapshot.get("bot_elo"),
+            "origin": snapshot.get("origin"),
         },
     )
 

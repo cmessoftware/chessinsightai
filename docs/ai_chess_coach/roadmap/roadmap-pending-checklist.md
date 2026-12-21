@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-21 (UTC) · **Ítems:** 73
+**Actualizado:** 2026-12-21 (UTC) · **Ítems:** 71
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -100,7 +100,6 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 
 Tracker: [`issues-plan-implementacion-sparring-maia.md`](./deep_analysis/issues-plan-implementacion-sparring-maia.md)
 
-- [ ] **SPAR-13** ⬜ Todo — Continuar desde FEN/PGN/ejercicio (metadata origen, sesión nueva)
 - [ ] **SPAR-14** ⬜ Todo — Modos conversión / resistencia / plan versionado
 - [ ] **SPAR-15** ⬜ Todo — (Opcional) Contraste Lc0 en críticas del análisis post-sparring
 

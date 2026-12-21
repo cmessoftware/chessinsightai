@@ -89,6 +89,7 @@ def session_to_dict(row: SparringSession) -> dict:
         "pause_reason": (row.model_config_snapshot or {}).get("pause_reason"),
         "plan_version_id": row.plan_version_id,
         "exercise_version_id": row.exercise_version_id,
+        "origin": (row.model_config_snapshot or {}).get("origin"),
         "status": row.status,
         "result": row.result,
         "termination_reason": row.termination_reason,
@@ -113,6 +114,8 @@ def create_session(
     human_elo: int = DEFAULT_ELO,
     plan_version_id: str | None = None,
     exercise_version_id: str | None = None,
+    pgn: str | None = None,
+    pgn_ply: int | None = None,
 ) -> SparringSession:
     color = (human_color or "").strip().lower()
     if color not in ALLOWED_COLORS:
@@ -120,8 +123,20 @@ def create_session(
     mode_name = (mode or "normal").strip().lower()
     if mode_name not in ALLOWED_MODES:
         raise SparringSessionError("En SPAR-04 el modo es normal")
-    fen = (initial_fen or START_FEN).strip()
-    moves = [str(item).strip() for item in (prior_moves or []) if str(item).strip()]
+    from modules.sparring.origin import resolve_session_origin
+
+    resolved = resolve_session_origin(
+        initial_fen=initial_fen,
+        prior_moves=prior_moves,
+        history_complete=history_complete,
+        pgn=pgn,
+        pgn_ply=pgn_ply,
+        exercise_version_id=exercise_version_id,
+    )
+    fen = resolved["initial_fen"]
+    moves = resolved["prior_moves"]
+    history_complete = resolved["history_complete"]
+    exercise_version_id = resolved["origin"]["exercise_version_id"]
     _replay(fen, moves)
     if time_control is not None:
         from modules.sparring.finish import _parse_time_control
@@ -131,6 +146,7 @@ def create_session(
         "provider": (os.environ.get("MAIA_PROVIDER") or "maia3").strip().lower(),
         "bot_elo": _clamp_elo(bot_elo),
         "human_elo": _clamp_elo(human_elo),
+        "origin": resolved["origin"],
     }
     now = _now()
     row = SparringSession(
