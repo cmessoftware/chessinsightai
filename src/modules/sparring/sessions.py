@@ -183,8 +183,10 @@ def start_session(db: Session, session_id: str, owner_user_id: int) -> SparringS
     row.started_at = _now()
     row.updated_at = row.started_at
     from modules.sparring.finish import init_clock
+    from modules.sparring.outbox import enqueue_session_started
 
     init_clock(row)
+    enqueue_session_started(db, row)
     db.commit()
     db.refresh(row)
     return row

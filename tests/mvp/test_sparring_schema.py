@@ -12,6 +12,7 @@ for path in (str(SRC_DIR), str(API_DIR)):
         sys.path.insert(0, path)
 
 from models.database_models import Base
+from models.outbox_models import OutboxEvent
 from models.sparring_models import (
     SESSION_STATUS_CREATED,
     SparringMove,
@@ -25,6 +26,12 @@ def test_sparring_tables_registered_on_metadata():
     assert "sparring_sessions" in names
     assert "sparring_moves" in names
     assert "sparring_model_predictions" in names
+    assert "outbox_events" in names
+
+
+def test_outbox_dedup_constraint():
+    constraints = {c.name for c in OutboxEvent.__table__.constraints if c.name}
+    assert "uq_outbox_events_type_dedup" in constraints
 
 
 def test_sparring_move_unique_session_ply():

@@ -19,6 +19,7 @@ for path in (str(SRC), str(API)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
+from models.outbox_models import OutboxEvent
 from models.sparring_models import (  # noqa: E402
     SparringModelPrediction,
     SparringMove,
@@ -48,6 +49,7 @@ def db():
     SparringSession.__table__.create(engine)
     SparringModelPrediction.__table__.create(engine)
     SparringMove.__table__.create(engine)
+    OutboxEvent.__table__.create(engine)
     session = sessionmaker(bind=engine)()
     try:
         yield session

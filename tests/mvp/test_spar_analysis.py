@@ -25,6 +25,7 @@ from models.module07_models import (  # noqa: E402
     Module07AnalysisJob,
     Module07DecisionPoint,
 )
+from models.outbox_models import OutboxEvent
 from models.sparring_models import (  # noqa: E402
     SparringModelPrediction,
     SparringMove,
@@ -59,6 +60,7 @@ def db():
     SparringSession.__table__.create(engine)
     SparringModelPrediction.__table__.create(engine)
     SparringMove.__table__.create(engine)
+    OutboxEvent.__table__.create(engine)
     Games.__table__.create(engine)
     Module07AnalysisJob.__table__.create(engine)
     CoachGame.__table__.create(engine)

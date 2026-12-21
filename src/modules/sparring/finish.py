@@ -177,6 +177,15 @@ def _mark_finished(
     row.model_config_snapshot = snapshot
 
 
+def _persist_terminal(db: Session, row: SparringSession) -> SparringSession:
+    from modules.sparring.outbox import enqueue_session_finished
+
+    enqueue_session_finished(db, row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
 def settle_if_over(db: Session, row: SparringSession) -> SparringSession:
     if row.status not in (SESSION_STATUS_ACTIVE, SESSION_STATUS_PAUSED):
         return row
@@ -185,9 +194,7 @@ def settle_if_over(db: Session, row: SparringSession) -> SparringSession:
         return row
     result, reason = outcome
     _mark_finished(row, result=result, reason=reason)
-    db.commit()
-    db.refresh(row)
-    return row
+    return _persist_terminal(db, row)
 
 
 def settle_timeout(db: Session, row: SparringSession) -> SparringSession:
@@ -209,9 +216,7 @@ def settle_timeout(db: Session, row: SparringSession) -> SparringSession:
             result=RESULT_BLACK if loser_white else RESULT_WHITE,
             reason="timeout",
         )
-    db.commit()
-    db.refresh(row)
-    return row
+    return _persist_terminal(db, row)
 
 
 def finish_session(
@@ -251,6 +256,4 @@ def finish_session(
         )
     else:
         raise SparringSessionError("reason debe ser resign o abandon")
-    db.commit()
-    db.refresh(row)
-    return row
+    return _persist_terminal(db, row)

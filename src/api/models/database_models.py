@@ -196,3 +196,4 @@ from . import module07_models as _module07_models  # noqa: E402, F401
 from . import coach_lichess_import_models as _coach_lichess_import_models  # noqa: E402, F401
 from . import coach_chesscom_import_models as _coach_chesscom_import_models  # noqa: E402, F401
 from . import sparring_models as _sparring_models  # noqa: E402, F401
+from . import outbox_models as _outbox_models  # noqa: E402, F401

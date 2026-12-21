@@ -161,6 +161,9 @@ def maybe_play_bot_turn(
     db.add(prediction_row)
     db.add(move_row)
     row.updated_at = now
+    from modules.sparring.outbox import enqueue_move_committed
+
+    enqueue_move_committed(db, row, move_row)
     try:
         db.commit()
     except IntegrityError:

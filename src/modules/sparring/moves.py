@@ -142,6 +142,9 @@ def commit_human_move(
     )
     db.add(recorded)
     row.updated_at = recorded.created_at
+    from modules.sparring.outbox import enqueue_move_committed
+
+    enqueue_move_committed(db, row, recorded)
     try:
         db.commit()
     except IntegrityError as exc:
