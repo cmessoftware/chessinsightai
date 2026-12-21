@@ -180,6 +180,23 @@ def create_session(
     return row
 
 
+def list_adjourned_sessions(db: Session, owner_user_id: int) -> list[dict]:
+    rows = (
+        db.query(SparringSession)
+        .filter(
+            SparringSession.owner_user_id == owner_user_id,
+            SparringSession.status == SESSION_STATUS_PAUSED,
+        )
+        .order_by(SparringSession.updated_at.desc())
+        .all()
+    )
+    return [
+        session_to_dict(row)
+        for row in rows
+        if (row.model_config_snapshot or {}).get("pause_reason") == "adjourn"
+    ]
+
+
 def get_owned_session(db: Session, session_id: str, owner_user_id: int) -> SparringSession:
     row = db.get(SparringSession, session_id)
     if row is None or row.owner_user_id != owner_user_id:

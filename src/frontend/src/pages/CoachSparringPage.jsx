@@ -16,7 +16,9 @@ import { Link as RouterLink } from 'react-router-dom'
 import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
 import { CoachPageLayout } from '../components/coach/CoachSubNav.jsx'
 import {
+    adjournSparringSession,
     createSparringSession,
+    fetchAdjournedSparringSessions,
     fetchSparringAnalysis,
     fetchSparringSession,
     finishSparringSession,
@@ -55,6 +57,7 @@ function colorLabel(color) {
 }
 
 function pauseLabel(reason) {
+    if (reason === 'adjourn') return 'Partida suspendida. Podés usar el resto de ChessDash y retomarla después.'
     if (reason === 'maia_timeout') return 'Maia tardó demasiado. La partida quedó en pausa.'
     if (reason === 'maia_error') return 'Maia no pudo responder. La partida quedó en pausa.'
     return 'La partida está en pausa.'
@@ -71,6 +74,7 @@ export default function CoachSparringPage() {
     const [exerciseId, setExerciseId] = useState('')
     const [planVersionId, setPlanVersionId] = useState('')
     const [session, setSession] = useState(null)
+    const [adjourned, setAdjourned] = useState([])
     const [treeRoot, setTreeRoot] = useState(() => createEmptyRoot())
     const [cursorPath, setCursorPath] = useState([])
     const [busy, setBusy] = useState(false)
@@ -129,6 +133,55 @@ export default function CoachSparringPage() {
             setBusy(false)
         }
     }, [applySession, session?.id])
+
+    const refreshAdjourned = useCallback(() => {
+        fetchAdjournedSparringSessions()
+            .then((items) => setAdjourned(items || []))
+            .catch(() => setAdjourned([]))
+    }, [])
+
+    useEffect(() => {
+        if (session) {
+            setAdjourned([])
+            return undefined
+        }
+        refreshAdjourned()
+        return undefined
+    }, [refreshAdjourned, session])
+
+    const adjournGame = useCallback(async () => {
+        if (!session?.id) return
+        setBusy(true)
+        setError('')
+        try {
+            await adjournSparringSession(session.id)
+            setSession(null)
+            setTreeRoot(createEmptyRoot())
+            setCursorPath([])
+            setAnalysis(null)
+            analysisRequested.current = ''
+        } catch (err) {
+            setError(err.message || 'No se pudo suspender la partida.')
+        } finally {
+            setBusy(false)
+        }
+    }, [session?.id])
+
+    const resumeAdjourned = useCallback(
+        async (sessionId) => {
+            setBusy(true)
+            setError('')
+            try {
+                const resumed = await startSparringSession(sessionId)
+                applySession(resumed)
+            } catch (err) {
+                setError(err.message || 'No se pudo retomar la partida.')
+            } finally {
+                setBusy(false)
+            }
+        },
+        [applySession],
+    )
 
     const closeGame = useCallback(
         async (reason) => {
@@ -309,6 +362,16 @@ export default function CoachSparringPage() {
                             >
                                 Abandonar
                             </Button>
+                            {!clock && session.status === 'active' ? (
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    onClick={adjournGame}
+                                    disabled={busy}
+                                >
+                                    Suspender
+                                </Button>
+                            ) : null}
                         </>
                     ) : null}
                     {session.status === 'finished' || session.status === 'cancelled' ? (
@@ -360,6 +423,7 @@ export default function CoachSparringPage() {
         analysisText,
         busy,
         clock,
+        adjournGame,
         closeGame,
         error,
         resultText,
@@ -387,6 +451,32 @@ export default function CoachSparringPage() {
                         <Alert severity="error" sx={{ mb: 2 }}>
                             {error}
                         </Alert>
+                    ) : null}
+                    {adjourned.length ? (
+                        <Stack spacing={1} sx={{ mb: 2 }}>
+                            <Typography variant="subtitle2">Partidas suspendidas</Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Podés usar el resto de ChessDash y retomarlas cuando quieras.
+                            </Typography>
+                            {adjourned.map((item) => (
+                                <Stack key={item.id} direction="row" spacing={1} alignItems="center">
+                                    <Typography variant="body2" sx={{ flex: 1 }}>
+                                        {colorLabel(item.human_color)}
+                                        {item.model_config_snapshot?.bot_elo
+                                            ? ` · rival ${item.model_config_snapshot.bot_elo}`
+                                            : ''}
+                                    </Typography>
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        onClick={() => resumeAdjourned(item.id)}
+                                        disabled={busy}
+                                    >
+                                        Retomar
+                                    </Button>
+                                </Stack>
+                            ))}
+                        </Stack>
                     ) : null}
                     <Stack spacing={2}>
                         <FormControl fullWidth>

@@ -56,6 +56,26 @@ export async function playSparringMove(sessionId, body) {
     }
 }
 
+export async function fetchAdjournedSparringSessions() {
+    try {
+        const { data } = await api.get('/api/v1/sparring/sessions')
+        return data?.items || []
+    } catch (err) {
+        wrap(err, 'No se pudieron leer las partidas suspendidas.')
+    }
+}
+
+export async function adjournSparringSession(sessionId) {
+    try {
+        const { data } = await api.post(
+            `/api/v1/sparring/sessions/${encodeURIComponent(sessionId)}/adjourn`,
+        )
+        return data
+    } catch (err) {
+        wrap(err, 'No se pudo suspender la partida.')
+    }
+}
+
 export async function finishSparringSession(sessionId, reason = 'resign') {
     try {
         const { data } = await api.post(

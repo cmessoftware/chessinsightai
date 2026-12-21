@@ -219,6 +219,31 @@ def settle_timeout(db: Session, row: SparringSession) -> SparringSession:
     return _persist_terminal(db, row)
 
 
+def adjourn_session(db: Session, session_id: str, owner_user_id: int) -> SparringSession:
+    """Suspende una partida sin ritmo. La posición queda y se puede retomar."""
+    row = get_owned_session(db, session_id, owner_user_id)
+    if row.time_control:
+        raise SparringSessionError("Solo se puede suspender una partida sin ritmo")
+    snapshot = _snapshot(row)
+    if row.status == SESSION_STATUS_PAUSED and snapshot.get("pause_reason") == "adjourn":
+        return row
+    if row.status != SESSION_STATUS_ACTIVE:
+        raise SparringSessionStateError(
+            f"No se puede suspender una sesión en estado {row.status}"
+        )
+    row = settle_if_over(db, row)
+    if row.status == SESSION_STATUS_FINISHED:
+        return row
+    snapshot = _snapshot(row)
+    snapshot["pause_reason"] = "adjourn"
+    row.model_config_snapshot = snapshot
+    row.status = SESSION_STATUS_PAUSED
+    row.updated_at = _now()
+    db.commit()
+    db.refresh(row)
+    return row
+
+
 def finish_session(
     db: Session,
     session_id: str,

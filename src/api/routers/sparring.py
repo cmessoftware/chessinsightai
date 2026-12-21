@@ -1,4 +1,4 @@
-"""SPAR-04…14 — sesiones, jugadas, cierre, análisis, outbox, origen y modos."""
+"""SPAR-04…14 y SPAR-27 — sesiones, jugadas, modos, suspensión y análisis."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from modules.module07.worker import run_analysis_job
 from modules.sparring.analysis import get_session_analysis, request_session_analysis
 from modules.sparring.bot_turn import maybe_play_bot_turn
 from modules.sparring.outbox import list_session_events
-from modules.sparring.finish import finish_session, settle_if_over, settle_timeout
+from modules.sparring.finish import adjourn_session, finish_session, settle_if_over, settle_timeout
 from modules.sparring.moves import (
     SparringMoveConflict,
     commit_human_move,
@@ -25,6 +25,7 @@ from modules.sparring.sessions import (
     SparringSessionStateError,
     create_session,
     get_owned_session,
+    list_adjourned_sessions,
     session_to_dict,
     start_session,
 )
@@ -101,6 +102,29 @@ def post_sparring_session(
             pgn=body.pgn,
             pgn_ply=body.pgn_ply,
         )
+    except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
+        raise _http_error(exc) from exc
+    return session_to_dict(row)
+
+
+@router.get("/sessions")
+def get_sparring_sessions(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner_id = _require_user_id(request)
+    return {"items": list_adjourned_sessions(db, owner_id)}
+
+
+@router.post("/sessions/{session_id}/adjourn")
+def post_sparring_session_adjourn(
+    session_id: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    owner_id = _require_user_id(request)
+    try:
+        row = adjourn_session(db, session_id, owner_id)
     except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
         raise _http_error(exc) from exc
     return session_to_dict(row)
