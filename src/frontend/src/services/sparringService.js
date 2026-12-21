@@ -67,3 +67,25 @@ export async function finishSparringSession(sessionId, reason = 'resign') {
         wrap(err, 'No se pudo cerrar la sesión de sparring.')
     }
 }
+
+export async function requestSparringAnalysis(sessionId) {
+    try {
+        const { data } = await api.post(
+            `/api/v1/sparring/sessions/${encodeURIComponent(sessionId)}/analysis`,
+        )
+        return data
+    } catch (err) {
+        wrap(err, 'No se pudo pedir el análisis de la partida.')
+    }
+}
+
+export async function fetchSparringAnalysis(sessionId) {
+    try {
+        const { data } = await api.get(
+            `/api/v1/sparring/sessions/${encodeURIComponent(sessionId)}/analysis`,
+        )
+        return data
+    } catch (err) {
+        wrap(err, 'No se pudo leer el análisis de la partida.')
+    }
+}

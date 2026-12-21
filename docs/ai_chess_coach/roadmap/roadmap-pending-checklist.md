@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-21 (UTC) · **Ítems:** 79
+**Actualizado:** 2026-12-21 (UTC) · **Ítems:** 77
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -100,7 +100,6 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 
 Tracker: [`issues-plan-implementacion-sparring-maia.md`](./deep_analysis/issues-plan-implementacion-sparring-maia.md)
 
-- [ ] **SPAR-10** ⬜ Todo — UI revisión: enlace a análisis Coach / decisiones post-partida
 - [ ] **SPAR-11** ⬜ Todo — Eventos outbox: `sparring.session_*`, `analysis.completed`
 - [ ] **SPAR-12** ⬜ Todo — Proveedor simulado + smoke test Maia real; medir latencia/memoria
 - [ ] **SPAR-13** ⬜ Todo — Continuar desde FEN/PGN/ejercicio (metadata origen, sesión nueva)

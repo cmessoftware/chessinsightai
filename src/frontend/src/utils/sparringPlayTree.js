@@ -16,6 +16,7 @@ export const SPARRING_TIME_CONTROLS = [
     { id: 'none', label: 'Sin reloj', timeControl: null },
     { id: '5+0', label: '5+0', timeControl: { initial_ms: 5 * 60 * 1000, increment_ms: 0 } },
     { id: '10+0', label: '10+0', timeControl: { initial_ms: 10 * 60 * 1000, increment_ms: 0 } },
+    { id: '10+5', label: '10+5', timeControl: { initial_ms: 10 * 60 * 1000, increment_ms: 5 * 1000 } },
     { id: '15+10', label: '15+10', timeControl: { initial_ms: 15 * 60 * 1000, increment_ms: 10 * 1000 } },
 ]
 
@@ -89,6 +90,22 @@ export function buildSparringPlayTree(session) {
 
 export function sparringCursorPath(session) {
     return mainLinePathForPlyCount((session?.moves || []).length)
+}
+
+export function sparringCoachAnalysisPath(coachGameId) {
+    const id = String(coachGameId || '').trim()
+    if (!id) return ''
+    return `/coach/games/${encodeURIComponent(id)}/analysis`
+}
+
+export function describeSparringAnalysis(analysis) {
+    if (!analysis) return ''
+    if (analysis.status === 'completed') return 'El análisis de la partida está listo.'
+    if (analysis.status === 'failed') {
+        return analysis.error_message || 'No se pudo analizar la partida.'
+    }
+    if (analysis.status === 'cancelled') return 'El análisis de la partida se canceló.'
+    return 'Analizando la partida…'
 }
 
 export function describeSparringResult(session) {

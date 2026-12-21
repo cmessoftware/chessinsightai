@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-21 (UTC) · **Ítems:** 79
+**Actualizado:** 2026-12-21 (UTC) · **Ítems:** 77
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -77,7 +77,6 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 
 ## Sparring Maia (plan)
 
-- **SPAR-10** ⬜ Todo — UI revisión: enlace a análisis Coach / decisiones post-partida
 - **SPAR-11** ⬜ Todo — Eventos outbox: `sparring.session_*`, `analysis.completed`
 - **SPAR-12** ⬜ Todo — Proveedor simulado + smoke test Maia real; medir latencia/memoria
 - **SPAR-13** ⬜ Todo — Continuar desde FEN/PGN/ejercicio (metadata origen, sesión nueva)

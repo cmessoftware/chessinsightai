@@ -11,13 +11,16 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { Link as RouterLink } from 'react-router-dom'
 import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
 import { CoachPageLayout } from '../components/coach/CoachSubNav.jsx'
 import {
     createSparringSession,
+    fetchSparringAnalysis,
     fetchSparringSession,
     finishSparringSession,
     playSparringMove,
+    requestSparringAnalysis,
     startSparringSession,
 } from '../services/sparringService.js'
 import { Chess } from 'chess.js'
@@ -26,8 +29,10 @@ import {
     SPARRING_LEVELS,
     SPARRING_TIME_CONTROLS,
     buildSparringPlayTree,
+    describeSparringAnalysis,
     describeSparringResult,
     formatSparringClock,
+    sparringCoachAnalysisPath,
     isSparringHumanTurn,
     nextSparringPly,
     sparringCursorPath,
@@ -60,7 +65,9 @@ export default function CoachSparringPage() {
     const [cursorPath, setCursorPath] = useState([])
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
+    const [analysis, setAnalysis] = useState(null)
     const sessionRef = useRef(null)
+    const analysisRequested = useRef('')
     sessionRef.current = session
 
     const applySession = useCallback((next) => {
@@ -182,9 +189,48 @@ export default function CoachSparringPage() {
         return () => window.clearInterval(timer)
     }, [applySession, session?.clock, session?.id, session?.status])
 
+    useEffect(() => {
+        if (!session?.id) {
+            setAnalysis(null)
+            analysisRequested.current = ''
+            return undefined
+        }
+        const terminal = session.status === 'finished' || session.status === 'cancelled'
+        if (!terminal || !(session.moves || []).length) return undefined
+        if (analysisRequested.current === session.id) return undefined
+        analysisRequested.current = session.id
+        let cancelled = false
+        requestSparringAnalysis(session.id)
+            .then((payload) => {
+                if (!cancelled) setAnalysis(payload)
+            })
+            .catch((err) => {
+                if (!cancelled) setError(err.message || 'No se pudo pedir el análisis de la partida.')
+            })
+        return () => {
+            cancelled = true
+            analysisRequested.current = ''
+        }
+    }, [session?.id, session?.moves, session?.status])
+
+    useEffect(() => {
+        if (!session?.id || !analysis) return undefined
+        if (analysis.status !== 'pending' && analysis.status !== 'running') return undefined
+        const timer = window.setInterval(() => {
+            fetchSparringAnalysis(session.id)
+                .then((payload) => {
+                    if (sessionRef.current?.id === session.id) setAnalysis(payload)
+                })
+                .catch(() => {})
+        }, 2000)
+        return () => window.clearInterval(timer)
+    }, [analysis, session?.id])
+
     const humanTurn = isSparringHumanTurn(session)
     const boardLocked = busy || !humanTurn
     const resultText = describeSparringResult(session)
+    const analysisText = describeSparringAnalysis(analysis)
+    const analysisPath = sparringCoachAnalysisPath(analysis?.coach_game_id)
     const snapshot = session?.model_config_snapshot || {}
     const clock = session?.clock
 
@@ -210,6 +256,11 @@ export default function CoachSparringPage() {
                     <Alert severity="warning">{pauseLabel(session.pause_reason)}</Alert>
                 ) : null}
                 {resultText ? <Alert severity="info">{resultText}</Alert> : null}
+                {analysisText ? (
+                    <Alert severity={analysis?.status === 'failed' ? 'error' : 'info'}>
+                        {analysisText}
+                    </Alert>
+                ) : null}
                 {error ? <Alert severity="error">{error}</Alert> : null}
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                     {session.status === 'paused' ? (
@@ -238,23 +289,51 @@ export default function CoachSparringPage() {
                         </>
                     ) : null}
                     {session.status === 'finished' || session.status === 'cancelled' ? (
-                        <Button
-                            size="small"
-                            variant="contained"
-                            onClick={() => {
-                                setSession(null)
-                                setTreeRoot(createEmptyRoot())
-                                setCursorPath([])
-                                setError('')
-                            }}
-                        >
-                            Nueva partida
-                        </Button>
+                        <>
+                            {analysis?.status === 'completed' && analysisPath ? (
+                                <Button
+                                    size="small"
+                                    variant="contained"
+                                    component={RouterLink}
+                                    to={analysisPath}
+                                    state={{ returnTo: '/coach/sparring' }}
+                                >
+                                    Revisar análisis
+                                </Button>
+                            ) : null}
+                            <Button
+                                size="small"
+                                variant={analysis?.status === 'completed' ? 'outlined' : 'contained'}
+                                onClick={() => {
+                                    setSession(null)
+                                    setTreeRoot(createEmptyRoot())
+                                    setCursorPath([])
+                                    setError('')
+                                    setAnalysis(null)
+                                    analysisRequested.current = ''
+                                }}
+                            >
+                                Nueva partida
+                            </Button>
+                        </>
                     ) : null}
                 </Stack>
             </Stack>
         )
-    }, [busy, clock, closeGame, error, resultText, resumeGame, session, snapshot.bot_elo, snapshot.human_elo])
+    }, [
+        analysis?.status,
+        analysisPath,
+        analysisText,
+        busy,
+        clock,
+        closeGame,
+        error,
+        resultText,
+        resumeGame,
+        session,
+        snapshot.bot_elo,
+        snapshot.human_elo,
+    ])
 
     if (!session) {
         return (

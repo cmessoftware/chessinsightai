@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
     SPARRING_LEVELS,
+    SPARRING_TIME_CONTROLS,
     buildSparringPlayTree,
+    describeSparringAnalysis,
     describeSparringResult,
+    sparringCoachAnalysisPath,
     formatSparringClock,
     isSparringHumanTurn,
     nextSparringPly,
@@ -43,6 +46,22 @@ describe('sparring play tree', () => {
     it('lists the Maia nets enabled for this trial', () => {
         expect(SPARRING_LEVELS.map((level) => level.botElo)).toEqual([1600, 1800])
         expect(sparringLevelById('missing').botElo).toBe(1600)
+    })
+
+    it('offers the 10+5 rhythm with increment', () => {
+        const rapid = SPARRING_TIME_CONTROLS.find((item) => item.id === '10+5')
+        expect(rapid?.timeControl).toEqual({
+            initial_ms: 10 * 60 * 1000,
+            increment_ms: 5 * 1000,
+        })
+    })
+
+    it('builds the Coach analysis path after the session job', () => {
+        expect(sparringCoachAnalysisPath('game-1')).toBe('/coach/games/game-1/analysis')
+        expect(describeSparringAnalysis({ status: 'running' })).toBe('Analizando la partida…')
+        expect(describeSparringAnalysis({ status: 'completed' })).toBe(
+            'El análisis de la partida está listo.',
+        )
     })
 
     it('describes a finished session', () => {
