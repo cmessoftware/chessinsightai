@@ -28,9 +28,12 @@ import { Chess } from 'chess.js'
 import { createEmptyRoot } from '../utils/coachVariationTree.js'
 import {
     SPARRING_LEVELS,
+    SPARRING_MODES,
     SPARRING_TIME_CONTROLS,
     buildSparringPlayTree,
     describeSparringAnalysis,
+    describeSparringMode,
+    describeSparringModeReview,
     describeSparringOrigin,
     describeSparringResult,
     formatSparringClock,
@@ -66,6 +69,7 @@ export default function CoachSparringPage() {
     const [startPgn, setStartPgn] = useState('')
     const [startPly, setStartPly] = useState('')
     const [exerciseId, setExerciseId] = useState('')
+    const [planVersionId, setPlanVersionId] = useState('')
     const [session, setSession] = useState(null)
     const [treeRoot, setTreeRoot] = useState(() => createEmptyRoot())
     const [cursorPath, setCursorPath] = useState([])
@@ -101,6 +105,7 @@ export default function CoachSparringPage() {
                 pgn: startPgn.trim() || undefined,
                 pgn_ply: plyText === '' ? undefined : Number(plyText),
                 exercise_version_id: exerciseId.trim() || undefined,
+                plan_version_id: planVersionId.trim() || undefined,
             })
             const started = await startSparringSession(created.id)
             applySession(started)
@@ -109,7 +114,7 @@ export default function CoachSparringPage() {
         } finally {
             setBusy(false)
         }
-    }, [applySession, exerciseId, humanColor, levelId, mode, startFen, startPgn, startPly, timeControlId])
+    }, [applySession, exerciseId, humanColor, levelId, mode, planVersionId, startFen, startPgn, startPly, timeControlId])
 
     const resumeGame = useCallback(async () => {
         if (!session?.id) return
@@ -227,7 +232,8 @@ export default function CoachSparringPage() {
 
     useEffect(() => {
         if (!session?.id || !analysis) return undefined
-        if (analysis.status !== 'pending' && analysis.status !== 'running') return undefined
+        const rivalBusy = analysis.rival_status === 'pending' || analysis.rival_status === 'running'
+        if (analysis.status !== 'pending' && analysis.status !== 'running' && !rivalBusy) return undefined
         const timer = window.setInterval(() => {
             fetchSparringAnalysis(session.id)
                 .then((payload) => {
@@ -244,6 +250,7 @@ export default function CoachSparringPage() {
     const analysisText = describeSparringAnalysis(analysis)
     const analysisPath = sparringCoachAnalysisPath(analysis?.coach_game_id)
     const originText = describeSparringOrigin(session)
+    const modeReviewText = describeSparringModeReview(analysis, session)
     const snapshot = session?.model_config_snapshot || {}
     const clock = session?.clock
 
@@ -255,7 +262,8 @@ export default function CoachSparringPage() {
                     Jugás con {colorLabel(session.human_color)}
                     {snapshot.bot_elo ? ` · rival pedido ${snapshot.bot_elo}` : ''}
                     {snapshot.human_elo ? ` · tu nivel ${snapshot.human_elo}` : ''}
-                    {` · modo ${session.mode}`}
+                    {` · modo ${describeSparringMode(session.mode)}`}
+                    {session.plan_version_id ? ` · plan ${session.plan_version_id}` : ''}
                     {session.status === 'paused' ? ' · en pausa' : ''}
                     {busy ? ' · esperando al rival' : ''}
                     {originText ? ` · ${originText}` : ''}
@@ -270,6 +278,7 @@ export default function CoachSparringPage() {
                     <Alert severity="warning">{pauseLabel(session.pause_reason)}</Alert>
                 ) : null}
                 {resultText ? <Alert severity="info">{resultText}</Alert> : null}
+                {modeReviewText ? <Alert severity="info">{modeReviewText}</Alert> : null}
                 {analysisText ? (
                     <Alert severity={analysis?.status === 'failed' ? 'error' : 'info'}>
                         {analysisText}
@@ -315,6 +324,17 @@ export default function CoachSparringPage() {
                                     Revisar análisis
                                 </Button>
                             ) : null}
+                            {analysis?.rival_status === 'completed' && analysis?.rival_coach_game_id ? (
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    component={RouterLink}
+                                    to={sparringCoachAnalysisPath(analysis.rival_coach_game_id)}
+                                    state={{ returnTo: '/coach/sparring' }}
+                                >
+                                    Revisar errores del rival
+                                </Button>
+                            ) : null}
                             <Button
                                 size="small"
                                 variant={analysis?.status === 'completed' ? 'outlined' : 'contained'}
@@ -345,6 +365,7 @@ export default function CoachSparringPage() {
         resultText,
         resumeGame,
         session,
+        modeReviewText,
         originText,
         snapshot.bot_elo,
         snapshot.human_elo,
@@ -403,9 +424,27 @@ export default function CoachSparringPage() {
                                 value={mode}
                                 onChange={(event) => setMode(event.target.value)}
                             >
-                                <MenuItem value="normal">Normal</MenuItem>
+                                {SPARRING_MODES.map((item) => (
+                                    <MenuItem key={item.id} value={item.id}>
+                                        {item.label}
+                                    </MenuItem>
+                                ))}
                             </Select>
                         </FormControl>
+                        {mode === 'plan' ? (
+                            <TextField
+                                label="Plan versionado"
+                                value={planVersionId}
+                                onChange={(event) => setPlanVersionId(event.target.value)}
+                                fullWidth
+                                helperText="Identificador de la versión del plan. El sparring no corrige el plan."
+                            />
+                        ) : null}
+                        {mode === 'conversion' || mode === 'resistance' ? (
+                            <Alert severity="info">
+                                Conversión y resistencia empiezan desde una FEN, un PGN o un ejercicio.
+                            </Alert>
+                        ) : null}
                         <FormControl fullWidth>
                             <InputLabel id="sparring-clock-label">Ritmo</InputLabel>
                             <Select

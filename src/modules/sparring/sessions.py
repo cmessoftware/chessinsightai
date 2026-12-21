@@ -18,7 +18,8 @@ from models.sparring_models import (
 
 START_FEN = chess.STARTING_FEN
 ALLOWED_COLORS = frozenset({"white", "black"})
-ALLOWED_MODES = frozenset({"normal"})
+ALLOWED_MODES = frozenset({"normal", "conversion", "resistance", "plan"})
+POSITION_MODES = frozenset({"conversion", "resistance"})
 RATING_MIN = 1100
 RATING_MAX = 1900
 DEFAULT_ELO = 1600
@@ -122,7 +123,7 @@ def create_session(
         raise SparringSessionError("human_color debe ser white o black")
     mode_name = (mode or "normal").strip().lower()
     if mode_name not in ALLOWED_MODES:
-        raise SparringSessionError("En SPAR-04 el modo es normal")
+        raise SparringSessionError("El modo debe ser normal, conversion, resistance o plan")
     from modules.sparring.origin import resolve_session_origin
 
     resolved = resolve_session_origin(
@@ -137,6 +138,12 @@ def create_session(
     moves = resolved["prior_moves"]
     history_complete = resolved["history_complete"]
     exercise_version_id = resolved["origin"]["exercise_version_id"]
+    plan_id = (plan_version_id or "").strip() or None
+    if mode_name == "plan" and not plan_id:
+        raise SparringSessionError("El modo plan necesita plan_version_id")
+    if mode_name in POSITION_MODES and resolved["origin"]["kind"] == "start":
+        raise SparringSessionError("Conversión y resistencia empiezan desde FEN, PGN o ejercicio")
+    plan_version_id = plan_id
     _replay(fen, moves)
     if time_control is not None:
         from modules.sparring.finish import _parse_time_control
@@ -147,6 +154,8 @@ def create_session(
         "bot_elo": _clamp_elo(bot_elo),
         "human_elo": _clamp_elo(human_elo),
         "origin": resolved["origin"],
+        "mode": mode_name,
+        "plan_version_id": plan_version_id,
     }
     now = _now()
     row = SparringSession(

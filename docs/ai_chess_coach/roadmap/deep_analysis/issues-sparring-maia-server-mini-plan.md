@@ -1,6 +1,6 @@
 # Issues · Sparring Maia servidor (CI-SPAR-01)
 
-**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04 está en `feature/07_204_spar_04_sessions`. SPAR-05 está en `feature/07_205_spar_05_session_moves`. SPAR-06 está en `feature/07_206_spar_06_bot_turn`. SPAR-07 quedó verificado en `feature/07_207_spar_07_finish`. SPAR-08 quedó verificado en `feature/11_200_sparring_board_ui`. SPAR-09 quedó verificado en `feature/07_208_spar_09_post_analysis`. SPAR-10 quedó verificado en `feature/11_202_spar_10_review`. SPAR-11 quedó verificado en `feature/07_209_spar_11_outbox`. SPAR-12 quedó verificado en `feature/07_210_spar_12_maia_smoke`. SPAR-13 quedó verificado en `feature/07_211_spar_13_continue`.  
+**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04 está en `feature/07_204_spar_04_sessions`. SPAR-05 está en `feature/07_205_spar_05_session_moves`. SPAR-06 está en `feature/07_206_spar_06_bot_turn`. SPAR-07 quedó verificado en `feature/07_207_spar_07_finish`. SPAR-08 quedó verificado en `feature/11_200_sparring_board_ui`. SPAR-09 quedó verificado en `feature/07_208_spar_09_post_analysis`. SPAR-10 quedó verificado en `feature/11_202_spar_10_review`. SPAR-11 quedó verificado en `feature/07_209_spar_11_outbox`. SPAR-12 quedó verificado en `feature/07_210_spar_12_maia_smoke`. SPAR-13 quedó verificado en `feature/07_211_spar_13_continue`. SPAR-14 quedó verificado en `feature/07_212_spar_14_modes`.  
 **Actualizado:** 2026-12-21  
 
 **Spec origen:** [spec_sparring_maia_stockfish_unificado.md](../../spec_sparring_maia_stockfish_unificado.md) [§4 CI-SPAR-01 BASE](../../spec_sparring_maia_stockfish_unificado.md#4-ci-spar-01--sparring-base) · [mapa SPAR-*](../../spec_sparring_maia_stockfish_unificado.md#10-mapa-de-implementación-spar)  
@@ -50,7 +50,7 @@
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-11">SPAR-11</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-04">SPAR-04</a></td><td>Eventos outbox: <code>sparring.session_*</code>, <code>analysis.completed</code></td><td>✅ Done</td><td><code>outbox_events</code> guarda <code>sparring.session_started</code>, <code>sparring.move_committed</code>, <code>sparring.session_finished</code> y <code>analysis.completed</code> con schema 1. El mismo ply o cierre no duplica el evento. Verificado en vivo. <code>feature/07_209_spar_11_outbox</code></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-12">SPAR-12</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-06">SPAR-06</a></td><td>Proveedor simulado + smoke Maia real; medir latencia/memoria</td><td>✅ Done</td><td>El smoke cubre el proveedor simulado y Maia-1 1600/1800. Latencia p95 local 140 ms y 147 ms; pico RSS de <code>lc0</code> unos 104 MB. Evidencia en <code>spar-12-maia-smoke.md</code>. Verificado en vivo. <code>feature/07_210_spar_12_maia_smoke</code></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-13">SPAR-13</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-08">SPAR-08</a></td><td>Continuar desde FEN/PGN/ejercicio (origen en metadata, sesión nueva)</td><td>✅ Done</td><td><code>POST /sessions</code> acepta FEN, PGN con ply y ejercicio. Cada continuación crea una sesión nueva y guarda el origen. Una FEN sola marca historia incompleta. Verificado en vivo. <code>feature/07_211_spar_13_continue</code></td></tr>
-<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-14">SPAR-14</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-09">SPAR-09</a></td><td>Modos conversión / resistencia / plan versionado</td><td>⬜ Todo</td><td>P1; flags en sesión</td></tr>
+<tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-14">SPAR-14</a></td><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-09">SPAR-09</a></td><td>Modos conversión / resistencia / plan versionado</td><td>✅ Done</td><td>La sesión acepta conversión, resistencia y plan. Conversión y resistencia piden FEN, PGN o ejercicio y analizan alumno y rival por separado. El plan guarda <code>plan_version_id</code> y no se corrige solo. Verificado. <code>feature/07_212_spar_14_modes</code></td></tr>
 <tr><td><a href="../../spec_sparring_maia_stockfish_unificado.md#spar-15">SPAR-15</a></td><td>DEEP-11</td><td>(Opcional) Lc0 en críticas del análisis post-sparring</td><td>⬜ Todo</td><td><a href="./issues-plan-implementacion-analisis-profundo.md">DEEP-08…12</a></td></tr>
 </tbody>
 </table>
@@ -102,9 +102,9 @@ La humanización del tiempo de Maia es SPAR-22…26. SPAR-21 sigue siendo el ree
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>✅ Done</td><td>SPAR-01, SPAR-02, SPAR-07, SPAR-08, SPAR-09, SPAR-10, SPAR-11, SPAR-12, SPAR-13</td></tr>
+<tr><td>✅ Done</td><td>SPAR-01, SPAR-02, SPAR-07, SPAR-08, SPAR-09, SPAR-10, SPAR-11, SPAR-12, SPAR-13, SPAR-14</td></tr>
 <tr><td>🔄 WIP</td><td>SPAR-03, SPAR-04, SPAR-05, SPAR-06</td></tr>
-<tr><td>⬜ Todo</td><td>SPAR-14, SPAR-15, SPAR-21…26, SPAR-A1, SPAR-A2</td></tr>
+<tr><td>⬜ Todo</td><td>SPAR-15, SPAR-21…26, SPAR-A1, SPAR-A2</td></tr>
 </tbody>
 </table>
 

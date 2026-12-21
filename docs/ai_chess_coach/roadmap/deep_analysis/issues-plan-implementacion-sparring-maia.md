@@ -1,6 +1,6 @@
 # Issues · Plan de implementación — Sparring Maia (CI-SPAR-01)
 
-**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04, SPAR-05 y SPAR-06 están en sus ramas. SPAR-07 quedó verificado en `feature/07_207_spar_07_finish`. SPAR-08 quedó verificado en `feature/11_200_sparring_board_ui`. SPAR-09 quedó verificado en `feature/07_208_spar_09_post_analysis`. SPAR-10 quedó verificado en `feature/11_202_spar_10_review`. SPAR-11 quedó verificado en `feature/07_209_spar_11_outbox`. SPAR-12 quedó verificado en `feature/07_210_spar_12_maia_smoke`. SPAR-13 quedó verificado en `feature/07_211_spar_13_continue`.  
+**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04, SPAR-05 y SPAR-06 están en sus ramas. SPAR-07 quedó verificado en `feature/07_207_spar_07_finish`. SPAR-08 quedó verificado en `feature/11_200_sparring_board_ui`. SPAR-09 quedó verificado en `feature/07_208_spar_09_post_analysis`. SPAR-10 quedó verificado en `feature/11_202_spar_10_review`. SPAR-11 quedó verificado en `feature/07_209_spar_11_outbox`. SPAR-12 quedó verificado en `feature/07_210_spar_12_maia_smoke`. SPAR-13 quedó verificado en `feature/07_211_spar_13_continue`. SPAR-14 quedó verificado en `feature/07_212_spar_14_modes`.  
 **Actualizado:** 2026-12-21
 **Spec:** [spec_sparring_maia_stockfish_unificado.md](../../spec_sparring_maia_stockfish_unificado.md) §4 (BASE sparring)  
 **Arquitectura:** [architecture-sparring-maia-module.md](./architecture-sparring-maia-module.md) · [architecture-shared-analysis-platform.md](./architecture-shared-analysis-platform.md)
@@ -25,7 +25,7 @@
 
 Los PRs se cerraron sin merge. La retoma trae solo el código de producto, sin `VERSION`, `README.md` ni el tracker de pedagogía de octubre que arrastraba #206. La migración de SPAR-02 tiene que revisar `20261203_000001` (`mental_reviews`), no `20261019_000001`. Los puntos calientes al reaplicar son `database_models.py`, `main.py`, `App.tsx` y `CoachSubNav.jsx`.
 
-**Siguiente entrega:** SPAR-14, modos conversión, resistencia y plan versionado. El status de FEAT-069 sigue aparte. #200 queda cerrado.
+**Siguiente entrega:** SPAR-15, Lc0 opcional en críticas post-sparring. SPAR-14 quedó verificado. El status de FEAT-069 sigue aparte. #200 queda cerrado.
 
 Los IDs SPAR-16…21 de este plan son los de la spec (§4.7 tutor, §4.8 antiimpulsividad, §4.9 conceptos, §4.10 reentrenamiento). La humanización del tiempo de Maia vive en el [mini plan servidor](./issues-sparring-maia-server-mini-plan.md) como SPAR-22…26.
 
@@ -51,7 +51,7 @@ Los IDs SPAR-16…21 de este plan son los de la spec (§4.7 tutor, §4.8 antiimp
 <tr><td>SPAR-11</td><td>SPAR-04</td><td>Eventos outbox: <code>sparring.session_*</code>, <code>analysis.completed</code></td><td>✅ Done</td><td><code>outbox_events</code> publica inicio, jugada, cierre y análisis completado. El dedup evita repetir el mismo ply o cierre. Verificado en vivo. <code>feature/07_209_spar_11_outbox</code></td></tr>
 <tr><td>SPAR-12</td><td>SPAR-06</td><td>Proveedor simulado + smoke test Maia real; medir latencia/memoria</td><td>✅ Done</td><td>Smoke simulado y Maia-1 1600/1800. p95 local 140 ms y 147 ms; pico RSS de <code>lc0</code> unos 104 MB. Verificado en vivo. <code>feature/07_210_spar_12_maia_smoke</code></td></tr>
 <tr><td>SPAR-13</td><td>SPAR-08</td><td>Continuar desde FEN/PGN/ejercicio (metadata origen, sesión nueva)</td><td>✅ Done</td><td>La sesión nueva guarda origen FEN, PGN o ejercicio. Una FEN sola deja la historia incompleta. Verificado en vivo. <code>feature/07_211_spar_13_continue</code></td></tr>
-<tr><td>SPAR-14</td><td>SPAR-09</td><td>Modos conversión / resistencia / plan versionado</td><td>⬜ Todo</td><td>P1; flags en <code>SparringSession</code></td></tr>
+<tr><td>SPAR-14</td><td>SPAR-09</td><td>Modos conversión / resistencia / plan versionado</td><td>✅ Done</td><td>Conversión y resistencia analizan alumno y rival por separado. El modo plan guarda la versión y no corrige el plan. Verificado. <code>feature/07_212_spar_14_modes</code></td></tr>
 <tr><td>SPAR-15</td><td>DEEP-11</td><td>(Opcional) Contraste Lc0 en críticas del análisis post-sparring</td><td>⬜ Todo</td><td>Dep. plan <a href="./issues-plan-implementacion-analisis-profundo.md">DEEP-08…12</a></td></tr>
 </tbody>
 </table>
@@ -84,9 +84,9 @@ SPAR-21 amplía SPAR-13 después del núcleo MVP. Reutiliza contexto PGN/FEN, re
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>✅ Done</td><td>SPAR-01, SPAR-02, SPAR-07, SPAR-08, SPAR-09, SPAR-10, SPAR-11, SPAR-12, SPAR-13</td></tr>
+<tr><td>✅ Done</td><td>SPAR-01, SPAR-02, SPAR-07, SPAR-08, SPAR-09, SPAR-10, SPAR-11, SPAR-12, SPAR-13, SPAR-14</td></tr>
 <tr><td>🔄 WIP</td><td>SPAR-03, SPAR-04, SPAR-05, SPAR-06</td></tr>
-<tr><td>⬜ Todo</td><td>SPAR-14…19, SPAR-21</td></tr>
+<tr><td>⬜ Todo</td><td>SPAR-15…19, SPAR-21</td></tr>
 </tbody>
 </table>
 

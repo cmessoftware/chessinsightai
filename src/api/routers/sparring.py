@@ -1,4 +1,4 @@
-"""SPAR-04…13 — sesiones, jugadas, turno del bot, cierre, análisis, outbox y origen."""
+"""SPAR-04…14 — sesiones, jugadas, cierre, análisis, outbox, origen y modos."""
 
 from __future__ import annotations
 
@@ -200,6 +200,8 @@ def post_sparring_session_analysis(
         raise _http_error(exc) from exc
     if created and payload.get("job_id"):
         background_tasks.add_task(run_analysis_job, payload["job_id"], owner_id)
+        if payload.get("rival_job_id"):
+            background_tasks.add_task(run_analysis_job, payload["rival_job_id"], owner_id)
     return payload
 
 

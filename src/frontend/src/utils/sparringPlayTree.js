@@ -112,6 +112,31 @@ export function describeSparringOrigin(session) {
     return ''
 }
 
+export const SPARRING_MODES = [
+    { id: 'normal', label: 'Normal' },
+    { id: 'conversion', label: 'Conversión' },
+    { id: 'resistance', label: 'Resistencia' },
+    { id: 'plan', label: 'Plan' },
+]
+
+export function describeSparringMode(mode) {
+    if (mode === 'conversion') return 'Conversión'
+    if (mode === 'resistance') return 'Resistencia'
+    if (mode === 'plan') return 'Plan'
+    return 'Normal'
+}
+
+export function describeSparringModeReview(analysis, session) {
+    const review = analysis?.review
+    const separate = review?.separate_sides || session?.mode === 'conversion' || session?.mode === 'resistance'
+    const terminal = session?.status === 'finished' || session?.status === 'cancelled' || Boolean(review)
+    if (!separate || !terminal) return ''
+    if (analysis?.rival_status && analysis.rival_status !== 'completed') {
+        return 'Analizando las decisiones del alumno y los errores del rival por separado…'
+    }
+    return review?.note || 'El resultado no certifica la conversión ni invalida la mejor defensa.'
+}
+
 export function sparringCoachAnalysisPath(coachGameId) {
     const id = String(coachGameId || '').trim()
     if (!id) return ''

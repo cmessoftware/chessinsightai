@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-21 (UTC) · **Ítems:** 71
+**Actualizado:** 2026-12-21 (UTC) · **Ítems:** 69
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -77,7 +77,6 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 
 ## Sparring Maia (plan)
 
-- **SPAR-14** ⬜ Todo — Modos conversión / resistencia / plan versionado
 - **SPAR-15** ⬜ Todo — (Opcional) Contraste Lc0 en críticas del análisis post-sparring
 
 ## Sparring Maia (servidor)

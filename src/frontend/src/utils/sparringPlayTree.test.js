@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
     SPARRING_LEVELS,
+    SPARRING_MODES,
     SPARRING_TIME_CONTROLS,
     buildSparringPlayTree,
     describeSparringAnalysis,
+    describeSparringMode,
+    describeSparringModeReview,
     describeSparringOrigin,
     describeSparringResult,
     sparringCoachAnalysisPath,
@@ -64,6 +67,28 @@ describe('sparring play tree', () => {
     it('lists the Maia nets enabled for this trial', () => {
         expect(SPARRING_LEVELS.map((level) => level.botElo)).toEqual([1600, 1800])
         expect(sparringLevelById('missing').botElo).toBe(1600)
+    })
+
+    it('lists conversion, resistance and plan modes', () => {
+        expect(SPARRING_MODES.map((item) => item.id)).toEqual([
+            'normal',
+            'conversion',
+            'resistance',
+            'plan',
+        ])
+        expect(describeSparringMode('resistance')).toBe('Resistencia')
+        expect(
+            describeSparringModeReview(
+                {
+                    review: {
+                        separate_sides: true,
+                        note: 'El resultado no certifica la conversión ni invalida la mejor defensa.',
+                    },
+                    rival_status: 'completed',
+                },
+                { mode: 'conversion', status: 'finished' },
+            ),
+        ).toBe('El resultado no certifica la conversión ni invalida la mejor defensa.')
     })
 
     it('offers the 10+5 rhythm with increment', () => {
