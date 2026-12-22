@@ -98,6 +98,7 @@ def session_to_dict(row: SparringSession) -> dict:
         "started_at": row.started_at.isoformat() if row.started_at else None,
         "finished_at": row.finished_at.isoformat() if row.finished_at else None,
         "clock": (row.model_config_snapshot or {}).get("clock"),
+        "think_time": (row.model_config_snapshot or {}).get("think_time"),
     }
 
 
@@ -117,6 +118,7 @@ def create_session(
     exercise_version_id: str | None = None,
     pgn: str | None = None,
     pgn_ply: int | None = None,
+    think_time=None,
 ) -> SparringSession:
     color = (human_color or "").strip().lower()
     if color not in ALLOWED_COLORS:
@@ -149,6 +151,8 @@ def create_session(
         from modules.sparring.finish import _parse_time_control
 
         _parse_time_control(time_control)
+    from modules.sparring.think_time import parse_think_time
+
     snapshot = {
         "provider": (os.environ.get("MAIA_PROVIDER") or "maia3").strip().lower(),
         "bot_elo": _clamp_elo(bot_elo),
@@ -156,6 +160,7 @@ def create_session(
         "origin": resolved["origin"],
         "mode": mode_name,
         "plan_version_id": plan_version_id,
+        "think_time": parse_think_time(think_time),
     }
     now = _now()
     row = SparringSession(

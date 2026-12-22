@@ -46,6 +46,7 @@ class SparringSessionCreate(BaseModel):
     exercise_version_id: Optional[str] = None
     pgn: Optional[str] = None
     pgn_ply: Optional[int] = Field(default=None, ge=0)
+    think_time: Optional[str | dict[str, Any]] = None
 
 
 class SparringMoveCreate(BaseModel):
@@ -101,6 +102,7 @@ def post_sparring_session(
             exercise_version_id=body.exercise_version_id,
             pgn=body.pgn,
             pgn_ply=body.pgn_ply,
+            think_time=body.think_time,
         )
     except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
         raise _http_error(exc) from exc

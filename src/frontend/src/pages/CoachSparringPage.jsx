@@ -31,6 +31,7 @@ import { createEmptyRoot } from '../utils/coachVariationTree.js'
 import {
     SPARRING_LEVELS,
     SPARRING_MODES,
+    SPARRING_THINK_TIMES,
     SPARRING_TIME_CONTROLS,
     buildSparringPlayTree,
     describeSparringAnalysis,
@@ -68,6 +69,7 @@ export default function CoachSparringPage() {
     const [levelId, setLevelId] = useState('1600')
     const [mode, setMode] = useState('normal')
     const [timeControlId, setTimeControlId] = useState('none')
+    const [thinkTimeId, setThinkTimeId] = useState('normal')
     const [startFen, setStartFen] = useState('')
     const [startPgn, setStartPgn] = useState('')
     const [startPly, setStartPly] = useState('')
@@ -105,6 +107,7 @@ export default function CoachSparringPage() {
                 bot_elo: level.botElo,
                 human_elo: HUMAN_ELO,
                 time_control: clock.timeControl,
+                think_time: thinkTimeId,
                 initial_fen: startFen.trim() || undefined,
                 pgn: startPgn.trim() || undefined,
                 pgn_ply: plyText === '' ? undefined : Number(plyText),
@@ -118,7 +121,7 @@ export default function CoachSparringPage() {
         } finally {
             setBusy(false)
         }
-    }, [applySession, exerciseId, humanColor, levelId, mode, planVersionId, startFen, startPgn, startPly, timeControlId])
+    }, [applySession, exerciseId, humanColor, levelId, mode, planVersionId, startFen, startPgn, startPly, thinkTimeId, timeControlId])
 
     const resumeGame = useCallback(async () => {
         if (!session?.id) return
@@ -535,6 +538,24 @@ export default function CoachSparringPage() {
                                 Conversión y resistencia empiezan desde una FEN, un PGN o un ejercicio.
                             </Alert>
                         ) : null}
+                        <FormControl fullWidth>
+                            <InputLabel id="sparring-think-label">Tiempo de Maia</InputLabel>
+                            <Select
+                                labelId="sparring-think-label"
+                                label="Tiempo de Maia"
+                                value={thinkTimeId}
+                                onChange={(event) => setThinkTimeId(event.target.value)}
+                            >
+                                {SPARRING_THINK_TIMES.map((item) => (
+                                    <MenuItem key={item.id} value={item.id}>
+                                        {item.label}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                        <Typography variant="body2" color="text.secondary">
+                            La elección queda en la partida: Instantáneo, Rápido, Normal o Lento.
+                        </Typography>
                         <FormControl fullWidth>
                             <InputLabel id="sparring-clock-label">Ritmo</InputLabel>
                             <Select

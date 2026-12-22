@@ -12,6 +12,13 @@ export const SPARRING_LEVELS = [1600, 1800].map((botElo) => ({
     botElo,
 }))
 
+export const SPARRING_THINK_TIMES = [
+    { id: 'instant', label: 'Instantáneo' },
+    { id: 'fast', label: 'Rápido' },
+    { id: 'normal', label: 'Normal' },
+    { id: 'slow', label: 'Lento' },
+]
+
 export const SPARRING_TIME_CONTROLS = [
     { id: 'none', label: 'Sin reloj', timeControl: null },
     { id: '5+0', label: '5+0', timeControl: { initial_ms: 5 * 60 * 1000, increment_ms: 0 } },

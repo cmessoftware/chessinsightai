@@ -1,6 +1,6 @@
 # Issues · Sparring Maia servidor (CI-SPAR-01)
 
-**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04 está en `feature/07_204_spar_04_sessions`. SPAR-05 está en `feature/07_205_spar_05_session_moves`. SPAR-06 está en `feature/07_206_spar_06_bot_turn`. SPAR-07 quedó verificado en `feature/07_207_spar_07_finish`. SPAR-08 quedó verificado en `feature/11_200_sparring_board_ui`. SPAR-09 quedó verificado en `feature/07_208_spar_09_post_analysis`. SPAR-10 quedó verificado en `feature/11_202_spar_10_review`. SPAR-11 quedó verificado en `feature/07_209_spar_11_outbox`. SPAR-12 quedó verificado en `feature/07_210_spar_12_maia_smoke`. SPAR-13 quedó verificado en `feature/07_211_spar_13_continue`. SPAR-14 quedó verificado en `feature/07_212_spar_14_modes`. SPAR-27 quedó verificado en `feature/07_213_spar_27_adjourn`.
+**Estado:** Planificación activa. SPAR-01 y SPAR-02 están en `main` (#326, #327). SPAR-03 está en #335. SPAR-04 está en `feature/07_204_spar_04_sessions`. SPAR-05 está en `feature/07_205_spar_05_session_moves`. SPAR-06 está en `feature/07_206_spar_06_bot_turn`. SPAR-07 quedó verificado en `feature/07_207_spar_07_finish`. SPAR-08 quedó verificado en `feature/11_200_sparring_board_ui`. SPAR-09 quedó verificado en `feature/07_208_spar_09_post_analysis`. SPAR-10 quedó verificado en `feature/11_202_spar_10_review`. SPAR-11 quedó verificado en `feature/07_209_spar_11_outbox`. SPAR-12 quedó verificado en `feature/07_210_spar_12_maia_smoke`. SPAR-13 quedó verificado en `feature/07_211_spar_13_continue`. SPAR-14 quedó verificado en `feature/07_212_spar_14_modes`. SPAR-27 quedó verificado en `feature/07_213_spar_27_adjourn`. SPAR-22 quedó verificado en `feature/11_214_spar_22_think_config`.
 **Actualizado:** 2026-12-21  
 
 **Spec origen:** [spec_sparring_maia_stockfish_unificado.md](../../spec_sparring_maia_stockfish_unificado.md) [§4 CI-SPAR-01 BASE](../../spec_sparring_maia_stockfish_unificado.md#4-ci-spar-01--sparring-base) · [mapa SPAR-*](../../spec_sparring_maia_stockfish_unificado.md#10-mapa-de-implementación-spar)  
@@ -63,7 +63,7 @@
 <tr><th>Tipo-Id</th><th>IdRel</th><th>Descripción</th><th>Estado</th><th>Comentarios</th></tr>
 </thead>
 <tbody>
-<tr><td>SPAR-22</td><td>SPAR-08</td><td><strong>Config «tiempo de reflexión» del bot</strong> en UI nueva partida sparring: <code>instant</code> · <code>fixed_ms</code> · <code>random_ms</code> [min,max] · presets (p. ej. Rápido / Normal / Lento, equivalente Lucas Chess). Persistir en <code>model_config_snapshot</code> / JSON de sesión.</td><td>⬜ Todo</td><td>No confundir con nivel Elo Maia; copy UX «humanizar movimiento». Antes compartía el número SPAR-16 con el tutor de la spec</td></tr>
+<tr><td>SPAR-22</td><td>SPAR-08</td><td><strong>Config «tiempo de reflexión» del bot</strong> en UI nueva partida sparring: <code>instant</code> · <code>fixed_ms</code> · <code>random_ms</code> [min,max] · presets (p. ej. Rápido / Normal / Lento, equivalente Lucas Chess). Persistir en <code>model_config_snapshot</code> / JSON de sesión.</td><td>✅ Done</td><td>La nueva partida ofrece Instantáneo, Rápido, Normal y Lento. La sesión guarda preset, modo y rango en <code>think_time</code>. El valor por defecto es Normal. Un rango inválido responde 422. Verificado en vivo. <code>feature/11_214_spar_22_think_config</code></td></tr>
 <tr><td>SPAR-23</td><td>SPAR-06</td><td><strong>Orquestación servidor:</strong> calcular jugada Maia en cuanto toca al bot; responder API con UCI + <code>model_latency_ms</code>; aplicar <code>display_delay_ms = f(config, latency)</code> (p. ej. <code>max(config_min, latency + jitter)</code> con tope). Cliente recibe jugada solo tras ventana de presentación acordada o recibe ambos timestamps para animar localmente.</td><td>⬜ Todo</td><td>Fallo infra: sin delay artificial; <a href="../../spec_sparring_maia_stockfish_unificado.md#31-humanmovemodel-maia">§3.1</a> no consumir reloj humano</td></tr>
 <tr><td>SPAR-24</td><td>SPAR-22</td><td><strong>UI tablero:</strong> indicador «Maia está pensando…» durante delay; animación de pieza al expirar; opción desactivar humanización (torneo / análisis rápido). Tests: delay 0 vs 2–5 s no bloquea commit idempotente del ply.</td><td>⬜ Todo</td><td><code>feature/11_201_sparring_bot_think_delay</code></td></tr>
 <tr><td>SPAR-25</td><td>SPAR-07</td><td><strong>Reloj sparring:</strong> si hay <code>time_control</code>, descontar tiempo de reflexión del <strong>reloj del bot</strong> (no del humano); modo «práctica sin reloj» ignora descuento. Registrar en <code>SparringMove.elapsed_ms</code> tiempo visible + latencia modelo por separado si hace falta auditoría.</td><td>⬜ Todo</td><td>Alinear con Lucas Chess cuando hay reloj simétrico</td></tr>
@@ -103,9 +103,9 @@ La humanización del tiempo de Maia es SPAR-22…26. SPAR-21 sigue siendo el ree
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>✅ Done</td><td>SPAR-01, SPAR-02, SPAR-07, SPAR-08, SPAR-09, SPAR-10, SPAR-11, SPAR-12, SPAR-13, SPAR-14, SPAR-27</td></tr>
+<tr><td>✅ Done</td><td>SPAR-01, SPAR-02, SPAR-07, SPAR-08, SPAR-09, SPAR-10, SPAR-11, SPAR-12, SPAR-13, SPAR-14, SPAR-22, SPAR-27</td></tr>
 <tr><td>🔄 WIP</td><td>SPAR-03, SPAR-04, SPAR-05, SPAR-06</td></tr>
-<tr><td>⬜ Todo</td><td>SPAR-15, SPAR-21…26, SPAR-A1, SPAR-A2</td></tr>
+<tr><td>⬜ Todo</td><td>SPAR-15, SPAR-21, SPAR-23…26, SPAR-A1, SPAR-A2</td></tr>
 </tbody>
 </table>
 
