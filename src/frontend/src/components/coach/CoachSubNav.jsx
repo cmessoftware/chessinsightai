@@ -4,6 +4,7 @@ import FormatListBulletedOutlinedIcon from '@mui/icons-material/FormatListBullet
 import GridOnOutlinedIcon from '@mui/icons-material/GridOnOutlined'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
+import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined'
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined'
 
 export const COACH_RETURN_PARTIDAS = '/coach/partidas'
@@ -15,6 +16,7 @@ export const COACH_SUB_NAV_ITEMS = [
     { label: 'Partidas', path: '/coach/partidas', icon: FormatListBulletedOutlinedIcon },
     { label: 'Estudios', path: '/coach/estudios', icon: MenuBookOutlinedIcon },
     { label: 'Jugar como GM', path: '/coach/pgm', icon: EmojiEventsOutlinedIcon },
+    { label: 'Sparring', path: '/coach/sparring', icon: SportsEsportsOutlinedIcon },
     { label: 'Cargar Posición', path: '/coach/position', icon: GridOnOutlinedIcon },
     { label: 'Configuración', path: '/coach/configuracion', icon: SettingsOutlinedIcon },
 ]
@@ -28,6 +30,7 @@ export function activeCoachNavPath(pathname, options = {}) {
         return '/coach/partidas'
     }
     if (pathname.startsWith('/coach/pgm')) return '/coach/pgm'
+    if (pathname.startsWith('/coach/sparring')) return '/coach/sparring'
     if (pathname.startsWith('/coach/games/')) return '/coach'
     if (pathname.startsWith('/coach/importar') || pathname === '/coach/import') {
         return '/coach/importar'

@@ -5,9 +5,10 @@ from __future__ import annotations
 import os
 import shlex
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
-MaiaProvider = Literal["maia3", "lc0_maia2"]
+MaiaProvider = Literal["maia3", "lc0_maia2", "lc0_maia1"]
 
 DEFAULT_MAIA3_CMD = "maia3-5m"
 DEFAULT_MAIA3_ELO = 1500
@@ -61,9 +62,9 @@ class MaiaSettings:
 
     def build_uci_argv(self) -> list[str]:
         """Argv para ``chess.engine.SimpleEngine.popen_uci`` (SPAR-03)."""
-        if self.provider == "lc0_maia2":
+        if self.provider in ("lc0_maia2", "lc0_maia1"):
             if not self.lc0_engine_path:
-                raise ValueError("MAIA_ENGINE_PATH required for lc0_maia2")
+                raise ValueError(f"MAIA_ENGINE_PATH required for {self.provider}")
             return [self.lc0_engine_path]
 
         if self.maia3_python and self.maia3_module:
@@ -78,14 +79,23 @@ class MaiaSettings:
             return argv
 
         if self.maia3_cmd:
-            return [self.maia3_cmd, *self.extra_args]
+            argv = [self.maia3_cmd]
+            if self.use_uci_history:
+                argv.append("--use-uci-history")
+            argv.extend(self.extra_args)
+            return argv
 
         raise ValueError("MAIA3_CMD or MAIA3_PYTHON+MAIA3_MODULE required for maia3")
+
+    def maia1_weights_path(self, elo: int) -> str:
+        if not self.lc0_weights_dir:
+            raise ValueError("MAIA_WEIGHTS_DIR required for lc0_maia1")
+        return str(Path(self.lc0_weights_dir) / f"maia-{int(elo)}.pb.gz")
 
 
 def load_maia_settings() -> MaiaSettings:
     provider_raw = (os.environ.get("MAIA_PROVIDER") or "maia3").strip().lower()
-    if provider_raw not in ("maia3", "lc0_maia2"):
+    if provider_raw not in ("maia3", "lc0_maia2", "lc0_maia1"):
         raise ValueError(f"unsupported MAIA_PROVIDER: {provider_raw!r}")
 
     extra_raw = (os.environ.get("MAIA3_EXTRA_ARGS") or "").strip()

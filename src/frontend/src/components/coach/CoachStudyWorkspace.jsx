@@ -808,7 +808,8 @@ export default function CoachStudyWorkspace({
         enabled:
             tab === 0 &&
             Boolean(boardFen) &&
-            (lightClassificationOn || (evalBarVisible && !pgmPlayShell)),
+            !pgmPlayShell &&
+            (lightClassificationOn || evalBarVisible),
         depth: liveDepth,
         multipv: liveMultipv,
     })
@@ -823,7 +824,8 @@ export default function CoachStudyWorkspace({
         () => buildMainLineEvalCpSeries(treeRoot, scoreByFen),
         [treeRoot, scoreByFen],
     )
-    const showEvalChart = lightClassificationOn || wasmEvalSeriesHasPoints(evalCpSeries)
+    const showEvalChart =
+        !pgmPlayShell && (lightClassificationOn || wasmEvalSeriesHasPoints(evalCpSeries))
     const evalChartCursorPly = useMemo(() => mainLinePlyFromCursorPath(cursorPath), [cursorPath])
 
     const pgnResultLabel = useMemo(() => {

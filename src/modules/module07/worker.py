@@ -126,6 +126,19 @@ def run_analysis_job(job_id: str, owner_user_id: int) -> None:
         if job.status == "cancelled":
             return
         job.finished_at = datetime.utcnow()
+        from modules.sparring.outbox import enqueue_analysis_completed
+
+        for game_row in job.games:
+            provenance = game_row.import_provenance if isinstance(game_row.import_provenance, dict) else {}
+            session_id = provenance.get("sparring_session_id")
+            if game_row.source == "sparring" and session_id:
+                enqueue_analysis_completed(
+                    db,
+                    owner_user_id=owner_user_id,
+                    session_id=str(session_id),
+                    job_id=job.id,
+                    coach_game_id=game_row.id,
+                )
         db.commit()
         set_job_status(db, job, "completed")
     except Exception as exc:

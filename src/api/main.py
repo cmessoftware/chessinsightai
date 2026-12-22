@@ -37,6 +37,7 @@ from routers import (
     module07,
     feedback,
     pgm,
+    sparring,
 )
 
 from middleware.cors_helpers import allowed_origins, cors_headers_for_request
@@ -113,6 +114,7 @@ app.include_router(analysis.router, tags=["analysis", "ml", "shap"])
 app.include_router(module07.router)
 app.include_router(feedback.router)
 app.include_router(pgm.router)
+app.include_router(sparring.router)
 
 
 @app.get("/")

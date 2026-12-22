@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-19 (UTC) · **Ítems:** 92
+**Actualizado:** 2026-12-22 (UTC) · **Ítems:** 67
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -77,25 +77,11 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 
 ## Sparring Maia (plan)
 
-- **SPAR-03** ⬜ Todo — Adaptador Maia servidor: UCI, presets nivel (−100/0/+100), cache key con historial
-- **SPAR-04** ⬜ Todo — API: `POST/GET /sparring/sessions`, estados `created→active→finished`
-- **SPAR-05** ⬜ Todo — API moves: `expected_ply` + `request_id`, unicidad `(session_id, ply)`
-- **SPAR-06** ⬜ Todo — Worker turno bot: latencia, timeout, pausa si falla Maia (sin sustituto SF)
-- **SPAR-07** ⬜ Todo — `finish` / abandono / reloj: reglas chess.js + terminación registrada
-- **SPAR-08** ⬜ Todo — UI: configuración (color, nivel, modo), tablero juego sin eval en vivo
-- **SPAR-09** ⬜ Todo — Job post-sesión Stockfish: `POST .../analysis` idempotente, procedencia sparring
-- **SPAR-10** ⬜ Todo — UI revisión: enlace a análisis Coach / decisiones post-partida
-- **SPAR-11** ⬜ Todo — Eventos outbox: `sparring.session_*`, `analysis.completed`
-- **SPAR-12** ⬜ Todo — Proveedor simulado + smoke test Maia real; medir latencia/memoria
-- **SPAR-13** ⬜ Todo — Continuar desde FEN/PGN/ejercicio (metadata origen, sesión nueva)
-- **SPAR-14** ⬜ Todo — Modos conversión / resistencia / plan versionado
 - **SPAR-15** ⬜ Todo — (Opcional) Contraste Lc0 en críticas del análisis post-sparring
 
 ## Sparring Maia (servidor)
 
 - **SPAR-21** ⬜ Todo — Reentrenar una decisión propia contra Maia conservando los relojes del punto de inicio. Una 15+10 puede retomarse en 03:21 y 06:48 con su +10, no con 15…
-- **SPAR-22** ⬜ Todo — Config «tiempo de reflexión» del bot en UI nueva partida sparring: `instant` · `fixed_ms` · `random_ms` [min,max] · presets (p. ej. Rápido / Normal / Lento,…
-- **SPAR-23** ⬜ Todo — Orquestación servidor: calcular jugada Maia en cuanto toca al bot; responder API con UCI + `model_latency_ms`; aplicar `display_delay_ms = f(config, latency)`…
 - **SPAR-24** ⬜ Todo — UI tablero: indicador «Maia está pensando…» durante delay; animación de pieza al expirar; opción desactivar humanización (torneo / análisis rápido). Tests:…
 - **SPAR-25** ⬜ Todo — Reloj sparring: si hay `time_control`, descontar tiempo de reflexión del reloj del bot (no del humano); modo «práctica sin reloj» ignora descuento. Registrar…
 - **SPAR-26** ⬜ Todo — Perfil avanzado (P2): delay proporcional al ritmo de sesión (blitz vs rapid) o a complejidad heurística (captura vs quiet move); documentar límites; default…
