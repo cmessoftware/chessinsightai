@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-22 (UTC) · **Ítems:** 68
+**Actualizado:** 2026-12-22 (UTC) · **Ítems:** 67
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -82,7 +82,6 @@ _Sin ítems ⬜ Todo en `coach-mental-1600-mini-plan.md`. Los **MENT-BUG/MENT-FE
 ## Sparring Maia (servidor)
 
 - **SPAR-21** ⬜ Todo — Reentrenar una decisión propia contra Maia conservando los relojes del punto de inicio. Una 15+10 puede retomarse en 03:21 y 06:48 con su +10, no con 15…
-- **SPAR-23** ⬜ Todo — Orquestación servidor: calcular jugada Maia en cuanto toca al bot; responder API con UCI + `model_latency_ms`; aplicar `display_delay_ms = f(config, latency)`…
 - **SPAR-24** ⬜ Todo — UI tablero: indicador «Maia está pensando…» durante delay; animación de pieza al expirar; opción desactivar humanización (torneo / análisis rápido). Tests:…
 - **SPAR-25** ⬜ Todo — Reloj sparring: si hay `time_control`, descontar tiempo de reflexión del reloj del bot (no del humano); modo «práctica sin reloj» ignora descuento. Registrar…
 - **SPAR-26** ⬜ Todo — Perfil avanzado (P2): delay proporcional al ritmo de sesión (blitz vs rapid) o a complejidad heurística (captura vs quiet move); documentar límites; default…

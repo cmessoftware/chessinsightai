@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-22 (UTC) · **Ítems:** 68
+**Actualizado:** 2026-12-22 (UTC) · **Ítems:** 67
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -107,7 +107,6 @@ Tracker: [`issues-plan-implementacion-sparring-maia.md`](./deep_analysis/issues-
 Tracker: [`issues-sparring-maia-server-mini-plan.md`](./deep_analysis/issues-sparring-maia-server-mini-plan.md)
 
 - [ ] **SPAR-21** ⬜ Todo — Reentrenar una decisión propia contra Maia conservando los relojes del punto de inicio. Una 15+10 puede retomarse en 03:21 y 06:48 con su +10, no con 15 minutos nuevos.
-- [ ] **SPAR-23** ⬜ Todo — Orquestación servidor: calcular jugada Maia en cuanto toca al bot; responder API con UCI + `model_latency_ms`; aplicar `display_delay_ms = f(config, latency)` (p. ej. `max(config_min, latency + jitter)` con tope). Cliente recibe jugada solo tras ventana de presentación acordada o recibe ambos timestamps para animar localmente.
 - [ ] **SPAR-24** ⬜ Todo — UI tablero: indicador «Maia está pensando…» durante delay; animación de pieza al expirar; opción desactivar humanización (torneo / análisis rápido). Tests: delay 0 vs 2–5 s no bloquea commit idempotente del ply.
 - [ ] **SPAR-25** ⬜ Todo — Reloj sparring: si hay `time_control`, descontar tiempo de reflexión del reloj del bot (no del humano); modo «práctica sin reloj» ignora descuento. Registrar en `SparringMove.elapsed_ms` tiempo visible + latencia modelo por separado si hace falta auditoría.
 - [ ] **SPAR-26** ⬜ Todo — Perfil avanzado (P2): delay proporcional al ritmo de sesión (blitz vs rapid) o a complejidad heurística (captura vs quiet move); documentar límites; default off en MVP.

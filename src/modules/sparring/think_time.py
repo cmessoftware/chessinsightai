@@ -1,6 +1,8 @@
-"""Configuración del tiempo de respuesta de Maia (SPAR-22)."""
+"""Configuración y espera de presentación de Maia (SPAR-22, SPAR-23)."""
 
 from __future__ import annotations
+
+import random
 
 from modules.sparring.sessions import SparringSessionError
 
@@ -41,6 +43,22 @@ def parse_think_time(value) -> dict:
     if maximum < minimum:
         raise SparringSessionError("max_ms no puede ser menor que min_ms")
     return {"preset": None, "mode": mode, "min_ms": minimum, "max_ms": maximum}
+
+
+def presentation_delay_ms(think_time, latency_ms: float, *, rng: random.Random | None = None) -> int:
+    """Milisegundos que faltan para mostrar la jugada. Un fallo de Maia no llama a esta función."""
+    config = think_time if isinstance(think_time, dict) else parse_think_time(think_time)
+    spent = max(0, int(round(latency_ms or 0)))
+    if config.get("mode") == "instant":
+        return 0
+    minimum = int(config.get("min_ms") or 0)
+    maximum = int(config.get("max_ms") or minimum)
+    if config.get("mode") == "random_ms" and maximum > minimum:
+        target = (rng or random.Random()).randint(minimum, maximum)
+    else:
+        target = minimum
+    visible = min(MAX_THINK_MS, max(target, spent))
+    return max(0, visible - spent)
 
 
 def _ms(value, field: str) -> int:

@@ -161,7 +161,16 @@ def post_sparring_session_start(
         row = settle_if_over(db, row)
     except (SparringSessionError, SparringSessionNotFound, SparringSessionStateError) as exc:
         raise _http_error(exc) from exc
-    return session_to_dict(row)
+    return _with_display(row)
+
+
+def _with_display(row):
+    payload = session_to_dict(row)
+    meta = getattr(row, "display_meta", None) or {}
+    if meta:
+        payload["model_latency_ms"] = meta.get("model_latency_ms")
+        payload["display_delay_ms"] = meta.get("display_delay_ms")
+    return payload
 
 
 @router.post("/sessions/{session_id}/moves")
@@ -191,7 +200,7 @@ def post_sparring_session_move(
         SparringMoveConflict,
     ) as exc:
         raise _http_error(exc) from exc
-    payload = session_to_dict(row)
+    payload = _with_display(row)
     payload["last_move"] = move_to_dict(row.moves[-1] if row.moves else move)
     return payload
 

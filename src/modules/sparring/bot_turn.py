@@ -29,6 +29,10 @@ PAUSE_MAIA_ERROR = "maia_error"
 PAUSE_MAIA_TIMEOUT = "maia_timeout"
 
 
+def _wait(seconds: float) -> None:
+    time.sleep(seconds)
+
+
 def get_sparring_model():
     provider = (os.environ.get("MAIA_PROVIDER") or "maia3").strip().lower()
     if provider == "simulated":
@@ -121,7 +125,7 @@ def maybe_play_bot_turn(
         return _pause(db, row, PAUSE_MAIA_ERROR)
 
     elapsed_ms = (time.perf_counter() - started) * 1000.0
-    latency_ms = float(prediction.latency_ms or elapsed_ms)
+    latency_ms = float(elapsed_ms if prediction.latency_ms is None else prediction.latency_ms)
     if elapsed_ms > limit * 1000.0 or latency_ms > limit * 1000.0:
         return _pause(db, row, PAUSE_MAIA_TIMEOUT)
     if bot_budget_ms is not None and elapsed_ms > bot_budget_ms:
@@ -162,6 +166,7 @@ def maybe_play_bot_turn(
     db.add(move_row)
     row.updated_at = now
     from modules.sparring.outbox import enqueue_move_committed
+    from modules.sparring.think_time import presentation_delay_ms
 
     enqueue_move_committed(db, row, move_row)
     try:
@@ -170,9 +175,27 @@ def maybe_play_bot_turn(
         db.rollback()
         return get_owned_session(db, session_id, owner_user_id)
     db.refresh(row)
-    if complete_turn_clock(row):
+    delay_ms = presentation_delay_ms((row.model_config_snapshot or {}).get("think_time"), latency_ms)
+    if delay_ms > 0:
+        _wait(delay_ms / 1000.0)
+    presented_at = _now()
+    if complete_turn_clock(row, now=now):
         db.commit()
         return settle_timeout(db, row)
+    clock = (row.model_config_snapshot or {}).get("clock")
+    if clock is not None:
+        snapshot = _snapshot(row)
+        clock = dict(snapshot.get("clock") or {})
+        clock["turn_started_at"] = presented_at.isoformat()
+        snapshot["clock"] = clock
+        row.model_config_snapshot = snapshot
+    meta = {
+        "model_latency_ms": round(latency_ms, 2),
+        "display_delay_ms": delay_ms,
+        "uci": chosen,
+    }
     db.commit()
     db.refresh(row)
-    return settle_if_over(db, row)
+    row = settle_if_over(db, row)
+    row.display_meta = meta
+    return row
