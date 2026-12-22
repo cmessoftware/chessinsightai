@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Sparring sigue en #335: sesiones, jugadas, turno de Maia, cierre, tablero, análisis posterior, revisión, outbox, smoke, continuar desde FEN/PGN/ejercicio (SPAR-04…13), modos conversión, resistencia y plan (SPAR-14) y suspender una partida sin ritmo para seguir usando el resto de ChessDash (SPAR-27).
 - SPAR-03 vuelve a partir del main actual: adaptador Maia UCI, proveedor simulado, presets de nivel y cache key con historial (#335).
+- La lista de capítulos de un estudio muestra 5 capítulos por página. Con más de 5 aparecen los controles de página y el capítulo abierto queda en la suya (FEAT-141, #336).
 - En el listado PGN, los símbolos de la jugada usan los mismos colores que el glifo del tablero (FEAT-140, #334).
 - En un estudio se puede editar el nombre del capítulo, eliminarlo con confirmación, reordenarlo arrastrándolo y crear una partida nueva que queda en ese mismo estudio (FEAT-136, FEAT-137, FEAT-138, FEAT-139, #333).
 - En Historial de reportes, «Solo míos» deja los reportes del usuario de la sesión. El listado del equipo sigue disponible (FEAT-128, #330).
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - El tracker de sparring marca SPAR-01 y SPAR-02 como Done y SPAR-03 como WIP (#335).
 - SPAR-02 vuelve a partir de SPAR-01: tablas de sesión, jugada y predicción. La migración queda detrás de `20261203_000001` (#327).
 - SPAR-01 vuelve a partir del main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook de Windows (#326). Los PRs #200, #201, #202, #205 y #206 se cerraron sin merge.
+- El tracker de UI marca FEAT-141 como Done (#336).
 - El tracker de UI marca FEAT-140 como Done (#334).
 - El tracker de UI registra BUG-136 y FEAT-136…139. FEAT-138 y FEAT-139 quedan en WIP (#333).
 - El resumen del backlog queda en un solo bloque y coincide con las filas hasta FEAT-135. FEAT-119 y FEAT-135 salen del checklist pendiente (#332).
@@ -159,6 +161,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 | --- | --- | --- | --- |
 | 2026-12-21 | [#335](https://github.com/cmessoftware/chessinsightai/pull/335) | En revisión | SPAR-04…14 y SPAR-27 suman sesiones, juego, análisis, modos y suspender partidas sin ritmo. |
 | 2026-12-19 | [#335](https://github.com/cmessoftware/chessinsightai/pull/335) | En revisión | SPAR-03 reaplica el adaptador Maia UCI, los presets de nivel y la cache con historial. |
+| 2026-12-19 | [#336](https://github.com/cmessoftware/chessinsightai/pull/336) | En revisión | La lista de capítulos de un estudio muestra 5 capítulos por página. FEAT-141. |
 | 2026-12-15 | [#327](https://github.com/cmessoftware/chessinsightai/pull/327) | En revisión | SPAR-02 reaplica las tablas de sesión, jugada y predicción. La migración queda detrás de `20261203_000001`. |
 | 2026-12-15 | [#326](https://github.com/cmessoftware/chessinsightai/pull/326) | En revisión | SPAR-01 se reaplica sobre el main actual: OpenSpec de Maia-3, variables `MAIA_*` y runbook. #200, #201, #202, #205 y #206 quedan cerrados sin merge. |
 | 2026-12-19 | [#334](https://github.com/cmessoftware/chessinsightai/pull/334) | En revisión | Los símbolos del listado PGN usan los mismos colores que el glifo del tablero. FEAT-140. |
