@@ -30,7 +30,7 @@ import { Add as AddIcon, ManageAccounts, Save as SaveIcon } from '@mui/icons-mat
 import { API_BASE_URL } from '../config/api.js'
 import { useAuth } from '../hooks/useAuth.js'
 
-const COACH_ROLES = ['admin', 'user']
+const COACH_ROLES = ['admin', 'instructor', 'user']
 
 function authHeaders(token) {
     return {
@@ -58,6 +58,7 @@ function GroupSelect({ labelId, value, onChange, groups, fullWidth = false }) {
 function primaryRole(roles) {
     const list = roles || []
     if (list.includes('admin')) return 'admin'
+    if (list.includes('instructor')) return 'instructor'
     if (list.includes('user')) return 'user'
     return list[0] || 'user'
 }

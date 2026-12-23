@@ -1,5 +1,5 @@
 /**
- * LOG-FEAT-06: ABM de grupos, miembros en dos paneles y roles del grupo. Solo admin.
+ * LOG-FEAT-06/07: ABM de grupos, miembros, roles e instructor. Solo admin.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
@@ -7,13 +7,17 @@ import {
     Box,
     Button,
     Checkbox,
+    FormControl,
     FormControlLabel,
     FormGroup,
+    InputLabel,
     List,
     ListItem,
     ListItemButton,
     ListItemText,
+    MenuItem,
     Paper,
+    Select,
     TextField,
     Typography,
 } from '@mui/material'
@@ -38,6 +42,7 @@ export default function AdminGroupsPage() {
     const [nameDraft, setNameDraft] = useState('')
     const [newName, setNewName] = useState('')
     const [roleDraft, setRoleDraft] = useState([])
+    const [instructorDraft, setInstructorDraft] = useState('')
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
     const [notice, setNotice] = useState(null)
@@ -78,6 +83,7 @@ export default function AdminGroupsPage() {
     useEffect(() => {
         setNameDraft(selected?.name || '')
         setRoleDraft(selected?.roles || [])
+        setInstructorDraft(selected?.instructor_id ? String(selected.instructor_id) : '')
     }, [selected])
 
     const memberIds = useMemo(
@@ -85,6 +91,7 @@ export default function AdminGroupsPage() {
         [selected],
     )
     const outside = users.filter((user) => !memberIds.has(user.id))
+    const instructors = users.filter((user) => (user.roles || []).includes('instructor'))
 
     const createGroup = async () => {
         try {
@@ -117,6 +124,25 @@ export default function AdminGroupsPage() {
             await load()
         } catch (err) {
             setError(err.message || 'No se pudo renombrar el grupo')
+        }
+    }
+
+    const saveInstructor = async () => {
+        if (!selected) return
+        try {
+            const body = instructorDraft
+                ? { instructor_id: Number(instructorDraft) }
+                : { clear_instructor: true }
+            const res = await fetch(`${API_BASE_URL}/api/auth/groups/${selected.id}`, {
+                method: 'PATCH',
+                headers: authHeaders(token),
+                body: JSON.stringify(body),
+            })
+            if (!res.ok) throw new Error(await res.text())
+            setNotice('Instructor del grupo actualizado.')
+            await load()
+        } catch (err) {
+            setError(err.message || 'No se pudo asignar el instructor')
         }
     }
 
@@ -193,7 +219,7 @@ export default function AdminGroupsPage() {
                 Grupos
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Un usuario pertenece a un solo grupo. Al agregarlo acá sale del grupo anterior. Los roles del grupo no cambian el rol de la cuenta.
+                Un usuario pertenece a un solo grupo. Al agregarlo acá sale del grupo anterior. Los roles del grupo no cambian el rol de la cuenta. El instructor gestiona solo los grupos que tiene asignados.
             </Typography>
             {error && (
                 <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
@@ -229,7 +255,11 @@ export default function AdminGroupsPage() {
                             >
                                 <ListItemText
                                     primary={group.name}
-                                    secondary={`${group.members.length} usuarios`}
+                                    secondary={
+                                        group.instructor_username
+                                            ? `${group.members.length} usuarios · ${group.instructor_username}`
+                                            : `${group.members.length} usuarios`
+                                    }
                                 />
                             </ListItemButton>
                         ))}
@@ -257,6 +287,33 @@ export default function AdminGroupsPage() {
                                 Eliminar
                             </Button>
                         </Box>
+
+                        <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+                            <Typography variant="subtitle2" gutterBottom>
+                                Instructor
+                            </Typography>
+                            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+                                <FormControl size="small" sx={{ minWidth: 220 }}>
+                                    <InputLabel id="group-instructor">Instructor</InputLabel>
+                                    <Select
+                                        labelId="group-instructor"
+                                        label="Instructor"
+                                        value={instructorDraft}
+                                        onChange={(event) => setInstructorDraft(event.target.value)}
+                                    >
+                                        <MenuItem value="">Sin instructor</MenuItem>
+                                        {instructors.map((user) => (
+                                            <MenuItem key={user.id} value={String(user.id)}>
+                                                {user.username}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                                <Button size="small" variant="contained" onClick={saveInstructor}>
+                                    Guardar instructor
+                                </Button>
+                            </Box>
+                        </Paper>
 
                         <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
                             <Typography variant="subtitle2" gutterBottom>

@@ -54,12 +54,15 @@ class UserSession(Base):
 
 
 class UserGroup(Base):
-    """LOG-FEAT-06: named group of coach users."""
+    """LOG-FEAT-06: named group of coach users. LOG-FEAT-07: optional instructor."""
 
     __tablename__ = "user_groups"
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(80), unique=True, nullable=False)
+    instructor_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     created_at = Column(DateTime, nullable=False, server_default=func.now())
     members = relationship(
         "UserGroupMember", back_populates="group", cascade="all, delete-orphan"

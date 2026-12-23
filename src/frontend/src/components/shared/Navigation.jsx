@@ -172,6 +172,16 @@ const Navigation = ({ onOpenSidebar }) => {
                                     Grupos
                                 </MenuItem>
                             )}
+                            {user?.roles?.includes('instructor') && (
+                                <MenuItem
+                                    onClick={() => {
+                                        handleClose()
+                                        navigate('/instructor/groups')
+                                    }}
+                                >
+                                    Grupos de alumnos
+                                </MenuItem>
+                            )}
                             {user?.roles?.includes('admin') && (
                                 <MenuItem
                                     onClick={() => {

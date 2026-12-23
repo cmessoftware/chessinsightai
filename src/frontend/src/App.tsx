@@ -20,6 +20,7 @@ import UnauthorizedPage from './pages/UnauthorizedPage.jsx'
 import AdminUserManagementPage from './pages/AdminUserManagementPage.jsx'
 import AdminActivityLogPage from './pages/AdminActivityLogPage.jsx'
 import AdminGroupsPage from './pages/AdminGroupsPage.jsx'
+import InstructorGroupsPage from './pages/InstructorGroupsPage.jsx'
 import FeedbackPage from './pages/FeedbackPage.jsx'
 import CoachJobsPage from './pages/CoachJobsPage.jsx'
 import CoachHomePage from './pages/CoachHomePage.jsx'
@@ -298,6 +299,14 @@ function App() {
                   element={
                     <ProtectedRoute requiredPermission="admin">
                       <AdminGroupsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/instructor/groups"
+                  element={
+                    <ProtectedRoute requiredPermission="manage_student_groups">
+                      <InstructorGroupsPage />
                     </ProtectedRoute>
                   }
                 />

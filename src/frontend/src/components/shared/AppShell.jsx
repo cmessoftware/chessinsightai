@@ -46,7 +46,7 @@ function readCollapsedPreference() {
     }
 }
 
-function SidebarNav({ collapsed, isMobile, onNavigate, hasAccessToReports, isAdmin }) {
+function SidebarNav({ collapsed, isMobile, onNavigate, hasAccessToReports, isAdmin, isInstructor }) {
     const { pathname } = useLocation()
     const { studyChapter } = useCoachStudyNav()
     const coachActive = activeCoachNavPath(pathname, { studyChapter })
@@ -220,6 +220,11 @@ function SidebarNav({ collapsed, isMobile, onNavigate, hasAccessToReports, isAdm
                     { label: 'Grupos', path: '/admin/groups', icon: GroupsOutlinedIcon },
                     pathname.startsWith('/admin/groups'),
                 )}
+            {isInstructor &&
+                renderLink(
+                    { label: 'Grupos de alumnos', path: '/instructor/groups', icon: GroupsOutlinedIcon },
+                    pathname.startsWith('/instructor/groups'),
+                )}
             {isAdmin &&
                 renderLink(
                     { label: 'Actividad', path: '/admin/activity', icon: HistoryOutlinedIcon },
@@ -240,6 +245,7 @@ export default function AppShell() {
     const [collapsed, setCollapsed] = useState(() => readCollapsedPreference())
     const { isAuthenticated, hasAccessToReports, user } = useAuth()
     const isAdmin = Boolean(user?.roles?.includes('admin') || user?.role === 'admin')
+    const isInstructor = Boolean(user?.roles?.includes('instructor'))
 
     const toggleCollapsed = useCallback(() => {
         setCollapsed((prev) => {
@@ -307,6 +313,7 @@ export default function AppShell() {
                 onNavigate={isMobile ? closeMobile : undefined}
                 hasAccessToReports={hasAccessToReports}
                 isAdmin={isAdmin}
+                isInstructor={isInstructor}
             />
         </Box>
     )
