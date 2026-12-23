@@ -354,6 +354,16 @@ export async function rollbackPovBulk() {
     return data
 }
 
+export async function listInstructorExportTargets() {
+    const { data } = await api.get('/api/v1/module07/instructor/export-targets')
+    return data || { groups: [], students: [] }
+}
+
+export async function exportInstructorMaterial(body) {
+    const { data } = await api.post('/api/v1/module07/instructor/export', body)
+    return data
+}
+
 export async function listCoachStudies() {
     const { data } = await api.get('/api/v1/module07/studies')
     return data?.studies || []

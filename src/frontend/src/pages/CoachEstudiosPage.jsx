@@ -1,8 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Alert, Box, Card, CardActionArea, CircularProgress, Grid, Stack, TextField, Typography } from '@mui/material'
+import {
+    Alert,
+    Box,
+    Button,
+    Card,
+    CardActionArea,
+    CardActions,
+    CircularProgress,
+    Grid,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { listCoachStudies, parseApiDetail } from '../services/module07Service.js'
 import { filterCoachStudies } from '../utils/coachStudyFilters.js'
+import { useAuth } from '../hooks/useAuth.js'
+import InstructorExportDialog from '../components/coach/InstructorExportDialog.jsx'
 
 function chapterCountLabel(count) {
     const total = Number(count) || 0
@@ -11,12 +25,16 @@ function chapterCountLabel(count) {
 
 export default function CoachEstudiosPage() {
     const navigate = useNavigate()
+    const { user } = useAuth()
+    const isInstructor = Boolean(user?.roles?.includes('instructor'))
     const [studies, setStudies] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [notice, setNotice] = useState('')
     const [name, setName] = useState('')
     const [chapterMin, setChapterMin] = useState('')
     const [chapterMax, setChapterMax] = useState('')
+    const [exportStudy, setExportStudy] = useState('')
 
     useEffect(() => {
         let cancelled = false
@@ -49,6 +67,11 @@ export default function CoachEstudiosPage() {
             {error ? (
                 <Alert severity="error" sx={{ mb: 2 }}>
                     {error}
+                </Alert>
+            ) : null}
+            {notice ? (
+                <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice('')}>
+                    {notice}
                 </Alert>
             ) : null}
             {loading ? <CircularProgress size={24} /> : null}
@@ -107,10 +130,30 @@ export default function CoachEstudiosPage() {
                                     {chapterCountLabel(study.chapter_count)}
                                 </Typography>
                             </CardActionArea>
+                            {isInstructor ? (
+                                <CardActions>
+                                    <Button
+                                        size="small"
+                                        onClick={() => setExportStudy(study.study_name)}
+                                    >
+                                        Enviar a alumnos
+                                    </Button>
+                                </CardActions>
+                            ) : null}
                         </Card>
                     </Grid>
                 ))}
             </Grid>
+            <InstructorExportDialog
+                open={Boolean(exportStudy)}
+                onClose={() => setExportStudy('')}
+                studyName={exportStudy}
+                onExported={(result) =>
+                    setNotice(
+                        `Estudio enviado a ${result.students} alumno(s): ${result.games} capítulo(s).`,
+                    )
+                }
+            />
         </Box>
     )
 }
