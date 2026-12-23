@@ -89,6 +89,12 @@ from modules.game_import.master_games import master_game_id_from_pgn
 from modules.game_import.metadata import resolve_corpus_type
 from modules.module07.coach_game_list_filters import CoachGameListFilters
 from modules.pgm.catalog import get_shared_mentor_game
+from modules.module07.instructor_export import (
+    ExportError,
+    export_material_to_students,
+    list_export_targets,
+    require_instructor_roles,
+)
 
 router = APIRouter(prefix="/api/v1/module07", tags=["module07"])
 
@@ -99,6 +105,15 @@ def _owner_id(request: Request) -> int:
     if uid is None:
         raise HTTPException(status_code=401, detail="Authentication required")
     return int(uid)
+
+
+def _require_instructor(request: Request) -> int:
+    user = getattr(request.state, "user", None) or {}
+    try:
+        require_instructor_roles(user.get("roles") or [])
+    except ExportError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    return _owner_id(request)
 
 
 def _record_activity(db: Session, request: Request, event: str) -> None:
@@ -582,6 +597,41 @@ class StudyRenameBody(BaseModel):
 class StudyChapterOrderBody(BaseModel):
     study_name: str = Field(min_length=1, max_length=200)
     game_ids: list[str] = Field(min_length=1)
+
+
+class InstructorExportBody(BaseModel):
+    game_ids: list[str] = Field(default_factory=list)
+    study_name: Optional[str] = Field(default=None, max_length=200)
+    student_ids: list[int] = Field(default_factory=list)
+    group_ids: list[int] = Field(default_factory=list)
+
+
+@router.get("/instructor/export-targets")
+def get_instructor_export_targets(request: Request, db: Session = Depends(get_db)):
+    """EX-FEAT-01: groups and assigned students the instructor may receive material."""
+    instructor_id = _require_instructor(request)
+    return list_export_targets(db, instructor_id)
+
+
+@router.post("/instructor/export")
+def post_instructor_export(
+    body: InstructorExportBody,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """EX-FEAT-01: clone selected games or a complete study into student libraries."""
+    instructor_id = _require_instructor(request)
+    try:
+        return export_material_to_students(
+            db,
+            instructor_id,
+            game_ids=body.game_ids,
+            study_name=body.study_name,
+            student_ids=body.student_ids,
+            group_ids=body.group_ids,
+        )
+    except ExportError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/studies")

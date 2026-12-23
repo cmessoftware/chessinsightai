@@ -33,6 +33,7 @@ import {
     Visibility,
 } from '@mui/icons-material'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
+import InstructorExportDialog from './InstructorExportDialog.jsx'
 import {
     analyzeGameActionLabel,
     canDeleteGame,
@@ -550,6 +551,7 @@ export default function CoachGamesPanel() {
     const navigate = useNavigate()
     const { user } = useAuth()
     const isAdmin = Boolean(user?.roles?.includes('admin'))
+    const isInstructor = Boolean(user?.roles?.includes('instructor'))
     const corpusOptions = coachCorpusAssignOptions(isAdmin)
     const [jobs, setJobs] = useState([])
     const [games, setGames] = useState([])
@@ -560,6 +562,7 @@ export default function CoachGamesPanel() {
     const [analyzing, setAnalyzing] = useState(false)
     const [deleting, setDeleting] = useState(false)
     const [exportingPgns, setExportingPgns] = useState(false)
+    const [exportToStudentsOpen, setExportToStudentsOpen] = useState(false)
     const [pendingDelete, setPendingDelete] = useState(null)
     const [pendingBulk, setPendingBulk] = useState(null)
     const [refreshing, setRefreshing] = useState(false)
@@ -1797,6 +1800,15 @@ export default function CoachGamesPanel() {
                             ? 'Exportando…'
                             : `Exportar PGN (${selectedIds.size})`}
                     </Button>
+                    {isInstructor ? (
+                        <Button
+                            variant="outlined"
+                            disabled={selectedIds.size === 0}
+                            onClick={() => setExportToStudentsOpen(true)}
+                        >
+                            {`Enviar a alumnos (${selectedIds.size})`}
+                        </Button>
+                    ) : null}
                 </Box>
                 <Box
                     sx={{
@@ -2236,6 +2248,16 @@ export default function CoachGamesPanel() {
                     />
                 )}
             </Paper>
+            <InstructorExportDialog
+                open={exportToStudentsOpen}
+                onClose={() => setExportToStudentsOpen(false)}
+                gameIds={[...selectedIds]}
+                onExported={(result) =>
+                    setInfo(
+                        `Material enviado a ${result.students} alumno(s): ${result.games} partida(s).`,
+                    )
+                }
+            />
         </Box>
     )
 }

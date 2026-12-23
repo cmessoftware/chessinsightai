@@ -18,6 +18,7 @@ const BASE_ROLES = {
 const ROLE_PERMISSIONS = {
     admin: ['ALL'],
     user: ['chess_board', 'play_stockfish', 'view_own_games', 'import_pgn', 'personal_upload', 'generate_features'],
+    instructor: ['chess_board', 'play_stockfish', 'view_own_games', 'import_pgn', 'personal_upload', 'generate_features', 'manage_student_groups'],
     basic_gamer: ['chess_board', 'play_stockfish', 'view_own_games', 'import_pgn', 'personal_upload', 'generate_features'],
     analysis_board: ['chess_board', 'analysis_engine', 'deep_analysis'],
     exercise_creator: ['create_exercises', 'edit_exercises', 'view_exercises'],
