@@ -165,7 +165,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
-| 2026-12-23 | pending | En revisión | EX-FEAT-01: el instructor copia partidas o un estudio a la biblioteca de sus alumnos. |
+| 2026-12-23 | [#338](https://github.com/cmessoftware/chessinsightai/pull/338) | En revisión | EX-FEAT-01: el instructor copia partidas o un estudio a la biblioteca de sus alumnos. |
 | 2026-12-23 | [#337](https://github.com/cmessoftware/chessinsightai/pull/337) | En revisión | LOG-FEAT-07 suma el rol instructor y la gestión de sus grupos de alumnos. |
 | 2026-12-22 | [#335](https://github.com/cmessoftware/chessinsightai/pull/335) | En revisión | SPAR-22 y SPAR-23 guardan el tiempo de Maia y esperan antes de mostrar la jugada. La rama también recoge FEAT-141, ya en main. |
 | 2026-12-21 | [#335](https://github.com/cmessoftware/chessinsightai/pull/335) | En revisión | SPAR-04…14 y SPAR-27 suman sesiones, juego, análisis, modos y suspender partidas sin ritmo. |
