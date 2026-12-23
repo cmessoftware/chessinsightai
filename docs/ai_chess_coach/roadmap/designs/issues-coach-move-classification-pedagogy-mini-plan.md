@@ -1,7 +1,7 @@
 # Issues · Clasificación de jugadas e importancia pedagógica
 
 **Estado:** Seguimiento activo (UI MVP liviano)
-**Actualizado:** 2026-12-19
+**Actualizado:** 2026-12-23
 
 > **Canónico.** No hay copia en `deep_analysis/`.
 
@@ -299,7 +299,7 @@ El cálculo de <code>chess_statistics</code> deja el SQLite del curso suspendido
    1. ABM de usuarios al grupo (vista de dos paneles usuarios <--> grupo)
    2. Asignación de un grupo al crear o modificar un usuario.
    3. Asignación de roles al grupo.
-</td></tr><tr><td>LOG-FEAT-07</td><td>&nbsp;</td><td>&nbsp;</td><td>Rol de Instructor</td><td>⬜ Todo</td><td>1. Rol de user 2. Agregar permisos para gestionar grupos de alumnos.</td></tr>
+</td></tr><tr><td>LOG-FEAT-07</td><td>&nbsp;</td><td>&nbsp;</td><td>Rol de Instructor</td><td>✅ Done</td><td>Rol de cuenta <code>instructor</code>. El admin lo asigna en <code>/admin/users</code> y puede dejarlo a cargo de un grupo. El instructor gestiona solo sus grupos de alumnos en <code>/instructor/groups</code>. No lee partidas ni reportes ajenos (eso queda en LOG-FEAT-08).</td></tr>
 <tr><td>LOG-FEAT-08</td><td>&nbsp;</td><td>&nbsp;</td><td>Rol de Instructor</td><td>⬜ Todo</td><td>1. Agregar permisos para gestionar partidas de alumnos / grupos de alumnos. 1. Clonar estudios completos o partidas seleccionadas por filtro avanzado. 2. Insertar nuevas partidas/estudios desde menu "insertar partidas" a un alumno o grupo de alumnos. 2. Agregar permisos para ver reportes de alumnos.</td></tr>
 <tr><td>LOG-FEAT-09</td><td>&nbsp;</td><td>&nbsp;</td><td>Módulo de log de actividad de usuarios. Solo para admin</td><td>✅ Done</td><td>Página <code>/admin/activity</code>. Eventos: Login, Logout, importación de partidas, solicitud de estadísticas y análisis profundo. Campos usuario, evento, fecha y hora. Filtros por usuario, fechas y evento.</td></tr>
 <tr><td>LOG-FEAT-10</td><td>&nbsp;</td><td>&nbsp;</td><td>Módulo de registro de bug y sugerencias de mejora</td><td>✅ Done</td><td>Página <code>/feedback</code>. Un usuario autenticado abre un issue en GitHub, bug o sugerencia, con su usuario en el cuerpo.</td></tr>
@@ -440,9 +440,9 @@ El cierre pedagógico exige casos tranquilos y críticos, ambos colores, causas 
 <tr><th>Estado</th><th>IDs</th></tr>
 </thead>
 <tbody>
-<tr><td>✅ Done</td><td>FEAT-01…06, FEAT-08…11, FEAT-014, FEAT-017…033, FEAT-035…036, FEAT-039…043, FEAT-045…048, FEAT-050…059, FEAT-061…066, FEAT-068, FEAT-070…073, FEAT-075…076, FEAT-078…080, FEAT-082…083, FEAT-085…089, FEAT-091…097, FEAT-100, FEAT-103…105, FEAT-107…113, FEAT-115…116, FEAT-119…124, FEAT-127…133, FEAT-135…137, FEAT-140, FEAT-141, BUG-02, BUG-04, BUG-07, BUG-10, BUG-013, BUG-015, BUG-016, BUG-037, BUG-044, BUG-049, BUG-060, BUG-067, BUG-074, BUG-077, BUG-081, BUG-084, BUG-090, BUG-098, BUG-099, BUG-103, BUG-114, BUG-117, BUG-118, BUG-125, BUG-131, BUG-134, BUG-136, LOG-FEAT-04…06, LOG-FEAT-09…10, LOG-FEAT-13, RPT-FEAT-01…05, MENT-BUG-01…07, MENT-FEAT-01…02, DB-FEAT-01, FEAT-093, EST-FEAT-01…06, EST-BUG-01, PGM-FEAT-00…09</td></tr>
+<tr><td>✅ Done</td><td>FEAT-01…06, FEAT-08…11, FEAT-014, FEAT-017…033, FEAT-035…036, FEAT-039…043, FEAT-045…048, FEAT-050…059, FEAT-061…066, FEAT-068, FEAT-070…073, FEAT-075…076, FEAT-078…080, FEAT-082…083, FEAT-085…089, FEAT-091…097, FEAT-100, FEAT-103…105, FEAT-107…113, FEAT-115…116, FEAT-119…124, FEAT-127…133, FEAT-135…137, FEAT-140, FEAT-141, BUG-02, BUG-04, BUG-07, BUG-10, BUG-013, BUG-015, BUG-016, BUG-037, BUG-044, BUG-049, BUG-060, BUG-067, BUG-074, BUG-077, BUG-081, BUG-084, BUG-090, BUG-098, BUG-099, BUG-103, BUG-114, BUG-117, BUG-118, BUG-125, BUG-131, BUG-134, BUG-136, LOG-FEAT-04…07, LOG-FEAT-09…10, LOG-FEAT-13, RPT-FEAT-01…05, MENT-BUG-01…07, MENT-FEAT-01…02, DB-FEAT-01, FEAT-093, EST-FEAT-01…06, EST-BUG-01, PGM-FEAT-00…09</td></tr>
 <tr><td>🔄 WIP</td><td>BUG-12, FEAT-07 (M-11 pendiente; nuevos hallazgos abiertos), FEAT-069, FEAT-138, FEAT-139, RPT-FEAT-10</td></tr>
-<tr><td>⬜ Todo</td><td>LOG-FEAT-01…03, LOG-FEAT-07…08, LOG-BUG-11, LOG-BUG-12, DB-FEAT-02…04, DB-BUG-05, RPT-FEAT-06…08, FEAT-101, FEAT-102 (candidata), EST-BUG-02, EST-FEAT-07, MENT-FEAT-03…26</td></tr>
+<tr><td>⬜ Todo</td><td>LOG-FEAT-01…03, LOG-FEAT-08, LOG-BUG-11, LOG-BUG-12, DB-FEAT-02…04, DB-BUG-05, RPT-FEAT-06…08, FEAT-101, FEAT-102 (candidata), EST-BUG-02, EST-FEAT-07, MENT-FEAT-03…26</td></tr>
 <tr><td>⏸ Suspendido</td><td>FEAT-038</td></tr>
 <tr><td>🚫 Cancelado</td><td>RPT-FEAT-09, FEAT-106, FEAT-126</td></tr>
 <tr><td>🔁 Duplicado</td><td>FEAT-034, PGM-FEAT-10</td></tr>

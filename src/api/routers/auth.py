@@ -25,12 +25,18 @@ from models.schemas import (
     GroupMembersUpdate,
     GroupResponse,
     GroupUpdate,
+    InstructorStudentInfo,
     InvitationAccept,
     InvitationCreate,
     InvitationPreview,
     InvitationResponse,
 )
-from models.coach_user_roles import normalize_coach_account_roles
+from models.coach_user_roles import (
+    normalize_coach_account_roles,
+    user_can_manage_groups,
+    user_has_admin_role,
+    user_has_instructor_role,
+)
 from services.auth_service import AuthService, AuthUnavailableError, LOGIN_CONNECTION_ERROR
 from services.activity_log_service import ACTIVITY_EVENTS, list_activity, record_activity
 from services.invitation_service import (
@@ -46,11 +52,15 @@ from services.group_service import (
     GroupError,
     GroupNotFound,
     assign_user_group,
+    clear_instructor_assignments,
     create_group,
     delete_group,
     groups_for_users,
     list_groups,
+    list_instructor_students,
+    require_instructor_group,
     set_group_members,
+    set_instructor_group_members,
     update_group,
 )
 from database import get_db
@@ -87,6 +97,42 @@ def _group_http_error(exc: Exception) -> HTTPException:
     if isinstance(exc, GroupNotFound):
         return HTTPException(status_code=404, detail=str(exc))
     return HTTPException(status_code=400, detail=str(exc))
+
+
+def get_current_group_manager():
+    """LOG-FEAT-07: admin manages every group; instructor manages own student groups."""
+
+    def manager_checker(
+        credentials: HTTPAuthorizationCredentials = Depends(security),
+        db: Session = Depends(get_db),
+    ):
+        user_data = auth_service.verify_token(credentials.credentials, db)
+        if not user_data:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido"
+            )
+        if not user_can_manage_groups(user_data.get("roles", [])):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Se requieren permisos de administrador o instructor",
+            )
+        return user_data
+
+    return manager_checker
+
+
+def _actor_id(current_user: dict) -> int:
+    raw = current_user.get("user_id") or current_user.get("id")
+    return int(raw)
+
+
+def _is_admin(current_user: dict) -> bool:
+    return user_has_admin_role(current_user.get("roles", []))
+
+
+def _sync_instructor_assignment(db: Session, user_id: int, roles: list[str]) -> None:
+    if not user_has_instructor_role(roles):
+        clear_instructor_assignments(db, user_id)
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -297,12 +343,16 @@ async def get_activity_log(
 async def get_coach_account_roles(
     current_user: dict = Depends(auth_service.get_current_admin_user()),
 ):
-    """LOG-FEAT-04: roles disponibles en gestión de usuarios (solo admin)."""
+    """LOG-FEAT-04/07: roles disponibles en gestión de usuarios (solo admin)."""
     return CoachAccountRolesResponse(
         roles=[
             CoachAccountRoleInfo(
                 name=BaseRole.ADMIN,
                 description="Acceso completo, incluida gestión de usuarios",
+            ),
+            CoachAccountRoleInfo(
+                name=BaseRole.INSTRUCTOR,
+                description="Instructor: gestiona sus grupos de alumnos",
             ),
             CoachAccountRoleInfo(
                 name=BaseRole.USER,
@@ -375,6 +425,7 @@ async def update_user_roles(
     user.roles = normalize_coach_account_roles(payload.roles)
     db.commit()
     db.refresh(user)
+    _sync_instructor_assignment(db, user.id, user.roles or [])
 
     group = groups_for_users(db, [user.id]).get(user.id)
     return _user_to_response(user, group)
@@ -405,6 +456,8 @@ async def patch_user(
 
     db.commit()
     db.refresh(user)
+    if body.roles is not None:
+        _sync_instructor_assignment(db, user.id, user.roles or [])
 
     try:
         if body.clear_group:
@@ -421,22 +474,40 @@ async def patch_user(
 @router.get("/groups", response_model=List[GroupResponse])
 async def get_groups(
     db: Session = Depends(get_db),
-    current_user: dict = Depends(auth_service.get_current_admin_user()),
+    current_user: dict = Depends(get_current_group_manager()),
 ):
-    """LOG-FEAT-06: list groups with members and roles. Admin only."""
-    return list_groups(db)
+    """LOG-FEAT-06/07: admin lists every group; instructor lists own student groups."""
+    if _is_admin(current_user):
+        return list_groups(db)
+    return list_groups(db, instructor_id=_actor_id(current_user))
+
+
+@router.get("/instructor/students", response_model=List[InstructorStudentInfo])
+async def get_instructor_students(
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_group_manager()),
+):
+    """LOG-FEAT-07: students the instructor may place in their groups."""
+    if _is_admin(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="La lista de alumnos es para la cuenta instructor",
+        )
+    return list_instructor_students(db, _actor_id(current_user))
 
 
 @router.post("/groups", response_model=GroupResponse)
 async def post_group(
     body: GroupCreate,
     db: Session = Depends(get_db),
-    current_user: dict = Depends(auth_service.get_current_admin_user()),
+    current_user: dict = Depends(get_current_group_manager()),
 ):
-    """LOG-FEAT-06: create a group. Admin only."""
+    """LOG-FEAT-06/07: admin creates any group; instructor creates a group they own."""
     try:
-        return create_group(db, body.name)
-    except GroupError as exc:
+        if _is_admin(current_user):
+            return create_group(db, body.name, instructor_id=body.instructor_id)
+        return create_group(db, body.name, instructor_id=_actor_id(current_user))
+    except (GroupError, GroupNotFound) as exc:
         raise _group_http_error(exc) from exc
 
 
@@ -445,11 +516,28 @@ async def patch_group(
     group_id: int,
     body: GroupUpdate,
     db: Session = Depends(get_db),
-    current_user: dict = Depends(auth_service.get_current_admin_user()),
+    current_user: dict = Depends(get_current_group_manager()),
 ):
-    """LOG-FEAT-06: rename a group or replace its roles. Admin only."""
+    """LOG-FEAT-06/07: admin edits name, roles, and instructor; instructor renames own groups."""
     try:
-        return update_group(db, group_id, name=body.name, roles=body.roles)
+        if _is_admin(current_user):
+            set_instructor = body.clear_instructor or body.instructor_id is not None
+            instructor_id = None if body.clear_instructor else body.instructor_id
+            return update_group(
+                db,
+                group_id,
+                name=body.name,
+                roles=body.roles,
+                instructor_id=instructor_id,
+                set_instructor=set_instructor,
+            )
+        if body.roles is not None or body.instructor_id is not None or body.clear_instructor:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="El instructor solo puede cambiar el nombre de sus grupos",
+            )
+        require_instructor_group(db, group_id, _actor_id(current_user))
+        return update_group(db, group_id, name=body.name)
     except (GroupError, GroupNotFound) as exc:
         raise _group_http_error(exc) from exc
 
@@ -459,11 +547,15 @@ async def put_group_members(
     group_id: int,
     body: GroupMembersUpdate,
     db: Session = Depends(get_db),
-    current_user: dict = Depends(auth_service.get_current_admin_user()),
+    current_user: dict = Depends(get_current_group_manager()),
 ):
-    """LOG-FEAT-06: replace the users in a group. A user leaves any other group."""
+    """LOG-FEAT-06/07: replace members. Instructor cannot take students from another group."""
     try:
-        return set_group_members(db, group_id, body.user_ids)
+        if _is_admin(current_user):
+            return set_group_members(db, group_id, body.user_ids)
+        return set_instructor_group_members(
+            db, group_id, body.user_ids, _actor_id(current_user)
+        )
     except (GroupError, GroupNotFound) as exc:
         raise _group_http_error(exc) from exc
 
@@ -472,10 +564,12 @@ async def put_group_members(
 async def remove_group(
     group_id: int,
     db: Session = Depends(get_db),
-    current_user: dict = Depends(auth_service.get_current_admin_user()),
+    current_user: dict = Depends(get_current_group_manager()),
 ):
-    """LOG-FEAT-06: delete a group and its memberships. Admin only."""
+    """LOG-FEAT-06/07: admin deletes any group; instructor deletes own student groups."""
     try:
+        if not _is_admin(current_user):
+            require_instructor_group(db, group_id, _actor_id(current_user))
         delete_group(db, group_id)
     except GroupNotFound as exc:
         raise _group_http_error(exc) from exc

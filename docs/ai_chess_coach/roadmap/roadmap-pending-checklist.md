@@ -4,7 +4,7 @@
 
 _Acceso: solo administradores (ruta `/changelog/pendientes`, sesión admin)._
 
-**Actualizado:** 2026-12-22 (UTC) · **Ítems:** 67
+**Actualizado:** 2026-12-23 (UTC) · **Ítems:** 66
 
 Lista generada desde los trackers con estado **⬜ Todo**. Regenerar:
 
@@ -63,7 +63,6 @@ Tracker: [`issues-coach-move-classification-pedagogy-mini-plan.md`](./designs/is
 - [ ] **LOG-FEAT-01** — Soporte para login con usuario de Google
 - [ ] **LOG-FEAT-02** — Soporte para login con usuario de Chess.com
 - [ ] **LOG-FEAT-03** — Soporte para login con usuario de Lichess
-- [ ] **LOG-FEAT-07** — Rol de Instructor — _1. Rol de user 2. Agregar permisos para gestionar grupos de alumnos._
 - [ ] **LOG-FEAT-08** — Rol de Instructor — _1. Agregar permisos para gestionar partidas de alumnos / grupos de alumnos. 1. Clonar estudios completos o partidas seleccionadas por filtro avanzado. 2. Insertar nuevas partidas/estudios desde menu "insertar partidas" a un alumno o grupo de alumnos. 2. Agregar permisos para ver reportes de alumnos._
 - [ ] **RPT-FEAT-06** — Aperturas y defensas utilizadas. 1. Ordenadas de la más usada a la menos usada, por línea principal (PV) y por variantes. 2. Resultado de cada caso. _(deps: RPT-FEAT-01)_
 - [ ] **RPT-FEAT-07** — Listado de partidas con rachas. 1. Ganadas, según la combinación: > 0 blunders propios y sin blunder del rival; > 0 blunders propios y > 0 blunders del rival; igual para errores; igual para solo inexactitudes; ganadas por tiempo. 2. Perdidas, con las mismas combinaciones, y perdidas por tiempo. 3. Tablas: con desventaja en el medio juego; con ventaja en el medio juego; tipo (ahogado, repetición, acuerdo, material insuficiente). _(deps: RPT-FEAT-01)_ — _Blunder, error e inexactitud salen de `chess_statistics`_

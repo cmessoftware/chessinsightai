@@ -2,7 +2,7 @@
 
 [Versión completa](/changelog/pendientes) · [Índice del roadmap](./00-roadmap-index.md)
 
-**Actualizado:** 2026-12-22 (UTC) · **Ítems:** 67
+**Actualizado:** 2026-12-23 (UTC) · **Ítems:** 66
 
 Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-pending`.
 
@@ -20,7 +20,6 @@ Solo **módulo** e **ítem** (ID + título). Generado con `npm run roadmap:sync-
 - **LOG-FEAT-01** — Soporte para login con usuario de Google
 - **LOG-FEAT-02** — Soporte para login con usuario de Chess.com
 - **LOG-FEAT-03** — Soporte para login con usuario de Lichess
-- **LOG-FEAT-07** — Rol de Instructor
 - **LOG-FEAT-08** — Rol de Instructor
 - **MENT-FEAT-03** — Candidatas legibles y contrastables.
 - **MENT-FEAT-04** — Criticidad explicada con evidencia de la posición.

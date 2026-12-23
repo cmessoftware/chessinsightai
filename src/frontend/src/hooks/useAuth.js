@@ -211,6 +211,7 @@ export const useAuth = () => {
             '/chess-board': ['chess_board'],
             '/admin/users': ['ALL'], // LOG-FEAT-04: admin only
             '/admin/groups': ['ALL'], // LOG-FEAT-06: admin only
+            '/instructor/groups': ['manage_student_groups'], // LOG-FEAT-07
             '/admin/activity': ['ALL'], // LOG-FEAT-09: admin only
             '/admin/roles': ['ALL'],
             '/changelog/pendientes': ['ALL'],

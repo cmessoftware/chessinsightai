@@ -9,6 +9,7 @@ class BaseRole(str, Enum):
 
     ADMIN = "admin"
     USER = "user"  # LOG-FEAT-04: cuenta Coach (no admin)
+    INSTRUCTOR = "instructor"  # LOG-FEAT-07: gestiona grupos de alumnos
     BASIC_GAMER = "basic_gamer"
     ANALYSIS_BOARD = "analysis_board"
     EXERCISE_CREATOR = "exercise_creator"
@@ -28,6 +29,15 @@ ROLE_PERMISSIONS = {
         "import_pgn",
         "personal_upload",
         "generate_features",
+    ],
+    BaseRole.INSTRUCTOR: [
+        "chess_board",
+        "play_stockfish",
+        "view_own_games",
+        "import_pgn",
+        "personal_upload",
+        "generate_features",
+        "manage_student_groups",
     ],
     BaseRole.BASIC_GAMER: [
         "chess_board",
@@ -87,7 +97,7 @@ class UserCreate(UserBase):
 
 
 class UserRolesUpdate(BaseModel):
-    """LOG-FEAT-04: body for PUT /users/{id}/roles (single admin or user)."""
+    """LOG-FEAT-04/07: body for PUT /users/{id}/roles (single admin, instructor, or user)."""
 
     roles: List[BaseRole]
 
@@ -177,15 +187,30 @@ class GroupResponse(BaseModel):
     name: str
     roles: List[str]
     members: List[GroupMemberInfo]
+    instructor_id: Optional[int] = None
+    instructor_username: Optional[str] = None
 
 
 class GroupCreate(BaseModel):
     name: str
+    instructor_id: Optional[int] = None
 
 
 class GroupUpdate(BaseModel):
     name: Optional[str] = None
     roles: Optional[List[str]] = None
+    instructor_id: Optional[int] = None
+    clear_instructor: bool = False
+
+
+class InstructorStudentInfo(BaseModel):
+    """LOG-FEAT-07: student an instructor may add to a group."""
+
+    id: int
+    username: str
+    email: str
+    group_id: Optional[int] = None
+    group_name: Optional[str] = None
 
 
 class GroupMembersUpdate(BaseModel):
