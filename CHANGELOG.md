@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Cargar Posición muestra un solo tablero, el de análisis, vacío al entrar y ubicado entre el FEN y los botones. Cargar posición deja esa posición en el mismo tablero para seguir el análisis; Guardar en Partidas la registra después (FEAT-146).
 - El instructor envía partidas seleccionadas o un estudio completo a alumnos o grupos asignados. Cada alumno recibe una copia en su biblioteca (EX-FEAT-01).
 - El admin asigna el rol instructor. El instructor gestiona solo sus grupos de alumnos; el admin sigue viendo todos los grupos (LOG-FEAT-07).
 - Sparring sigue en #335: sesiones, jugadas, turno de Maia, cierre, tablero, análisis posterior, revisión, outbox, smoke, continuar desde FEN/PGN/ejercicio (SPAR-04…13), modos conversión, resistencia y plan (SPAR-14) y suspender una partida sin ritmo para seguir usando el resto de ChessDash (SPAR-27).
@@ -25,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- El tracker marca FEAT-146 como Done.
 - El tracker marca LOG-FEAT-07 como Done. LOG-FEAT-08 sigue pendiente.
 - El tracker de sparring marca SPAR-22 y SPAR-23 como Done. SPAR-24…26 siguen pendientes.
 - El tracker de sparring marca SPAR-07…14 y SPAR-27 como Done. SPAR-03…06 siguen en WIP (#335).
@@ -41,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Si el FEN de Cargar Posición es inválido, el aviso queda en pantalla en castellano y el tablero sigue visible.
 - Guardar un capítulo de un estudio ya no copia ese PGN a los demás capítulos (BUG-136, #333).
 - La importación de Lichess conserva el ritmo: la correspondencia no pasa a ultrabullet y una rápida no queda como correspondencia (BUG-134, #329).
 - Al cambiar de capítulo o crear una partida nueva, el encabezado y el autoguardado no escriben las jugadas del capítulo anterior sobre la partida abierta (#328).
