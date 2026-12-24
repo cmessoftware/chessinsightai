@@ -21,6 +21,7 @@ export default function CoachFenPieceEditor({
     orientation = 'white',
     boardWidth = 400,
     editorKey = 0,
+    showHint = true,
 }) {
     const chessGameRef = useRef(createFenEditorGame(fen))
     const [position, setPosition] = useState(() => chessGameRef.current.fen())
@@ -112,11 +113,13 @@ export default function CoachFenPieceEditor({
         : { width: 48, height: 48 }
 
     return (
-        <Box sx={{ mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-                Armá la posición arrastrando piezas al tablero (se permite configuración ilegal). El FEN
-                se actualiza arriba.
-            </Typography>
+        <Box sx={{ mb: showHint ? 2 : 0 }}>
+            {showHint ? (
+                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                    Armá la posición arrastrando piezas al tablero (se permite configuración ilegal). El FEN
+                    se actualiza arriba.
+                </Typography>
+            ) : null}
             <Box
                 ref={boardAreaRef}
                 sx={{ width: boardWidth, maxWidth: '100%', mx: 'auto' }}

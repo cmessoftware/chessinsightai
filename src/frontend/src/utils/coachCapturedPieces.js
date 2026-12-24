@@ -14,7 +14,12 @@ export function computeCapturedPiecesFromTree(root, path) {
     if (!root?.fen) {
         return { capturedByWhite, capturedByBlack }
     }
-    const chess = new Chess(root.fen)
+    let chess
+    try {
+        chess = new Chess(root.fen)
+    } catch {
+        return { capturedByWhite, capturedByBlack }
+    }
     let node = root
     for (const idx of path || []) {
         const child = node.children?.[idx]

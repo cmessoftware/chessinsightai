@@ -7,6 +7,34 @@ export const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8 w - - 0 1'
 
 const SESSION_KEY = 'coach_position_fen_v1'
 
+const FEN_ERROR_ES = [
+    [/missing white king/i, 'falta el rey blanco'],
+    [/missing black king/i, 'falta el rey negro'],
+    [/too many white kings/i, 'hay más de un rey blanco'],
+    [/too many black kings/i, 'hay más de un rey negro'],
+    [/must contain six space-delimited fields/i, 'tiene que tener seis campos separados por espacio'],
+    [/piece data does not contain 8/i, 'el tablero tiene que tener 8 filas'],
+    [/too many squares in rank/i, 'una fila tiene más de 8 casillas'],
+    [/too few squares|not enough squares/i, 'una fila tiene menos de 8 casillas'],
+    [/side-to-move is invalid/i, 'el turno tiene que ser blancas (w) o negras (b)'],
+    [/en-passant square is invalid/i, 'la casilla al paso no es válida'],
+    [/castling availability is invalid/i, 'los derechos de enroque no son válidos'],
+    [/halfmove/i, 'el contador de medias jugadas no es válido'],
+    [/fullmove|move number/i, 'el número de jugada no es válido'],
+    [/invalid piece/i, 'hay una pieza que no se reconoce'],
+]
+
+/** Traduce el motivo de chess.js a un aviso en castellano. */
+export function fenErrorMessageEs(rawMessage) {
+    const text = String(rawMessage || '')
+    for (const [pattern, detail] of FEN_ERROR_ES) {
+        if (pattern.test(text)) {
+            return `No se puede cargar la posición: ${detail}.`
+        }
+    }
+    return 'No se puede cargar la posición: el FEN no es válido.'
+}
+
 /**
  * Normaliza FEN pegado: trim, colapsa espacios, completa halfmove/fullmove si faltan.
  * @param {string} raw
@@ -36,8 +64,8 @@ export function parseFenInput(raw, options = {}) {
             ? new Chess(fen, { skipValidation: true })
             : new Chess(fen)
         return { ok: true, fen: chess.fen() }
-    } catch {
-        return { ok: false, error: 'No se pudo interpretar el FEN.' }
+    } catch (err) {
+        return { ok: false, error: fenErrorMessageEs(err?.message) }
     }
 }
 
