@@ -35,6 +35,7 @@ import {
 import CoachBoardFullscreenOverlay from './CoachBoardFullscreenOverlay.jsx'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import ChessinsightBoard from '../chess/ChessinsightBoard.jsx'
+import CoachFenPieceEditor from './CoachFenPieceEditor.jsx'
 import CoachCapturedPiecesStack from './CoachCapturedPiecesBar.jsx'
 import CoachCurrentFenBar from './CoachCurrentFenBar.jsx'
 import CoachChessStatisticsPanel from './CoachChessStatisticsPanel.jsx'
@@ -165,6 +166,10 @@ export default function CoachStudyWorkspace({
     studyName = '',
     studyChapterCount = 0,
     blankGameDisabled = false,
+    positionSetup = false,
+    setupFen = '',
+    setupEditorKey = 0,
+    onSetupFenChange = null,
 }) {
     const orientationLocked = pgmPlayShell || lockBoardOrientation
     const [boardOrientationOverride, setBoardOrientationOverride] = useState(null)
@@ -477,7 +482,11 @@ export default function CoachStudyWorkspace({
         return parseMoverEloFromGame(gameMeta, mover)
     }, [cursorPath, treeRoot, gameMeta])
 
-    const boardFen = criticalMode ? reviewCritical.detail.fen_before : cursorNode.fen
+    const boardFen = positionSetup
+        ? setupFen
+        : criticalMode
+          ? reviewCritical.detail.fen_before
+          : cursorNode.fen
     const capturedPieces = useMemo(
         () => computeCapturedPiecesFromTree(treeRoot, cursorPath),
         [treeRoot, cursorPath],
@@ -549,7 +558,9 @@ export default function CoachStudyWorkspace({
 
     const pgmInteractive = pgmPlayShell && typeof onPgmBoardMove === 'function'
     const boardViewOnly =
-        criticalMode || (pgmPlayShell ? (pgmInteractive ? pgmBoardViewOnly : true) : false)
+        positionSetup ||
+        criticalMode ||
+        (pgmPlayShell ? (pgmInteractive ? pgmBoardViewOnly : true) : false)
 
     const handleBoardMove = useCallback(
         ({ from, to }) => {
@@ -808,6 +819,7 @@ export default function CoachStudyWorkspace({
         enabled:
             tab === 0 &&
             Boolean(boardFen) &&
+            !positionSetup &&
             !pgmPlayShell &&
             (lightClassificationOn || evalBarVisible),
         depth: liveDepth,
@@ -996,6 +1008,16 @@ export default function CoachStudyWorkspace({
                 boardWidth={boardW}
             >
                 <Box sx={{ position: 'relative', width: boardW, maxWidth: '100%' }}>
+                    {positionSetup ? (
+                        <CoachFenPieceEditor
+                            fen={setupFen}
+                            editorKey={setupEditorKey}
+                            orientation={orientation}
+                            boardWidth={boardW}
+                            onFenChange={onSetupFenChange}
+                            showHint={false}
+                        />
+                    ) : (
                     <ChessinsightBoard
                         fen={boardFen}
                         orientation={orientation}
@@ -1008,6 +1030,7 @@ export default function CoachStudyWorkspace({
                         squareCircles={squareCircles}
                         onSquareCirclesChange={handleSquareCirclesChange}
                     />
+                    )}
                     {renderMoveGlyph(boardW)}
                     {pendingPromotion && !criticalMode && (
                         <CoachPromotionPicker
@@ -1136,6 +1159,16 @@ export default function CoachStudyWorkspace({
                                     maxWidth: '100%',
                                 }}
                             >
+                                {positionSetup ? (
+                                    <CoachFenPieceEditor
+                                        fen={setupFen}
+                                        editorKey={setupEditorKey}
+                                        orientation={orientation}
+                                        boardWidth={boardWidth}
+                                        onFenChange={onSetupFenChange}
+                                        showHint={false}
+                                    />
+                                ) : (
                                 <ChessinsightBoard
                                     fen={boardFen}
                                     orientation={orientation}
@@ -1147,6 +1180,7 @@ export default function CoachStudyWorkspace({
                                     squareCircles={squareCircles}
                                     onSquareCirclesChange={handleSquareCirclesChange}
                                 />
+                                )}
                                 {renderMoveGlyph(boardWidth)}
                                 {boardOverlay}
                                 {pendingPromotion && !criticalMode && (

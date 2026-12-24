@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseFenInput, STARTING_FEN } from './parseFenInput.js'
+import { fenErrorMessageEs, parseFenInput, STARTING_FEN } from './parseFenInput.js'
 
 describe('parseFenInput', () => {
     it('accepts full starting position', () => {
@@ -21,6 +21,18 @@ describe('parseFenInput', () => {
 
     it('rejects garbage', () => {
         expect(parseFenInput('not a fen').ok).toBe(false)
+    })
+
+    it('explains a missing king in Spanish', () => {
+        const r = parseFenInput('8/8/8/8/8/8/8/4k3 w - - 0 1')
+        expect(r.ok).toBe(false)
+        expect(r.error).toBe('No se puede cargar la posición: falta el rey blanco.')
+    })
+
+    it('maps chess.js reasons to Spanish', () => {
+        expect(fenErrorMessageEs('Invalid FEN: missing black king')).toBe(
+            'No se puede cargar la posición: falta el rey negro.',
+        )
     })
 
     it('accepts illegal placement with allowIllegal', () => {
