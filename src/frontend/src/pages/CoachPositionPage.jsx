@@ -14,6 +14,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CoachPageLayout } from '../components/coach/CoachSubNav.jsx'
 import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
+import CoachRenderErrorBoundary from '../components/shared/CoachRenderErrorBoundary.jsx'
 import { createStudyRootFromFen } from '../utils/coachStudyFromFen.js'
 import {
     EMPTY_BOARD_FEN,
@@ -196,25 +197,27 @@ export default function CoachPositionPage() {
             </Paper>
 
             <Box sx={{ mb: 2 }}>
-                <CoachStudyWorkspace
-                    embedded
-                    positionSetup={!activeFen}
-                    setupFen={fenInput || EMPTY_BOARD_FEN}
-                    setupEditorKey={editorKey}
-                    onSetupFenChange={(next) => {
-                        setFenInput(next)
-                        setParseError(null)
-                    }}
-                    treeRoot={treeRoot}
-                    setTreeRoot={setTreeRoot}
-                    cursorPath={cursorPath}
-                    setCursorPath={setCursorPath}
-                    playerColor={coachPovNorm}
-                    boardOrientation={orientationNorm}
-                    showCoachSubNav={false}
-                    persistClassification={false}
-                    rootPositionLabel={activeFen ? 'Posición cargada' : 'Posición por cargar'}
-                />
+                <CoachRenderErrorBoundary resetKey={`${activeFen || ''}:${editorKey}`}>
+                    <CoachStudyWorkspace
+                        embedded
+                        positionSetup={!activeFen}
+                        setupFen={fenInput || EMPTY_BOARD_FEN}
+                        setupEditorKey={editorKey}
+                        onSetupFenChange={(next) => {
+                            setFenInput(next)
+                            setParseError(null)
+                        }}
+                        treeRoot={treeRoot}
+                        setTreeRoot={setTreeRoot}
+                        cursorPath={cursorPath}
+                        setCursorPath={setCursorPath}
+                        playerColor={coachPovNorm}
+                        boardOrientation={orientationNorm}
+                        showCoachSubNav={false}
+                        persistClassification={false}
+                        rootPositionLabel={activeFen ? 'Posición cargada' : 'Posición por cargar'}
+                    />
+                </CoachRenderErrorBoundary>
             </Box>
 
             <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
