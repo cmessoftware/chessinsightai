@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
-- Recupera en main BUG-137, FEAT-143, FEAT-144 y FEAT-145, que habían quedado en las ramas apiladas después de mergear sin cambiar la base.
+- Recupera en main BUG-137, FEAT-143, FEAT-144 y FEAT-145, que habían quedado en las ramas apiladas después de mergear sin cambiar la base (#345).
 - Queda persistida la especificación técnica del pipeline Generator → Critic → HITL. Es un borrador 0.1; la implementación espera el gap analysis de la sección 22 (#344).
 - El tracker marca FEAT-145 como Done (#343).
 - El tracker documenta FEAT-144: crear un estudio nuevo desde el listado de Estudios. Queda en Todo, sin implementar (#342).
@@ -177,7 +177,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
-| 2026-12-28 | pendiente | En revisión | Recupera en main BUG-137, FEAT-143, FEAT-144 y FEAT-145, que quedaron fuera al mergear las ramas apiladas. |
+| 2026-12-28 | [#345](https://github.com/cmessoftware/chessinsightai/pull/345) | En revisión | Recupera en main BUG-137, FEAT-143, FEAT-144 y FEAT-145, que quedaron fuera al mergear las ramas apiladas. |
 | 2026-12-28 | [#344](https://github.com/cmessoftware/chessinsightai/pull/344) | Cambio integrado | Se persiste la especificación técnica del pipeline Generator → Critic → HITL. |
 | 2026-12-28 | [#343](https://github.com/cmessoftware/chessinsightai/pull/343) | Cambio integrado | FEAT-145: al escribir el nombre de un estudio, ofrece los estudios ya cargados. El merge quedó en la rama apilada. |
 | 2026-12-28 | [#342](https://github.com/cmessoftware/chessinsightai/pull/342) | Cambio integrado | FEAT-144 documenta crear un estudio nuevo desde el listado de Estudios. Queda en Todo. El merge quedó en la rama apilada. |
