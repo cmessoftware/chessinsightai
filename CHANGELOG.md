@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
-- Queda persistida la especificación técnica del pipeline Generator → Critic → HITL. Es un borrador 0.1; la implementación espera el gap analysis de la sección 22.
+- Queda persistida la especificación técnica del pipeline Generator → Critic → HITL. Es un borrador 0.1; la implementación espera el gap analysis de la sección 22 (#344).
 - El tracker marca LOG-FEAT-07 como Done. LOG-FEAT-08 sigue pendiente.
 - El tracker de sparring marca SPAR-22 y SPAR-23 como Done. SPAR-24…26 siguen pendientes.
 - El tracker de sparring marca SPAR-07…14 y SPAR-27 como Done. SPAR-03…06 siguen en WIP (#335).
@@ -166,7 +166,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
-| 2026-12-28 | pendiente | En revisión | Se persiste la especificación técnica del pipeline Generator → Critic → HITL. |
+| 2026-12-28 | [#344](https://github.com/cmessoftware/chessinsightai/pull/344) | En revisión | Se persiste la especificación técnica del pipeline Generator → Critic → HITL. |
 | 2026-12-23 | [#338](https://github.com/cmessoftware/chessinsightai/pull/338) | En revisión | EX-FEAT-01: el instructor copia partidas o un estudio a la biblioteca de sus alumnos. |
 | 2026-12-23 | [#337](https://github.com/cmessoftware/chessinsightai/pull/337) | En revisión | LOG-FEAT-07 suma el rol instructor y la gestión de sus grupos de alumnos. |
 | 2026-12-22 | [#335](https://github.com/cmessoftware/chessinsightai/pull/335) | En revisión | SPAR-22 y SPAR-23 guardan el tiempo de Maia y esperan antes de mostrar la jugada. La rama también recoge FEAT-141, ya en main. |
