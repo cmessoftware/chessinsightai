@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Nueva partida pide el nombre del estudio y del capítulo. Si el estudio queda vacío, se crea una partida suelta (FEAT-143).
 - Cargar Posición muestra un solo tablero, el de análisis, vacío al entrar y ubicado entre el FEN y los botones. Cargar posición deja esa posición en el mismo tablero para seguir el análisis; Guardar en Partidas la registra después (FEAT-146, #339).
 - El instructor envía partidas seleccionadas o un estudio completo a alumnos o grupos asignados. Cada alumno recibe una copia en su biblioteca (EX-FEAT-01).
 - El admin asigna el rol instructor. El instructor gestiona solo sus grupos de alumnos; el admin sigue viendo todos los grupos (LOG-FEAT-07).
@@ -26,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- El tracker marca FEAT-143 como Done.
 - El tracker marca BUG-137 como Done (#340).
 - El tracker marca FEAT-146 como Done (#339).
 - El tracker marca LOG-FEAT-07 como Done. LOG-FEAT-08 sigue pendiente.
@@ -170,6 +172,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-28 | pendiente | En revisión | FEAT-143: Nueva partida pide el nombre del estudio, igual que Cargar Posición. |
 | 2026-12-28 | [#340](https://github.com/cmessoftware/chessinsightai/pull/340) | En revisión | BUG-137: un FEN inválido deja el aviso en pantalla y la página no queda en negro. |
 | 2026-12-24 | [#339](https://github.com/cmessoftware/chessinsightai/pull/339) | En revisión | FEAT-146: Cargar Posición usa un solo tablero, entre el FEN y los botones. |
 | 2026-12-23 | [#338](https://github.com/cmessoftware/chessinsightai/pull/338) | En revisión | EX-FEAT-01: el instructor copia partidas o un estudio a la biblioteca de sus alumnos. |
