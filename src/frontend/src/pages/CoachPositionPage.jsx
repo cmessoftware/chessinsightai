@@ -15,7 +15,6 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { CoachPageLayout } from '../components/coach/CoachSubNav.jsx'
 import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
 import { createStudyRootFromFen } from '../utils/coachStudyFromFen.js'
-import CoachFenPieceEditor from '../components/coach/CoachFenPieceEditor.jsx'
 import {
     EMPTY_BOARD_FEN,
     loadPositionFenFromSession,
@@ -35,11 +34,12 @@ import { createCoachGameFromPosition, parseApiDetail } from '../services/module0
 const FEN_PARSE_OPTS = { allowIllegal: true }
 
 function resetTreeFromFen(fen) {
-    const built = createStudyRootFromFen(fen, FEN_PARSE_OPTS)
+    const built = createStudyRootFromFen(fen)
     if (!built.ok) {
-        return null
+        return { ok: false, error: built.error }
     }
     return {
+        ok: true,
         root: built.root,
         path: mainLineEndPath(built.root),
     }
@@ -49,7 +49,7 @@ export default function CoachPositionPage() {
     const location = useLocation()
     const navigate = useNavigate()
     const entryMessage = location.state?.message ?? null
-    const [fenInput, setFenInput] = useState('')
+    const [fenInput, setFenInput] = useState(EMPTY_BOARD_FEN)
     const [activeFen, setActiveFen] = useState(null)
     const [parseError, setParseError] = useState(null)
     const [orientation, setOrientation] = useState('white')
@@ -61,41 +61,52 @@ export default function CoachPositionPage() {
     const [saveCatalogMessage, setSaveCatalogMessage] = useState(null)
     const [studyName, setStudyName] = useState(DEFAULT_POSITION_STUDY_NAME)
 
+    const failLoad = useCallback((error) => {
+        setParseError(error || 'No se puede cargar la posición: el FEN no es válido.')
+        setActiveFen(null)
+        setTreeRoot(createEmptyRoot())
+        setCursorPath([])
+        return false
+    }, [])
+
     const loadFenIntoStudy = useCallback((fen) => {
         const synced = resetTreeFromFen(fen)
-        if (!synced) {
-            return false
+        if (!synced.ok) {
+            return failLoad(synced.error)
         }
+        setParseError(null)
         setActiveFen(fen)
         setTreeRoot(synced.root)
         setCursorPath(synced.path)
         savePositionFenToSession(fen)
         return true
-    }, [])
+    }, [failLoad])
 
     useEffect(() => {
         const fromNav = location.state?.fen
         const candidate = fromNav || loadPositionFenFromSession()
         if (!candidate) return
-        const parsed = parseFenInput(candidate, FEN_PARSE_OPTS)
-        if (!parsed.ok) return
+        const parsed = parseFenInput(candidate)
+        if (!parsed.ok) {
+            setFenInput(candidate)
+            failLoad(parsed.error)
+            return
+        }
         setFenInput(parsed.fen)
         loadFenIntoStudy(parsed.fen)
-    }, [location.state?.fen, loadFenIntoStudy])
+    }, [location.state?.fen, loadFenIntoStudy, failLoad])
 
     const applyFen = useCallback(
         (raw) => {
             const text = raw ?? fenInput
-            const result = parseFenInput(text, FEN_PARSE_OPTS)
+            const result = parseFenInput(text)
             if (!result.ok) {
-                setParseError(result.error)
-                return false
+                return failLoad(result.error)
             }
-            setParseError(null)
             setFenInput(result.fen)
             return loadFenIntoStudy(result.fen)
         },
-        [fenInput, loadFenIntoStudy],
+        [fenInput, loadFenIntoStudy, failLoad],
     )
 
     const loadStart = () => {
@@ -105,7 +116,7 @@ export default function CoachPositionPage() {
     }
 
     const clearAll = () => {
-        setFenInput('')
+        setFenInput(EMPTY_BOARD_FEN)
         setActiveFen(null)
         setParseError(null)
         setTreeRoot(createEmptyRoot())
@@ -182,16 +193,31 @@ export default function CoachPositionPage() {
                     placeholder={STARTING_FEN}
                     sx={{ mb: 1.5, fontFamily: 'monospace' }}
                 />
-                <CoachFenPieceEditor
-                    editorKey={editorKey}
-                    fen={fenInput || EMPTY_BOARD_FEN}
-                    orientation={orientationNorm}
-                    boardWidth={420}
-                    onFenChange={(next) => {
+            </Paper>
+
+            <Box sx={{ mb: 2 }}>
+                <CoachStudyWorkspace
+                    embedded
+                    positionSetup={!activeFen}
+                    setupFen={fenInput || EMPTY_BOARD_FEN}
+                    setupEditorKey={editorKey}
+                    onSetupFenChange={(next) => {
                         setFenInput(next)
                         setParseError(null)
                     }}
+                    treeRoot={treeRoot}
+                    setTreeRoot={setTreeRoot}
+                    cursorPath={cursorPath}
+                    setCursorPath={setCursorPath}
+                    playerColor={coachPovNorm}
+                    boardOrientation={orientationNorm}
+                    showCoachSubNav={false}
+                    persistClassification={false}
+                    rootPositionLabel={activeFen ? 'Posición cargada' : 'Posición por cargar'}
                 />
+            </Box>
+
+            <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
                     <Button variant="contained" onClick={() => applyFen()}>
                         Cargar posición
@@ -264,27 +290,6 @@ export default function CoachPositionPage() {
                 <Alert severity="error" sx={{ mb: 2 }}>
                     {saveCatalogMessage}
                 </Alert>
-            )}
-
-            {activeFen ? (
-                <CoachStudyWorkspace
-                    embedded
-                    treeRoot={treeRoot}
-                    setTreeRoot={setTreeRoot}
-                    cursorPath={cursorPath}
-                    setCursorPath={setCursorPath}
-                    playerColor={coachPovNorm}
-                    boardOrientation={orientationNorm}
-                    showCoachSubNav={false}
-                    persistClassification={false}
-                    rootPositionLabel="Posición cargada"
-                />
-            ) : (
-                <Paper variant="outlined" sx={{ p: 3, textAlign: 'center' }}>
-                    <Typography color="text.secondary">
-                        Cargá un FEN para ver el tablero interactivo y la lista PGN.
-                    </Typography>
-                </Paper>
             )}
         </CoachPageLayout>
     )
