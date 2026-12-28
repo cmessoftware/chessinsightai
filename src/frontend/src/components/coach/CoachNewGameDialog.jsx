@@ -14,6 +14,7 @@ import {
 import { createBlankCoachGame, listCoachStudies, parseApiDetail } from '../../services/module07Service.js'
 import { nextStudyChapterName } from '../../utils/pgnHeaders.js'
 import { normalizePositionStudyName } from '../../utils/coachPositionStudyPgn.js'
+import StudyNameField from './StudyNameField.jsx'
 
 export default function CoachNewGameDialog({
     open,
@@ -102,14 +103,12 @@ export default function CoachNewGameDialog({
                         {error}
                     </Typography>
                 ) : null}
-                <TextField
+                <StudyNameField
                     autoFocus
-                    fullWidth
-                    size="small"
                     label="Nombre del estudio"
                     value={studyName}
-                    onChange={(event) => applyStudyName(event.target.value)}
-                    helperText="Opcional. Se guarda en StudyName, igual que en Cargar Posición."
+                    onChange={applyStudyName}
+                    helperText="Opcional. Al escribir, aparecen los estudios ya cargados."
                     sx={{ mb: 2 }}
                 />
                 <TextField

@@ -1,9 +1,8 @@
-# CHESS TRAINER - Versión: v0.1.1155-1d84f42
-# CHESS TRAINER - Versión: v0.1.1155-1d84f42
+# CHESSDASH - Versión: v0.1.1155-1d84f42
 
-# chessinsightai
+# chessdash
 
-ChessInsightAI is a chess analysis and training project focused on importing games, enriching them with engine and tactical signals, building machine-learning datasets, and preparing recommendation workflows for future coaching features.
+ChessDash is a chess analysis and training project focused on importing games, enriching them with engine and tactical signals, building machine-learning datasets, and preparing recommendation workflows for future coaching features.
 
 ## Documentation index
 
