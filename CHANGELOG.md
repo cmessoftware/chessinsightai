@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
-- El tracker documenta FEAT-144: crear un estudio nuevo desde el listado de Estudios. Queda en Todo, sin implementar.
+- El tracker documenta FEAT-144: crear un estudio nuevo desde el listado de Estudios. Queda en Todo, sin implementar (#342).
 - El tracker marca FEAT-143 como Done (#341).
 - El tracker marca BUG-137 como Done (#340).
 - El tracker marca FEAT-146 como Done (#339).
@@ -173,7 +173,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
-| 2026-12-28 | pendiente | En revisión | FEAT-144 documenta crear un estudio nuevo desde el listado de Estudios. Queda en Todo. |
+| 2026-12-28 | [#342](https://github.com/cmessoftware/chessinsightai/pull/342) | En revisión | FEAT-144 documenta crear un estudio nuevo desde el listado de Estudios. Queda en Todo. |
 | 2026-12-28 | [#341](https://github.com/cmessoftware/chessinsightai/pull/341) | En revisión | FEAT-143: Nueva partida pide el nombre del estudio, igual que Cargar Posición. |
 | 2026-12-28 | [#340](https://github.com/cmessoftware/chessinsightai/pull/340) | En revisión | BUG-137: un FEN inválido deja el aviso en pantalla y la página no queda en negro. |
 | 2026-12-24 | [#339](https://github.com/cmessoftware/chessinsightai/pull/339) | En revisión | FEAT-146: Cargar Posición usa un solo tablero, entre el FEN y los botones. |
