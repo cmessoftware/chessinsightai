@@ -251,6 +251,7 @@ export default function CoachPositionPage() {
                     value={studyName}
                     onChange={setStudyName}
                     helperText="Se guarda en el PGN. Al escribir, aparecen los estudios ya cargados."
+                    showAllWhenValue={DEFAULT_POSITION_STUDY_NAME}
                     sx={{ mb: 1.5, maxWidth: 480 }}
                 />
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>

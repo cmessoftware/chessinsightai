@@ -13,11 +13,11 @@ Si el nombre se escribe a mano, dos estudios pueden quedar con textos casi igual
 
 - La lista muestra estudios cuyo nombre empieza con lo escrito, sin distinguir mayúsculas.
 - Se puede elegir uno o seguir escribiendo un nombre nuevo.
-- Superficies: importar PGN, encabezado del PGN (`StudyName`) y Cargar Posición.
+- Superficies: importar PGN, encabezado del PGN (`StudyName`), Cargar Posición y Nueva partida.
 - Al escribir las primeras letras, la lista filtra por prefijo y permite elegir un estudio existente o seguir con un nombre nuevo.
 
 ## Superficie
 
 - `StudyNameField.jsx`
 - `studyNameSuggestions.js`
-- `PgnImportPanel.jsx`, `CoachPgnHeadersDialog.jsx`, `CoachPositionPage.jsx`
+- `PgnImportPanel.jsx`, `CoachPgnHeadersDialog.jsx`, `CoachPositionPage.jsx`, `CoachNewGameDialog.jsx`

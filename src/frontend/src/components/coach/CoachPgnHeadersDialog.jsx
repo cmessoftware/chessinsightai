@@ -29,7 +29,11 @@ const TAG_RE = /^[A-Za-z][A-Za-z0-9]*$/
 function draftFromPgn(sourcePgn) {
     const rows = listPgnHeaderRows(sourcePgn)
     const source = rows.length ? rows : BLANK_STUDY_HEADER_ROWS
-    return source.map((row) => ({ tag: row.tag, value: row.value ?? '' }))
+    const draft = source.map((row) => ({ tag: row.tag, value: row.value ?? '' }))
+    if (!draft.some((row) => row.tag === 'StudyName')) {
+        draft.push({ tag: 'StudyName', value: '' })
+    }
+    return draft
 }
 
 export default function CoachPgnHeadersDialog({ open, onClose, sourcePgn, onSave }) {

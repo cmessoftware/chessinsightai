@@ -19,6 +19,7 @@ export default function StudyNameField({
     size = 'small',
     fullWidth = true,
     sx,
+    showAllWhenValue = '',
 }) {
     const [names, setNames] = useState(cachedStudyNames)
 
@@ -42,11 +43,20 @@ export default function StudyNameField({
         <Autocomplete
             freeSolo
             openOnFocus
+            autoHighlight
             disabled={disabled}
             options={names}
             inputValue={value || ''}
-            filterOptions={(options, state) => filterStudyNameSuggestions(options, state.inputValue)}
+            filterOptions={(options, state) => {
+                const typed = state.inputValue || ''
+                const query = showAllWhenValue && typed === showAllWhenValue ? '' : typed
+                return filterStudyNameSuggestions(options, query)
+            }}
             onInputChange={(_event, next) => onChange(next)}
+            slotProps={{
+                popper: { sx: { zIndex: 1400 } },
+            }}
+            noOptionsText="No hay estudios con ese comienzo."
             renderInput={(params) => (
                 <TextField
                     {...params}
