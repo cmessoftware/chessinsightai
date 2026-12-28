@@ -1,5 +1,5 @@
 # CHESSDASH - Versión: v0.1.1149-0aad355
-# CHESS TRAINER - Versión: v0.1.1149-0aad355
+# CHESS TRAINER - Versión: v0.1.1160-d43b2a0
 
 # chessdash
 
