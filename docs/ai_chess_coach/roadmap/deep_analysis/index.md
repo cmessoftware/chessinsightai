@@ -11,6 +11,7 @@ Diseños UI: [../designs/index.md](../designs/index.md) · Roadmap Phase 2: [../
 | [spec_analisis_profundo_unificado.md](../../spec_analisis_profundo_unificado.md) | **A** posición async · **B** partida `server_deep_v1` · **C** Lc0 en críticas `lc0_critical_v1`; una plataforma de jobs, SF canónico. |
 | [spec_sparring_maia_stockfish_unificado.md](../../spec_sparring_maia_stockfish_unificado.md) | Sparring Maia en servidor, SF post-partida, ejercicios/instructor/progreso; sin mezclar evaluaciones entre motores. |
 | [spec_planes_hitl.md](../../spec_planes_hitl.md) | Planes estratégicos y HITL; complemento pedagógico, no reemplaza motores. |
+| [ChessDash_Especificacion_tecnica_Pipeline_Generator_Critic_HITL.md](../designs/ChessDash_Especificacion_tecnica_Pipeline_Generator_Critic_HITL.md) | Borrador 0.1: Generator, Critic y HITL sobre hechos verificados. La implementación espera el gap analysis de la sección 22. |
 
 ## Arquitectura
 

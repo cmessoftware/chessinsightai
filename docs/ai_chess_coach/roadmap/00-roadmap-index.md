@@ -27,6 +27,7 @@ Estados: [leyenda § abajo](#leyenda-de-estados). **Vigente** = doc de referenci
 | **Maia WASM · Análisis avanzado** | [designs/coach-maia-advanced-analysis-mini-plan.md](./designs/coach-maia-advanced-analysis-mini-plan.md) | CA-9, MA-1…MA-5 | **🧪** |
 | **F07 en producto / análisis servidor** | [03-phase-02-analysis-in-product.md](./03-phase-02-analysis-in-product.md) | AS-A/B, SV-*, gates | **🧪** |
 | **Análisis profundo + sparring (índice)** | [deep_analysis/index.md](./deep_analysis/index.md) | Specs, arq., AS, LZ | Vigente |
+| **Pipeline Generator → Critic → HITL** | [designs/ChessDash_Especificacion_tecnica_Pipeline_Generator_Critic_HITL.md](./designs/ChessDash_Especificacion_tecnica_Pipeline_Generator_Critic_HITL.md) | Borrador 0.1 | Vigente |
 | **Clasificación jugadas + pedagogía** | [deep_analysis/coach-move-classification-pedagogy-mini-plan.md](./deep_analysis/coach-move-classification-pedagogy-mini-plan.md) | CA-1…CA-9, SV-* | **🧪** |
 | **Tracker UI (`FEAT-*`)** | [designs/issues-coach-move-classification-pedagogy-mini-plan.md](./designs/issues-coach-move-classification-pedagogy-mini-plan.md) | FEAT-01…065 | **🧪** |
 | **Checklist ⬜ Todo (app, admin)** | [checklist](./roadmap-pending-checklist.md) · [resumen](./roadmap-pending-checklist-compact.md) → `/changelog/pendientes` | trackers Todo | Vigente |
