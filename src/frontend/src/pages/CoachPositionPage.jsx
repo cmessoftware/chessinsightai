@@ -14,6 +14,8 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CoachPageLayout } from '../components/coach/CoachSubNav.jsx'
 import CoachStudyWorkspace from '../components/coach/CoachStudyWorkspace.jsx'
+import CoachRenderErrorBoundary from '../components/shared/CoachRenderErrorBoundary.jsx'
+import StudyNameField from '../components/coach/StudyNameField.jsx'
 import { createStudyRootFromFen } from '../utils/coachStudyFromFen.js'
 import {
     EMPTY_BOARD_FEN,
@@ -196,25 +198,27 @@ export default function CoachPositionPage() {
             </Paper>
 
             <Box sx={{ mb: 2 }}>
-                <CoachStudyWorkspace
-                    embedded
-                    positionSetup={!activeFen}
-                    setupFen={fenInput || EMPTY_BOARD_FEN}
-                    setupEditorKey={editorKey}
-                    onSetupFenChange={(next) => {
-                        setFenInput(next)
-                        setParseError(null)
-                    }}
-                    treeRoot={treeRoot}
-                    setTreeRoot={setTreeRoot}
-                    cursorPath={cursorPath}
-                    setCursorPath={setCursorPath}
-                    playerColor={coachPovNorm}
-                    boardOrientation={orientationNorm}
-                    showCoachSubNav={false}
-                    persistClassification={false}
-                    rootPositionLabel={activeFen ? 'Posición cargada' : 'Posición por cargar'}
-                />
+                <CoachRenderErrorBoundary resetKey={`${activeFen || ''}:${editorKey}`}>
+                    <CoachStudyWorkspace
+                        embedded
+                        positionSetup={!activeFen}
+                        setupFen={fenInput || EMPTY_BOARD_FEN}
+                        setupEditorKey={editorKey}
+                        onSetupFenChange={(next) => {
+                            setFenInput(next)
+                            setParseError(null)
+                        }}
+                        treeRoot={treeRoot}
+                        setTreeRoot={setTreeRoot}
+                        cursorPath={cursorPath}
+                        setCursorPath={setCursorPath}
+                        playerColor={coachPovNorm}
+                        boardOrientation={orientationNorm}
+                        showCoachSubNav={false}
+                        persistClassification={false}
+                        rootPositionLabel={activeFen ? 'Posición cargada' : 'Posición por cargar'}
+                    />
+                </CoachRenderErrorBoundary>
             </Box>
 
             <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
@@ -242,17 +246,14 @@ export default function CoachPositionPage() {
                         Limpiar
                     </Button>
                 </Box>
-                {activeFen ? (
-                    <TextField
-                        label={PGN_HEADER_LABELS.StudyName || 'Nombre del estudio'}
-                        size="small"
-                        fullWidth
-                        value={studyName}
-                        onChange={(e) => setStudyName(e.target.value)}
-                        helperText="Se guarda en el PGN (filtro avanzado Estudio en Partidas)."
-                        sx={{ mb: 1.5, maxWidth: 480 }}
-                    />
-                ) : null}
+                <StudyNameField
+                    label={PGN_HEADER_LABELS.StudyName || 'Nombre del estudio'}
+                    value={studyName}
+                    onChange={setStudyName}
+                    helperText="Se guarda en el PGN. Al escribir, aparecen los estudios ya cargados."
+                    showAllWhenValue={DEFAULT_POSITION_STUDY_NAME}
+                    sx={{ mb: 1.5, maxWidth: 480 }}
+                />
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
                     <FormControl size="small" sx={{ minWidth: 160 }}>
                         <InputLabel id="orient-label">Orientación tablero</InputLabel>

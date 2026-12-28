@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Al escribir el nombre de un estudio, aparecen los estudios ya cargados en Importar PGN, el encabezado del PGN, Cargar Posición y Nueva partida (FEAT-145, #343).
+- Nueva partida pide el nombre del estudio y del capítulo. Si el estudio queda vacío, se crea una partida suelta (FEAT-143, #341).
 - Cargar Posición muestra un solo tablero, el de análisis, vacío al entrar y ubicado entre el FEN y los botones. Cargar posición deja esa posición en el mismo tablero para seguir el análisis; Guardar en Partidas la registra después (FEAT-146, #339).
 - El instructor envía partidas seleccionadas o un estudio completo a alumnos o grupos asignados. Cada alumno recibe una copia en su biblioteca (EX-FEAT-01).
 - El admin asigna el rol instructor. El instructor gestiona solo sus grupos de alumnos; el admin sigue viendo todos los grupos (LOG-FEAT-07).
@@ -26,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- Recupera en main BUG-137, FEAT-143, FEAT-144 y FEAT-145, que habían quedado en las ramas apiladas después de mergear sin cambiar la base.
+- Queda persistida la especificación técnica del pipeline Generator → Critic → HITL. Es un borrador 0.1; la implementación espera el gap analysis de la sección 22 (#344).
+- El tracker marca FEAT-145 como Done (#343).
+- El tracker documenta FEAT-144: crear un estudio nuevo desde el listado de Estudios. Queda en Todo, sin implementar (#342).
+- El tracker marca FEAT-143 como Done (#341).
+- El tracker marca BUG-137 como Done (#340).
 - El tracker marca FEAT-146 como Done (#339).
 - El tracker marca LOG-FEAT-07 como Done. LOG-FEAT-08 sigue pendiente.
 - El tracker de sparring marca SPAR-22 y SPAR-23 como Done. SPAR-24…26 siguen pendientes.
@@ -43,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Si el FEN de Cargar Posición es inválido, un límite de error deja el aviso en pantalla y el análisis no deja la página en negro (BUG-137, #340).
 - Si el FEN de Cargar Posición es inválido, el aviso queda en pantalla en castellano y el tablero sigue visible (#339).
 - Guardar un capítulo de un estudio ya no copia ese PGN a los demás capítulos (BUG-136, #333).
 - La importación de Lichess conserva el ritmo: la correspondencia no pasa a ultrabullet y una rápida no queda como correspondencia (BUG-134, #329).
@@ -168,6 +177,12 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-28 | pendiente | En revisión | Recupera en main BUG-137, FEAT-143, FEAT-144 y FEAT-145, que quedaron fuera al mergear las ramas apiladas. |
+| 2026-12-28 | [#344](https://github.com/cmessoftware/chessinsightai/pull/344) | Cambio integrado | Se persiste la especificación técnica del pipeline Generator → Critic → HITL. |
+| 2026-12-28 | [#343](https://github.com/cmessoftware/chessinsightai/pull/343) | Cambio integrado | FEAT-145: al escribir el nombre de un estudio, ofrece los estudios ya cargados. El merge quedó en la rama apilada. |
+| 2026-12-28 | [#342](https://github.com/cmessoftware/chessinsightai/pull/342) | Cambio integrado | FEAT-144 documenta crear un estudio nuevo desde el listado de Estudios. Queda en Todo. El merge quedó en la rama apilada. |
+| 2026-12-28 | [#341](https://github.com/cmessoftware/chessinsightai/pull/341) | Cambio integrado | FEAT-143: Nueva partida pide el nombre del estudio, igual que Cargar Posición. El merge quedó en la rama apilada. |
+| 2026-12-28 | [#340](https://github.com/cmessoftware/chessinsightai/pull/340) | Cambio integrado | BUG-137: un FEN inválido deja el aviso en pantalla y la página no queda en negro. El merge quedó en la rama apilada. |
 | 2026-12-24 | [#339](https://github.com/cmessoftware/chessinsightai/pull/339) | En revisión | FEAT-146: Cargar Posición usa un solo tablero, entre el FEN y los botones. |
 | 2026-12-23 | [#338](https://github.com/cmessoftware/chessinsightai/pull/338) | En revisión | EX-FEAT-01: el instructor copia partidas o un estudio a la biblioteca de sus alumnos. |
 | 2026-12-23 | [#337](https://github.com/cmessoftware/chessinsightai/pull/337) | En revisión | LOG-FEAT-07 suma el rol instructor y la gestión de sus grupos de alumnos. |
