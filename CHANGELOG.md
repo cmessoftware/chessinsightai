@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Nueva partida pide el nombre del estudio y del capítulo. Si el estudio queda vacío, se crea una partida suelta (FEAT-143, #341).
 - Cargar Posición muestra un solo tablero, el de análisis, vacío al entrar y ubicado entre el FEN y los botones. Cargar posición deja esa posición en el mismo tablero para seguir el análisis; Guardar en Partidas la registra después (FEAT-146, #339).
 - El instructor envía partidas seleccionadas o un estudio completo a alumnos o grupos asignados. Cada alumno recibe una copia en su biblioteca (EX-FEAT-01).
 - El admin asigna el rol instructor. El instructor gestiona solo sus grupos de alumnos; el admin sigue viendo todos los grupos (LOG-FEAT-07).

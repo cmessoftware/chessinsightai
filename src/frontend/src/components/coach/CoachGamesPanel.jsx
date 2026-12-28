@@ -34,6 +34,7 @@ import {
 } from '@mui/icons-material'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import InstructorExportDialog from './InstructorExportDialog.jsx'
+import CoachNewGameDialog from './CoachNewGameDialog.jsx'
 import {
     analyzeGameActionLabel,
     canDeleteGame,
@@ -43,7 +44,6 @@ import {
 } from '../../utils/coachGameJobActions.js'
 import {
     createAnalysisJob,
-    createBlankCoachGame,
     deleteCoachGame,
     deleteCoachGames,
     getGame,
@@ -578,7 +578,7 @@ export default function CoachGamesPanel() {
     const [bulkCategoryAssign, setBulkCategoryAssign] = useState('')
     const [bulkCorpus, setBulkCorpus] = useState('')
     const [updatingCorpus, setUpdatingCorpus] = useState(false)
-    const [creatingBlank, setCreatingBlank] = useState(false)
+    const [newGameOpen, setNewGameOpen] = useState(false)
     const [jobsPage, setJobsPage] = useState(0)
     const [gamesPage, setGamesPage] = useState(0)
     const [advancedDraft, setAdvancedDraft] = useState(() => ({
@@ -1360,21 +1360,12 @@ export default function CoachGamesPanel() {
                 <Button
                     variant="contained"
                     size="small"
-                    disabled={creatingBlank}
-                    onClick={async () => {
-                        setCreatingBlank(true)
+                    onClick={() => {
                         setError(null)
-                        try {
-                            const game = await createBlankCoachGame()
-                            navigate(`/coach/games/${game.id}/analysis`)
-                        } catch (err) {
-                            setError(parseApiDetail(err))
-                        } finally {
-                            setCreatingBlank(false)
-                        }
+                        setNewGameOpen(true)
                     }}
                 >
-                    {creatingBlank ? 'Creando…' : 'Nueva partida'}
+                    Nueva partida
                 </Button>
             </Box>
             <CoachConfigSectionAccordion
@@ -2257,6 +2248,11 @@ export default function CoachGamesPanel() {
                         `Material enviado a ${result.students} alumno(s): ${result.games} partida(s).`,
                     )
                 }
+            />
+            <CoachNewGameDialog
+                open={newGameOpen}
+                onClose={() => setNewGameOpen(false)}
+                onCreated={(game) => navigate(`/coach/games/${game.id}/analysis`)}
             />
         </Box>
     )

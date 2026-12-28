@@ -92,19 +92,19 @@ import {
     buildStudyPgnFromTree,
     studyPgnMatchesTree,
 } from '../../utils/coachPgnTreeParse.js'
-import { ensurePgnGameTerminator, nextStudyChapterName } from '../../utils/pgnHeaders.js'
+import { ensurePgnGameTerminator } from '../../utils/pgnHeaders.js'
 import {
     buildPositionStudyPgnFromTree,
     normalizePositionStudyName,
     suggestForkStudyName,
 } from '../../utils/coachPositionStudyPgn.js'
 import {
-    createBlankCoachGame,
     createCoachGameFromPosition,
     patchCoachGameStudyPgn,
     parseApiDetail,
 } from '../../services/module07Service.js'
 import { useCoachStudyPersistence } from '../../hooks/useCoachStudyPersistence.js'
+import CoachNewGameDialog from './CoachNewGameDialog.jsx'
 import { flushCoachStudySave } from '../../utils/coachStudySaveGate.js'
 import { clearCoachStudyDraft } from '../../utils/coachStudyDraftSession.js'
 import { computeCapturedPiecesFromTree } from '../../utils/coachCapturedPieces.js'
@@ -197,6 +197,7 @@ export default function CoachStudyWorkspace({
     const [squareCirclesByPath, setSquareCirclesByPath] = useState({})
     const [creatingBlank, setCreatingBlank] = useState(false)
     const [blankGameError, setBlankGameError] = useState(null)
+    const [newGameOpen, setNewGameOpen] = useState(false)
     const navigate = useNavigate()
 
     const effectiveSourcePgn = sourcePgn ?? gameMeta?.pgn ?? null
@@ -334,24 +335,13 @@ export default function CoachStudyWorkspace({
                 setBlankGameError(saved.error || 'No se pudo guardar el capítulo actual.')
                 return
             }
-            const currentStudy = String(studyName || '').trim()
-            const game = await createBlankCoachGame(
-                currentStudy
-                    ? {
-                          studyName: currentStudy,
-                          chapterName: nextStudyChapterName(studyChapterCount),
-                      }
-                    : {},
-            )
-            navigate(`/coach/games/${game.id}/analysis`, {
-                state: returnTo ? { returnTo } : undefined,
-            })
+            setNewGameOpen(true)
         } catch (err) {
             setBlankGameError(parseApiDetail(err))
         } finally {
             setCreatingBlank(false)
         }
-    }, [navigate, returnTo, studyName, studyChapterCount])
+    }, [])
 
     useCoachStudyPersistence({
         gameId,
@@ -1625,6 +1615,17 @@ export default function CoachStudyWorkspace({
                         onPlyUserAnnotationChange={handlePlyUserAnnotationChange}
                         onPgnCommentChange={handlePgnCommentChange}
                     />
+                }
+            />
+            <CoachNewGameDialog
+                open={newGameOpen}
+                onClose={() => setNewGameOpen(false)}
+                defaultStudyName={studyName}
+                defaultChapterCount={studyChapterCount}
+                onCreated={(game) =>
+                    navigate(`/coach/games/${game.id}/analysis`, {
+                        state: returnTo ? { returnTo } : undefined,
+                    })
                 }
             />
         </Box>
