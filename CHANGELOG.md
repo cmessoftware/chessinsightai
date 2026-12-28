@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Al escribir el nombre de un estudio, aparecen los estudios ya cargados en Importar PGN, el encabezado del PGN, Cargar Posición y Nueva partida (FEAT-145).
 - Nueva partida pide el nombre del estudio y del capítulo. Si el estudio queda vacío, se crea una partida suelta (FEAT-143, #341).
 - Cargar Posición muestra un solo tablero, el de análisis, vacío al entrar y ubicado entre el FEN y los botones. Cargar posición deja esa posición en el mismo tablero para seguir el análisis; Guardar en Partidas la registra después (FEAT-146, #339).
 - El instructor envía partidas seleccionadas o un estudio completo a alumnos o grupos asignados. Cada alumno recibe una copia en su biblioteca (EX-FEAT-01).
@@ -27,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- El tracker marca FEAT-145 como Done.
 - El tracker documenta FEAT-144: crear un estudio nuevo desde el listado de Estudios. Queda en Todo, sin implementar (#342).
 - El tracker marca FEAT-143 como Done (#341).
 - El tracker marca BUG-137 como Done (#340).
@@ -173,6 +175,7 @@ Integrado no significa validado de punta a punta en producción. **Reportes:** R
 
 | Fecha de merge (UTC) | PR | Tipo | Cambio registrado |
 | --- | --- | --- | --- |
+| 2026-12-28 | pendiente | En revisión | FEAT-145: al escribir el nombre de un estudio, ofrece los estudios ya cargados. |
 | 2026-12-28 | [#342](https://github.com/cmessoftware/chessinsightai/pull/342) | En revisión | FEAT-144 documenta crear un estudio nuevo desde el listado de Estudios. Queda en Todo. |
 | 2026-12-28 | [#341](https://github.com/cmessoftware/chessinsightai/pull/341) | En revisión | FEAT-143: Nueva partida pide el nombre del estudio, igual que Cargar Posición. |
 | 2026-12-28 | [#340](https://github.com/cmessoftware/chessinsightai/pull/340) | En revisión | BUG-137: un FEN inválido deja el aviso en pantalla y la página no queda en negro. |
