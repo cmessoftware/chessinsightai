@@ -22,13 +22,18 @@ import {
     listPgnHeaderRows,
     replacePgnHeaders,
 } from '../../utils/pgnHeaders.js'
+import StudyNameField from './StudyNameField.jsx'
 
 const TAG_RE = /^[A-Za-z][A-Za-z0-9]*$/
 
 function draftFromPgn(sourcePgn) {
     const rows = listPgnHeaderRows(sourcePgn)
     const source = rows.length ? rows : BLANK_STUDY_HEADER_ROWS
-    return source.map((row) => ({ tag: row.tag, value: row.value ?? '' }))
+    const draft = source.map((row) => ({ tag: row.tag, value: row.value ?? '' }))
+    if (!draft.some((row) => row.tag === 'StudyName')) {
+        draft.push({ tag: 'StudyName', value: '' })
+    }
+    return draft
 }
 
 export default function CoachPgnHeadersDialog({ open, onClose, sourcePgn, onSave }) {
@@ -113,15 +118,24 @@ export default function CoachPgnHeadersDialog({ open, onClose, sourcePgn, onSave
                                             </Typography>
                                         </TableCell>
                                         <TableCell>
-                                            <TextField
-                                                size="small"
-                                                fullWidth
-                                                value={row.value}
-                                                onChange={(event) =>
-                                                    updateRow(index, { value: event.target.value })
-                                                }
-                                                inputProps={{ 'aria-label': row.tag }}
-                                            />
+                                            {row.tag === 'StudyName' ? (
+                                                <StudyNameField
+                                                    value={row.value}
+                                                    onChange={(next) => updateRow(index, { value: next })}
+                                                    label="Estudio"
+                                                    helperText="Elegí un estudio existente o escribí uno nuevo."
+                                                />
+                                            ) : (
+                                                <TextField
+                                                    size="small"
+                                                    fullWidth
+                                                    value={row.value}
+                                                    onChange={(event) =>
+                                                        updateRow(index, { value: event.target.value })
+                                                    }
+                                                    inputProps={{ 'aria-label': row.tag }}
+                                                />
+                                            )}
                                         </TableCell>
                                         <TableCell sx={{ width: 48 }}>
                                             <IconButton
