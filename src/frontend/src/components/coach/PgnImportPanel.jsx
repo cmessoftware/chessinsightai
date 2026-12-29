@@ -25,6 +25,7 @@ import {
     studyNameFromSingleGame,
 } from '../../utils/coachPgnStudyImport.js'
 import CoachImportProgress from './CoachImportProgress.jsx'
+import StudyNameField from './StudyNameField.jsx'
 import { COACH_RETURN_PARTIDAS } from './CoachSubNav.jsx'
 import { applyCoachImportCategoryTags } from '../../utils/coachGameCategoryOverrides.js'
 
@@ -209,20 +210,18 @@ export default function PgnImportPanel({
                 </FormControl>
             )}
 
-            <TextField
+            <StudyNameField
                 id="pgn-study-title"
-                fullWidth
-                size="small"
                 label="Título / nombre del estudio"
                 value={studyTitle}
-                onChange={(e) => {
+                onChange={(next) => {
                     setTitleEdited(true)
-                    setStudyTitle(e.target.value)
+                    setStudyTitle(next)
                 }}
                 helperText={
                     gameCount === 1 && studyTitle.trim()
                         ? 'Podés cambiar el nombre. Si lo borrás, la partida conserva el estudio que ya trae.'
-                        : 'Opcional. Se guarda en el tag StudyName y se puede buscar en el filtro Estudio.'
+                        : 'Opcional. Al escribir, aparecen los estudios ya cargados.'
                 }
                 sx={{ mb: 2 }}
             />

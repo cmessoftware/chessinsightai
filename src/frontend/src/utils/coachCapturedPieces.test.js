@@ -58,4 +58,12 @@ describe('coachCapturedPieces', () => {
     it('renders victim glyphs for the capturing side', () => {
         expect(capturedPieceGlyphs(['p', 'p'], 'b')).toBe('♙♙')
     })
+
+    it('returns no captures when the root FEN is invalid', () => {
+        const root = createEmptyRoot('8/8/8/8/8/8/8/4k3 w - - 0 1')
+        expect(computeCapturedPiecesFromTree(root, [])).toEqual({
+            capturedByWhite: [],
+            capturedByBlack: [],
+        })
+    })
 })
